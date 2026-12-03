@@ -141,7 +141,7 @@ export function moveCaretVertically(el: HTMLElement, dir: 'up' | 'down'): boolea
 }
 
 /** Focus a line and land the caret on its top or bottom edge, as near to `x` as possible. */
-export function focusLine(target: HTMLElement, edge: 'top' | 'bottom', x?: number) {
+function focusLine(target: HTMLElement, edge: 'top' | 'bottom', x?: number) {
 	if (target instanceof HTMLInputElement) {
 		target.focus()
 		const at = edge === 'top' ? 0 : target.value.length

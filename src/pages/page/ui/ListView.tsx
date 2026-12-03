@@ -38,7 +38,7 @@ function socialMeta(list: List): string {
 	return `${n(ideas, 'idea')} · ${n(drafts, 'draft')} · ${n(posts, 'post')}`
 }
 
-export function ListView({ listId }: { listId: string }) {
+function ListView({ listId }: { listId: string }) {
 	const found = computed(
 		() => dataAtom().lists.find((l) => l.id === listId),
 		`page#${listId}.found`,

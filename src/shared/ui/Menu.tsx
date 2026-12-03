@@ -5,7 +5,7 @@ import { atom, type Atom } from '@reatom/core'
 import { dismissable } from './dismiss'
 import { when } from './each'
 
-export const MoreIcon = () => (
+const MoreIcon = () => (
 	<svg:svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
 		<svg:circle cx="3" cy="8" r="1.4" />
 		<svg:circle cx="8" cy="8" r="1.4" />

@@ -6,8 +6,9 @@ import { defineConfig } from 'steiger'
 const config: ReturnType<typeof defineConfig> = defineConfig([
 	...fsd.configs.recommended,
 	{
-		// Recursive test suffixes include story tests.
-		files: ['./src/**/*.test.ts', './src/**/*.stories.tsx'],
+		// Tests and stories reach page test vocabulary (`testing.ts`) past the public API. The globs
+		// resolve against this file's directory.
+		files: ['../../src/**/*.test.ts', '../../src/**/*.stories.tsx'],
 		rules: {
 			'fsd/forbidden-imports': 'off',
 			'fsd/no-public-api-sidestep': 'off',

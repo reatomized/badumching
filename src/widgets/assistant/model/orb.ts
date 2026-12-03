@@ -13,7 +13,7 @@ import { createVoiceMeter } from './voiceLevel'
 
 export type OrbMode = 'idle' | 'listening' | 'thinking' | 'speaking'
 
-export interface OrbOptions {
+interface OrbOptions {
 	accent?: string | undefined
 	mode?: OrbMode | undefined
 	/** How clear the middle of the glass is, 0 (solid) to 0.95. */

@@ -113,7 +113,7 @@ import { goView, viewAtom } from '#shared/router'
 
 type Args = Record<string, unknown>
 
-export interface ToolSpec {
+interface ToolSpec {
 	name: string
 	description: string
 	inputSchema: object
@@ -211,7 +211,7 @@ const EDITABLE_KINDS: BlockType[] = ['todo', 'bullet', 'number', 'h2', 'h1', 'te
 const MAX_OUTPUT = 1400
 
 /** A tool problem the agent can act on: the message says what to do instead. */
-export class ToolError extends Error {}
+class ToolError extends Error {}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 

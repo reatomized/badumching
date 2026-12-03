@@ -221,7 +221,7 @@ export const GOAL_MARKERS: { id: GoalMarker; label: string }[] = [
 export const goalMarkerOf = (value: string | undefined): GoalMarker =>
 	GOAL_MARKERS.some((m) => m.id === value) ? (value as GoalMarker) : 'tag'
 
-export interface Settings {
+interface Settings {
 	/** A preset id from ACCENTS, or a custom #rrggbb from the color picker. */
 	accent: string
 	theme: Theme

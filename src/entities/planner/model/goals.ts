@@ -3,7 +3,7 @@ import type { AppData, Block, DayKey, List, Week } from './types'
 import { plainText } from '#shared/lib'
 
 import { blockMinutes, formatMinutes } from './capacity'
-import { TAG_COLORS, type Loc } from './store'
+import { TAG_COLORS } from './store'
 import { DAY_KEYS } from './types'
 import { formatWeekShort } from './week'
 
@@ -47,7 +47,7 @@ export function holdsGoal(blocks: Block[]): boolean {
  * a Goal block: a goal is a goal wherever it sits, so a link to it never goes quiet because its page
  * was unmarked (or was never marked on this device).
  */
-export const isGoalsPage = (data: AppData, list: List): boolean =>
+const isGoalsPage = (data: AppData, list: List): boolean =>
 	!!list.goals || list.id === data.settings.goalsPageId || holdsGoal(list.items)
 
 /** Every goals page, in sidebar order. A fresh array each call; selectors want `goals()` or `isGoalsList()`. */
@@ -129,10 +129,7 @@ export function goals(data: AppData): Goal[] {
 export const goalById = (data: AppData, id?: string): Goal | undefined =>
 	id ? goals(data).find((g) => g.id === id) : undefined
 
-export const isGoalsLoc = (data: AppData, loc?: Loc): boolean =>
-	!!loc && loc.kind === 'list' && isGoalsList(data, loc.listId)
-
-export interface Linked {
+interface Linked {
 	day: DayKey
 	block: Block
 	parentId?: string | undefined
@@ -168,7 +165,7 @@ export function weekLinks(week: Week, goalId: string): Linked[] {
 export const plannedLinks = (week: Week, goalId: string): Linked[] =>
 	weekLinks(week, goalId).filter((l) => l.day !== 'notes')
 
-export interface GoalStats {
+interface GoalStats {
 	/** Estimated time on planned days; a Notes item counts as open or done but not as time this week. */
 	minutes: number
 	open: number
@@ -232,7 +229,7 @@ export function weekAlignment(week: Week): { linked: number; total: number } {
 
 /* ---------- where the time went ---------- */
 
-export interface GoalShare {
+interface GoalShare {
 	goal: Goal
 	/** Estimated minutes behind the done to-dos on the week, and how many there were. */
 	doneMinutes: number
@@ -245,7 +242,7 @@ export interface GoalShare {
 	lastTouched?: string | undefined
 }
 
-export interface Balance {
+interface Balance {
 	goals: GoalShare[]
 	/** Finished time and items that were not on any goal. */
 	unlinkedDoneMinutes: number

@@ -52,7 +52,7 @@ export function stripDuration(text: string): { text: string; minutes?: number } 
 }
 
 /** What a timed meeting is taken to last while its real length is unknown. */
-export const DEFAULT_MEETING_MINUTES = 30
+const DEFAULT_MEETING_MINUTES = 30
 
 /** A calendar event's length in minutes; 0 when it is all-day or the end never came through. */
 export function meetingMinutes(m: Meeting): number {
@@ -61,7 +61,7 @@ export function meetingMinutes(m: Meeting): number {
 }
 
 /** An imported meeting with a start time (its text leads with the bold time), as `addMeetings` writes it. */
-export function isTimedEvent(b: Block): boolean {
+function isTimedEvent(b: Block): boolean {
 	return !!b.eventId && /^<b>\s*\d/.test(b.text)
 }
 
@@ -75,7 +75,7 @@ export function blockMinutes(b: Block): { minutes: number; assumed: boolean } {
 	return { minutes: 0, assumed: false }
 }
 
-export interface Load {
+interface Load {
 	/** Minutes of imported meetings. */
 	meetings: number
 	/** Minutes of estimated to-dos, done or not: they are still the day's work. */

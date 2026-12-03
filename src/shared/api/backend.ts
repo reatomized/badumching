@@ -4,13 +4,13 @@ import type { ReatomAuthState, ReatomConvexClient } from '@reatomized/convex'
 import { atom } from '@reatom/core'
 
 /** The account Convex accepted. */
-export interface Account {
+interface Account {
 	id: string
 	email: string
 }
 
 /** Email sign-in and the handoff between a browser tab and the installed app. */
-export interface Accounts {
+interface Accounts {
 	/** Emails a sign-in code and link; resolves once the email is on its way. */
 	sendCode(email: string): Promise<void>
 	verifyCode(email: string, code: string): Promise<void>

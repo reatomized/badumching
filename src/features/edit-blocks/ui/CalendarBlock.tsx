@@ -15,14 +15,15 @@ import {
 } from '#entities/planner'
 import { keyed } from '#shared/ui'
 
-// oxlint-disable-next-line import/no-cycle -- a calendar block's days hold blocks, and BlockItem renders calendar blocks
-import { AddBlock, blockRows } from './BlockItem'
+// A calendar block's days hold blocks, and BlockItem renders calendar blocks.
+// fallow-ignore-next-line circular-dependency
+import { AddBlock, blockRows } from './BlockItem' // oxlint-disable-line import/no-cycle
 import { DropLine, todoDrop } from './drop'
 
 const NONE: Block[] = []
 const todayISO = () => toISODate(new Date())
 
-export const IconChevron = ({ dir }: { dir: 'left' | 'right' }) => (
+const IconChevron = ({ dir }: { dir: 'left' | 'right' }) => (
 	<svg:svg
 		viewBox="0 0 16 16"
 		width="12"

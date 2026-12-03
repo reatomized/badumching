@@ -6,7 +6,7 @@
  * responsive while a big photo is prepared. Re-encoding also drops camera metadata, location included.
  */
 
-export interface ImageProfile {
+interface ImageProfile {
 	/** The longest side, in pixels. */
 	maxEdge: number
 	/** A ceiling on the encoded picture's bytes, not a target: quality eases a little first, then size. */

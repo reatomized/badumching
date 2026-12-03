@@ -13,7 +13,7 @@ export const dragGrab = { dx: 0 }
  * Where in a container a drop would land: the slot (and the block whose children it is in, when
  * nested), and the line to draw there, in the container's pixels.
  */
-export interface DropSlot {
+interface DropSlot {
 	index: number
 	parentId?: string | undefined
 	top: number
@@ -109,7 +109,7 @@ function slotAt(
 	)
 }
 
-export interface DropOptions {
+interface DropOptions {
 	/** Changes each dropped block as it lands, in the same undo step as the move. */
 	patch?: (block: Block, ref: BlockRef) => Partial<Block>
 	/**
@@ -130,7 +130,7 @@ const inNestedZone = (e: DragEvent): boolean => {
 	return !!zone && zone !== e.currentTarget
 }
 
-export interface TodoDrop {
+interface TodoDrop {
 	over: Atom<boolean>
 	slot: Atom<DropSlot | undefined>
 	/** Spread onto the container element. */

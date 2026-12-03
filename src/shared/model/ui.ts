@@ -1,16 +1,16 @@
 import { action, atom } from '@reatom/core'
 
 /** A button on a notice, e.g. reloading into a new version. */
-export interface NoticeAction {
+interface NoticeAction {
 	label: string
 	run: () => void
 }
 
 /** A request, from a tool, to open the Settings drawer or one of its connection panels; the sidebar clears it once opened. */
-export type PanelRequest = 'settings' | 'calendar' | 'sync' | 'voice'
+type PanelRequest = 'settings' | 'calendar' | 'sync' | 'voice'
 
 /** A bottom-centre message, usually offering Undo after a deletion. */
-export interface Notice {
+interface Notice {
 	id: number
 	text: string
 	action?: NoticeAction | undefined

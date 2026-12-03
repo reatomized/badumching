@@ -79,6 +79,14 @@ export default defineConfig({
 			// Its autofix drops assertions that TypeScript 7 still needs to narrow literals.
 			'typescript/no-unnecessary-type-assertion': 'off',
 		},
+		overrides: [
+			{
+				// JSX compiles to calls of the injected `h` and `hf`; a local of either name breaks the
+				// JSX in its scope.
+				files: ['**/*.tsx'],
+				rules: { 'eslint/id-denylist': ['error', 'h', 'hf'] },
+			},
+		],
 		options: {
 			typeAware: true,
 			typeCheck: true,

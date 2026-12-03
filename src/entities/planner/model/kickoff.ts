@@ -8,7 +8,7 @@ import { parseEstimate, planWorkback, type WorkbackCard, type WorkbackPlan } fro
  * from the day with the campaign posts around it. The WebMCP tool turns the result into pages.
  */
 
-export interface KickoffTaskInput {
+interface KickoffTaskInput {
 	text: string
 	/** Working days, as people write them: "2d", "1w", "4h", or a bare number. 1 day when unset. */
 	estimate?: string | number | undefined
@@ -102,7 +102,7 @@ export function parseKickoffTasks(raw: unknown, uid: () => string): KickoffTask[
 	})
 }
 
-export interface Kickoff {
+interface Kickoff {
 	cards: WorkbackCard[]
 	/** The timeline: the work back from the day. */
 	plan: WorkbackPlan

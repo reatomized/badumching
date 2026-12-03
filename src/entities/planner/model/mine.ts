@@ -18,7 +18,7 @@ import { dayDate, formatWeekShort, parseISODate, toISODate } from './week'
 /** On a filed idea: the id of what it was mined from, so a later pass skips it. */
 export const SOURCE_FIELD = 'source'
 
-export type SourceKind = 'todo' | 'journal' | 'goal'
+type SourceKind = 'todo' | 'journal' | 'goal'
 
 export interface Candidate {
 	/** Stable handle: the source block's id, or the goal's. */

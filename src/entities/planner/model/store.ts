@@ -51,7 +51,7 @@ export type Loc =
 	| { kind: 'schedule'; listId: string; date: string }
 
 /** Where the caret should land: in which block, and after how many characters (null → the end). */
-export interface Focus {
+interface Focus {
 	id: string
 	at: number | null
 }
@@ -131,7 +131,6 @@ function seedBoard(): Partial<List> {
 }
 
 /** Post properties on a social page, stored on the block like board card fields. */
-export { PLATFORMS_FIELD, STATUS_FIELD }
 
 /** A social page's starter content: three platforms with weekly targets, two ideas and one post today. */
 function seedSocial(today: string): Partial<List> {
@@ -162,7 +161,7 @@ function seedSocial(today: string): Partial<List> {
 }
 
 /** A fresh page of the given kind, seeded with draft content to work off of, not a blank stare. */
-export function newList(name: string, kind: PageKind = 'doc'): List {
+function newList(name: string, kind: PageKind = 'doc'): List {
 	const today = new Date()
 	const inDays = (n: number) => {
 		const d = new Date(today)

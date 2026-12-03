@@ -626,7 +626,7 @@ export function serializeBlocks(blocks: Block[]): { html: string; text: string }
 }
 
 /** Blocks from the clipboard's HTML flavour. */
-export function parseHtml(html: string): Pasted[] {
+function parseHtml(html: string): Pasted[] {
 	const doc = new DOMParser().parseFromString(html, 'text/html')
 	const own = ownBlocks(doc.body)
 	if (own) return own
@@ -645,7 +645,7 @@ const MD_INLINE =
 	/\*\*[^*\n]+\*\*|(^|[^\w*])\*[^*\s][^*\n]*\*(?![\w*])|(^|[^\w])_[^_\s][^_\n]*_(?![\w])|~~[^~\n]+~~|`[^`\n]+`|!?\[[^\]\n]+\]\([^)\n]+\)/
 
 /** True when text reads as Markdown: some structure or inline marks, not just lines of prose. */
-export function looksLikeMarkdown(text: string): boolean {
+function looksLikeMarkdown(text: string): boolean {
 	const lines = text.split(/\r?\n/)
 	const structure = lines.filter((l) => MD_BLOCK.test(l)).length
 	if (structure >= 2) return true
@@ -725,7 +725,7 @@ const cells = (line: string): string[] => {
  * separated by blank lines are joined across their wrapped lines). Text that is just lines gets
  * one block per line, with the same list and heading prefixes understood and links made live.
  */
-export function parseText(text: string): Pasted[] {
+function parseText(text: string): Pasted[] {
 	const md = looksLikeMarkdown(text)
 	const wraps = md && /\n[ \t]*\n/.test(text)
 	const inline = (raw: string) => (md ? inlineMarkdown(esc(raw)) : linkify(esc(raw)))

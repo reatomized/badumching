@@ -11,8 +11,6 @@ import { parseISODate, toISODate } from './week'
  * waits for ends.
  */
 
-const DAY = 86_400_000
-
 export interface WorkbackCard {
 	id: string
 	name: string
@@ -34,9 +32,6 @@ export interface PlannedTask {
 	dependsOn: string[]
 }
 
-/** The name the workback used before there were forward plans; the same shape. */
-export type WorkbackTask = PlannedTask
-
 export interface WorkbackPlan {
 	/** Earliest start first, so the chart reads top to bottom. */
 	tasks: PlannedTask[]
@@ -50,7 +45,7 @@ export interface WorkbackPlan {
 	late: { name: string; start: string }[]
 }
 
-export interface ForwardPlan {
+interface ForwardPlan {
 	/** Earliest start first, so the chart reads top to bottom. */
 	tasks: PlannedTask[]
 	/** The start date, or the Monday after it when it falls on a weekend. */
@@ -105,7 +100,7 @@ export function nextWorkingDay(d: Date): Date {
 }
 
 /** `n` working days away from a working day (`n` < 0 goes back), skipping weekends. */
-export function shiftWorkingDays(d: Date, n: number): Date {
+function shiftWorkingDays(d: Date, n: number): Date {
 	const out = new Date(d)
 	const step = n < 0 ? -1 : 1
 	for (let left = Math.abs(n); left > 0;) {
@@ -309,9 +304,4 @@ export function planForward(cards: WorkbackCard[], startISO: string): ForwardPla
 		defaulted,
 		unlinked: unlinkedNames(clean, dependentsOf(clean)),
 	}
-}
-
-/** Calendar days between two ISO dates, for callers that size bars. */
-export function spanDays(startISO: string, endISO: string): number {
-	return Math.round((parseISODate(endISO).getTime() - parseISODate(startISO).getTime()) / DAY) + 1
 }

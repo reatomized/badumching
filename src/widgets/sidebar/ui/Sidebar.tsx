@@ -152,7 +152,7 @@ let markCount = 0
  * The rimshot as a mark: a beat, a bigger beat, and the crash, three diamonds
  * rising on a shallow diagonal. The crash has a four-point burst cut out of it.
  */
-export function BrandMark({ height = 40 }: { height?: number }) {
+function BrandMark({ height = 40 }: { height?: number }) {
 	const uid = `m${++markCount}`
 	const id = (name: string) => `${name}-${uid}`
 	return (

@@ -533,17 +533,19 @@ export function GanttBody({ list }: { list: Computed<List> }) {
 					return follow(
 						() => [tasks(), trackW(), compactAtom()] as const,
 						() =>
-							requestAnimationFrame(() => {
-								measure()
-								// After adding, drop the caret into the new row's name so it can be typed over straight away.
-								if (focusNew) {
-									focusNew = false
-									const inputs = body?.querySelectorAll<HTMLInputElement>('.gantt-name')
-									const last = inputs?.[inputs.length - 1]
-									last?.focus()
-									last?.select()
-								}
-							}),
+							requestAnimationFrame(
+								wrap(() => {
+									measure()
+									// After adding, drop the caret into the new row's name so it can be typed over straight away.
+									if (focusNew) {
+										focusNew = false
+										const inputs = body?.querySelectorAll<HTMLInputElement>('.gantt-name')
+										const last = inputs?.[inputs.length - 1]
+										last?.focus()
+										last?.select()
+									}
+								}),
+							),
 					)
 				}}
 			>

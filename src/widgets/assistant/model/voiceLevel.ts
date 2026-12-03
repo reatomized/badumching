@@ -4,7 +4,7 @@
  * set the ceiling, so a soft talker and a loud one both fill the range and room noise stays still.
  */
 
-export interface VoiceMeter {
+interface VoiceMeter {
 	/** Feed one reading (RMS of the samples, 0–1) taken `dt` seconds after the last; returns the level. */
 	sample(rms: number, dt: number): number
 	/** Forget what it learned; for a new source. */

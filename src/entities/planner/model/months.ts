@@ -13,7 +13,7 @@ import { dayDate, parseISODate, toISODate, weekStart } from './week'
 export const monthOf = (iso: string): string => iso.slice(0, 7)
 
 /** The first day of a month, as an ISO date. */
-export const monthStart = (month: string): string => `${month}-01`
+const monthStart = (month: string): string => `${month}-01`
 
 /** `n` months on from `month`; negative goes back. */
 export function shiftMonth(month: string, n: number): string {

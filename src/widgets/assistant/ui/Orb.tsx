@@ -9,7 +9,7 @@ import { all, follow, type Source } from '#shared/ui'
 export type { OrbMode } from '../model/orb'
 
 /** The accent as a hex colour, the way App resolves it for the page. */
-export function accentHex(accent: string): string {
+function accentHex(accent: string): string {
 	return ACCENTS.find((a) => a.id === accent)?.color ?? (isHexColor(accent) ? accent : '#5b5bd6')
 }
 

@@ -2,17 +2,23 @@
 entry = ["convex/*.ts"]
 # The Paraglide CLI and Vite plugin load this config by path. The scripts run with `nub` from
 # mise tasks.
-supportEntry = ["project.inlang/paraglide.config.ts", ".config/scripts/*.ts"]
+supportEntry = [
+	"project.inlang/paraglide.config.ts",
+	".config/scripts/*.ts",
+	".config/steiger/*.ts",
+]
 # `mise` runs the package.json scripts; it is a system tool, not an npm package.
-ignoreBinaries = ["mise"]
+ignoreBinaries = ["mise", "nub"]
 # `@typescript/native`: the TypeScript 7 compiler, run by the typecheck task.
 # Steiger and its FSD plugin load from the lint:steiger task.
 # `concurrently` runs Convex and Vite side by side in the dev task.
+# `@edge-runtime/vm` is the environment of the Convex function tests.
 ignoreDependencies = [
 	"@feature-sliced/steiger-plugin",
 	"@typescript/native",
 	"steiger",
 	"concurrently",
+	"@edge-runtime/vm",
 ]
 # Generated code.
 ignorePatterns = [

@@ -33,7 +33,7 @@ import { backendAtom } from '#shared/api'
 
 export type SyncStatus = 'unconfigured' | 'signed-out' | 'syncing' | 'synced' | 'error'
 
-export interface SyncState {
+interface SyncState {
 	status: SyncStatus
 	email: string | null
 	error: string | null
@@ -203,7 +203,7 @@ export function contentCount(d: AppData): number {
 	return week + d.archive.length + lists
 }
 
-export interface Backup {
+interface Backup {
 	at: number
 	data: AppData
 }

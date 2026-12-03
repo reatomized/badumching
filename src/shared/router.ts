@@ -9,13 +9,13 @@ export type View =
 	| { name: 'guide'; from?: View | undefined }
 
 /** The week: the app's home. */
-export const weekRoute = reatomRoute('', 'weekRoute')
+const weekRoute = reatomRoute('', 'weekRoute')
 /** A page from the sidebar: a document, journal, board, Gantt or social page. */
-export const pageRoute = reatomRoute('page/:listId', 'pageRoute')
+const pageRoute = reatomRoute('page/:listId', 'pageRoute')
 /** An archived week, read-only. */
-export const archiveRoute = reatomRoute('archive/:weekId', 'archiveRoute')
+const archiveRoute = reatomRoute('archive/:weekId', 'archiveRoute')
 /** The guide: how goals work, and what an agent can be asked for. */
-export const guideRoute = reatomRoute('guide', 'guideRoute')
+const guideRoute = reatomRoute('guide', 'guideRoute')
 
 /** Where closing the guide returns to; the guide is reached from wherever the person was. */
 const guideFromAtom = atom<View | undefined>(undefined, 'guideFrom')

@@ -28,7 +28,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
  * What a post on a day shows: its stage, or the question it asks once its day has passed: a scheduled
  * post is unconfirmed, a draft has lapsed. Both ask whether it went out.
  */
-export type PostState = Stage | 'unconfirmed' | 'lapsed'
+type PostState = Stage | 'unconfirmed' | 'lapsed'
 
 /** Waiting for a yes: the day has passed and nobody has said the post went out. */
 export const asking = (state: PostState): boolean => state === 'unconfirmed' || state === 'lapsed'
@@ -141,7 +141,7 @@ export function weekCounts(
 	return counts
 }
 
-export interface Tally {
+interface Tally {
 	tag: BoardTag
 	count: number
 	/** True when the week has met this platform's target (or it has none). */
@@ -193,7 +193,7 @@ export function nextDayWithRoom(list: List, block: Block, from: string, today: s
 
 export type BeatKey = 'announce' | 'teaser' | 'day-of' | 'recap' | 'newsletter'
 
-export interface Beat {
+interface Beat {
 	key: BeatKey
 	label: string
 	/** Calendar days from the event. A weekend slides to the working day on the event's side of it. */
@@ -206,7 +206,7 @@ export interface Beat {
 }
 
 /** The shape of a campaign around a talk or a launch, earliest beat first. */
-export const BEATS: readonly Beat[] = [
+const BEATS: readonly Beat[] = [
 	{
 		key: 'announce',
 		label: 'Announce',
@@ -250,7 +250,7 @@ export const BEAT_KEYS: readonly BeatKey[] = BEATS.map((b) => b.key)
 /** Platforms that carry long-form mail rather than posts. */
 export const NEWSLETTER_LIKE = /substack|newsletter|letter|mail|beehiiv|buttondown|ghost/i
 
-export interface CampaignPost {
+interface CampaignPost {
 	key: BeatKey
 	label: string
 	date: string

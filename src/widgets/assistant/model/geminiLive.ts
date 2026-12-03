@@ -14,7 +14,7 @@ import { TOOL_SPECS, clipOutput } from './webmcp'
  */
 
 /** The flagship Live model: native audio in and out, function calling, transcription. */
-export const LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025'
+const LIVE_MODEL = 'gemini-2.5-flash-native-audio-preview-12-2025'
 
 const HOST = 'generativelanguage.googleapis.com'
 const PATH = 'ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent'
@@ -32,7 +32,7 @@ export interface ChatMessage {
 	tool?: { name: string; error: boolean; changed: boolean; history: number } | undefined
 }
 
-export interface LiveCallbacks {
+interface LiveCallbacks {
 	onStatus: (status: LiveStatus) => void
 	onMessage: (message: ChatMessage) => void
 	/** The model's reply so far, while it is still talking (empty once the turn is logged). */
@@ -205,16 +205,14 @@ export class GeminiLiveClient {
 		this.cb = cb
 	}
 
-	get isReady() {
-		return this.ready
-	}
-
 	/** The microphone, while it is on; read it for how loud the person is. */
+	// fallow-ignore-next-line unused-class-member -- read through the assistant's session atom
 	get micAnalyser(): AnalyserNode | null {
 		return this.micTap
 	}
 
 	/** The speaker, while the session is up; read it for how loud the model is. */
+	// fallow-ignore-next-line unused-class-member -- read through the assistant's session atom
 	get voiceAnalyser(): AnalyserNode | null {
 		return this.voiceTap
 	}
@@ -261,6 +259,7 @@ export class GeminiLiveClient {
 	}
 
 	/** Close everything: the socket, the microphone, the speakers. */
+	// fallow-ignore-next-line unused-class-member -- read through the assistant's session atom
 	disconnect() {
 		this.closing = true
 		this.resumeHandle = null
@@ -276,6 +275,7 @@ export class GeminiLiveClient {
 		this.cb.onStatus('idle')
 	}
 
+	// fallow-ignore-next-line unused-class-member -- read through the assistant's session atom
 	setMuted(muted: boolean) {
 		this.muted = muted
 		if (muted) this.stopPlayback()

@@ -176,6 +176,7 @@ export function SignInForm({
 								<input
 									class="text-field"
 									type="email"
+									aria-label="Email"
 									autofocus
 									autocomplete="email"
 									placeholder="you@example.com"

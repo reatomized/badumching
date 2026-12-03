@@ -18,7 +18,7 @@ const HELD_TIME =
 
 export const isHeldTime = (title: string): boolean => HELD_TIME.test(title)
 
-export class AuthError extends Error {
+class AuthError extends Error {
 	constructor() {
 		super('needs-auth')
 	}

@@ -274,7 +274,7 @@ function PostMeta({
 					<button
 						class={() => 'post-open' + (block().children?.length ? ' has-notes' : '')}
 						title="Open to think it through (⌘↩) · drag the card to a day, or between the lanes"
-						aria-label="Open"
+						aria-label={() => `Open ${plainText(block().text) || 'Untitled idea'}`}
 						on:click={onOpen}
 					>
 						{() => {

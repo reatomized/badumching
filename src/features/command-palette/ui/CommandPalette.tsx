@@ -87,8 +87,8 @@ function Icon({ name }: { name: EntryIcon }) {
 			stroke-linejoin="round"
 			aria-hidden="true"
 		>
-			{(p.rects ?? []).map(([x, y, w, h, rx]) => (
-				<svg:rect x={x} y={y} width={w} height={h} rx={rx} />
+			{(p.rects ?? []).map(([x, y, width, height, rx]) => (
+				<svg:rect x={x} y={y} width={width} height={height} rx={rx} />
 			))}
 			{p.circle ? <svg:circle cx="8" cy="8" r="1.4" fill="currentColor" stroke="none" /> : null}
 			{p.d.map((d) => (

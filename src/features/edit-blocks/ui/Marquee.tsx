@@ -20,8 +20,8 @@ const THRESHOLD = 4
 interface Box {
 	x: number
 	y: number
-	w: number
-	h: number
+	width: number
+	height: number
 }
 
 /** The rows of a list, top to bottom. */
@@ -154,8 +154,8 @@ export function Marquee() {
 			const next: Box = {
 				x: Math.min(origin.x, e.clientX),
 				y: Math.min(origin.y, e.clientY),
-				w: Math.abs(dx),
-				h: Math.abs(dy),
+				width: Math.abs(dx),
+				height: Math.abs(dy),
 			}
 			box.set(next)
 
@@ -166,9 +166,9 @@ export function Marquee() {
 				const r = row.getBoundingClientRect()
 				const outside =
 					r.right < next.x ||
-					r.left > next.x + next.w ||
+					r.left > next.x + next.width ||
 					r.bottom < next.y ||
-					r.top > next.y + next.h
+					r.top > next.y + next.height
 				if (!outside) hits.push(JSON.parse(li.dataset['ref']!) as BlockRef)
 			})
 			const have = new Set(base.map((r) => r.id))
@@ -210,8 +210,8 @@ export function Marquee() {
 							display: '',
 							left: `${b.x}px`,
 							top: `${b.y}px`,
-							width: `${b.w}px`,
-							height: `${b.h}px`,
+							width: `${b.width}px`,
+							height: `${b.height}px`,
 						}
 					: {
 							display: 'none',

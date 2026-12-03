@@ -46,7 +46,7 @@ const COLUMN_COLORS = ['#8a8577', '#d97706', '#30a46c', '#3b82f6', '#8b5cf6', '#
 
 const DAY = 86_400_000
 
-export function FieldIcon({ type }: { type: CardFieldType }) {
+function FieldIcon({ type }: { type: CardFieldType }) {
 	const shared = {
 		width: 12,
 		height: 12,
@@ -106,7 +106,8 @@ export function FieldIcon({ type }: { type: CardFieldType }) {
 	)
 }
 
-const hueOf = (s: string) => Array.from(s).reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
+const hueOf = (s: string) =>
+	Array.from(s).reduce((hash, c) => (hash * 31 + c.charCodeAt(0)) % 360, 7)
 
 export const tagChipStyle = (color: string) => ({
 	color,
@@ -861,7 +862,7 @@ function CardOpen({ block, onOpen }: { block: Computed<Block>; onOpen: () => voi
 			<button
 				class={() => 'post-open card-open' + (n() ? ' has-notes' : '')}
 				title="Open the card for notes and more (⌘↩)"
-				aria-label="Open card"
+				aria-label={() => `Open ${plainText(block().text) || 'Untitled card'}`}
 				on:click={onOpen}
 			>
 				{() =>
@@ -906,7 +907,11 @@ function Column({
 	const defs = () => list().cardFields ?? []
 
 	return (
-		<section class={() => 'board-col' + (over() ? ' drag-over' : '')} {...dropProps}>
+		<section
+			class={() => 'board-col' + (over() ? ' drag-over' : '')}
+			aria-label={() => column().name}
+			{...dropProps}
+		>
 			<header class="board-col-head">
 				<span
 					class="col-dot"

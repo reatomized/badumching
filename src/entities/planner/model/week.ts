@@ -50,7 +50,7 @@ export function emptyWeek(start: string): Week {
 export const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri'] as const
 
 /** Every day a routine can land on, in week order. */
-export const ROUTINE_DAYS: RoutineDay[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'weekend']
+const ROUTINE_DAYS: RoutineDay[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'weekend']
 
 /** `days` as a routine stores them: known days only, each once, in week order. */
 export function orderDays(days: Iterable<RoutineDay>): RoutineDay[] {
@@ -76,7 +76,7 @@ export function repeatLabel(r: Routine): string {
 }
 
 /** A fresh instance of a routine for one day; with a seed (the week and day), the same one on every device. */
-export function routineInstance(r: Routine, seed?: string): Block {
+function routineInstance(r: Routine, seed?: string): Block {
 	return {
 		id: seed ? stableId(`routine:${r.id}:${seed}`) : uid(),
 		type: 'todo',
@@ -318,7 +318,7 @@ export function formatWeekRange(start: string): string {
 }
 
 /** Open and done to-do counts, including ones nested inside toggles. */
-export function countTodos(blocks: Block[]): { open: number; done: number } {
+function countTodos(blocks: Block[]): { open: number; done: number } {
 	return blocks.reduce(
 		(acc, b) => {
 			if (b.type === 'todo') acc[b.done ? 'done' : 'open']++
@@ -356,13 +356,13 @@ function workTodos(blocks: Block[]): Block[] {
 	})
 }
 
-export interface DayStat {
+interface DayStat {
 	key: DayKey
 	done: number
 	total: number
 }
 
-export interface ReviewStats {
+interface ReviewStats {
 	/** To-dos checked off anywhere in the week, Notes included. */
 	done: number
 	/** What rolled into Notes: the day cards' unfinished to-dos. */

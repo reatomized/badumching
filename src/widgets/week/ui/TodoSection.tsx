@@ -86,6 +86,7 @@ export function TodoSection({
 
 	return (
 		<section
+			aria-label={typeof title === 'string' ? title : undefined}
 			class={() =>
 				'day-card' + (className ? ` ${read(className)}` : '') + (over() ? ' drag-over' : '')
 			}

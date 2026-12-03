@@ -45,10 +45,10 @@ function favicon(): string {
 /** A focused element whose own undo stack should handle ⌘Z: text fields and editable blocks. */
 function isTypingTarget(el: Element | null): boolean {
 	if (!el) return false
-	const h = el as HTMLElement
-	if (h.isContentEditable || h.tagName === 'TEXTAREA') return true
-	if (h.tagName !== 'INPUT') return false
-	return !/^(checkbox|radio|button|submit|range|color)$/.test((h as HTMLInputElement).type)
+	const node = el as HTMLElement
+	if (node.isContentEditable || node.tagName === 'TEXTAREA') return true
+	if (node.tagName !== 'INPUT') return false
+	return !/^(checkbox|radio|button|submit|range|color)$/.test((node as HTMLInputElement).type)
 }
 
 /** Global keys: Escape clears a selection, ⌘J voice and chat, ⌘K search, ⌘Z / ⇧⌘Z undo and redo. */

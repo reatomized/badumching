@@ -49,7 +49,7 @@ export interface Entry {
 	command?: string | undefined
 }
 
-export interface Group {
+interface Group {
 	section: string
 	entries: Entry[]
 }

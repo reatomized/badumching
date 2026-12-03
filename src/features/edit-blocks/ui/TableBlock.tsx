@@ -78,12 +78,12 @@ export function TableBlock({
 		if (e.key !== 'Tab') return
 		e.preventDefault()
 		const w = width()
-		const h = peek(rows).length
+		const height = peek(rows).length
 		if (e.shiftKey) {
 			if (c > 0) focusCell(r, c - 1, true)
 			else if (r > 0) focusCell(r - 1, w - 1, true)
 		} else if (c < w - 1) focusCell(r, c + 1, true)
-		else if (r < h - 1) focusCell(r + 1, 0, true)
+		else if (r < height - 1) focusCell(r + 1, 0, true)
 		else insertRow(r)
 	}
 

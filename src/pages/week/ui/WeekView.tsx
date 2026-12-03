@@ -33,7 +33,7 @@ const PROVIDER: Record<CalendarProvider, string> = { google: 'Google', outlook: 
  * Weekend head start: close the week now and the review floats up with what is left to triage.
  * Undo steps back over the meeting import too, so it lands on the week as it was.
  */
-export const startEarly = () => {
+const startEarly = () => {
 	const mark = store.historyLength()
 	if (!store.startNextWeek()) return
 	const data = dataAtom()

@@ -83,7 +83,7 @@ const LIST_TYPES: BlockType[] = ['todo', 'bullet', 'number']
 const isListType = (t: BlockType) => LIST_TYPES.includes(t)
 
 /** A block ready for the store, from a parsed paste. */
-export function toBlock(p: Pasted): Block {
+function toBlock(p: Pasted): Block {
 	const b = newBlock(p.type, p.text)
 	if (p.type === 'todo') b.done = !!p.done
 	if (p.src) b.src = p.src
@@ -94,10 +94,10 @@ export function toBlock(p: Pasted): Block {
 }
 
 /** Pictures still being prepared, by block id: the block is on the page already, with a shimmer where the picture will land. */
-export const pendingImagesAtom = atom<ReadonlySet<string>>(new Set<string>(), 'pendingImages')
+const pendingImagesAtom = atom<ReadonlySet<string>>(new Set<string>(), 'pendingImages')
 
 /** Prepare a picture for the block `id`; it lands in the block when ready, wherever the block is by then. */
-export function startImage(file: File, id: string) {
+function startImage(file: File, id: string) {
 	pendingImagesAtom.set((s) => new Set(s).add(id))
 	void fileToDataUrl(file)
 		.then(wrap((src: string) => store.setImage(id, src)))
@@ -167,7 +167,7 @@ function shortcutAlign(e: KeyboardEvent): { align: Align | undefined } | null {
 }
 
 /** Plain paragraphs pasted into a list item take the list's kind, as they would in a document. */
-export function adoptType(pasted: Pasted[], host: BlockType): Pasted[] {
+function adoptType(pasted: Pasted[], host: BlockType): Pasted[] {
 	if (!isListType(host)) return pasted
 	return pasted.map((p) => (p.type === 'text' ? { ...p, type: host } : p))
 }
@@ -191,6 +191,9 @@ const CALENDAR_OPTION = {
 	label: 'Calendar',
 	keywords: 'calendar month dates days schedule',
 }
+
+const typeLabel = (type: BlockType): string =>
+	[...TYPE_OPTIONS, GOAL_OPTION, CALENDAR_OPTION].find((o) => o.type === type)?.label ?? 'Text'
 
 /** "#query" just before the caret: the goal picker's filter, or null when there is none. */
 function goalQueryIn(plain: string): string | null {
@@ -262,6 +265,7 @@ export function AddBlock({
 	return (
 		<input
 			class="add-input"
+			aria-label="Add an item"
 			placeholder={placeholder}
 			prop:value={text}
 			on:input={(e) => {
@@ -377,6 +381,8 @@ export function AddLine({
 			}}
 			class={() => 'add-line' + (read(ph) ? ' first' : '')}
 			contenteditable="true"
+			role="textbox"
+			aria-label="New line"
 			data-placeholder={ph}
 			on:input={(e) => {
 				if ((e as InputEvent).isComposing) return
@@ -517,7 +523,7 @@ const CaretIcon = () => (
 	</svg:svg>
 )
 
-export interface BlockItemProps {
+interface BlockItemProps {
 	block: Computed<Block>
 	siblings: Source<Block[]>
 	loc?: Loc | undefined // absent → read-only (archive)
@@ -1113,6 +1119,10 @@ export function BlockItem(props: BlockItemProps) {
 			}}
 			css:goal={() => (block().type === 'goal' ? goalHue(block()) : undefined)}
 			contenteditable={readOnly ? 'false' : 'true'}
+			role="textbox"
+			aria-multiline="true"
+			// The line's type, so a screen reader says what the line is: a to-do, a heading.
+			aria-label={() => typeLabel(block().type)}
 			on:input={onInput}
 			on:keydown={onKeyDown}
 			on:blur={() => {
@@ -1547,6 +1557,8 @@ export function BlockItem(props: BlockItemProps) {
 				{readOnly ? null : (
 					<span
 						class="grip"
+						role="button"
+						aria-label="Move or turn into"
 						title="Click to turn into · drag to move or reorder · ⌥↑↓ to nudge · ⇧click to select"
 						on:mousedown={() => draggable.set(true)}
 						on:mouseup={() => draggable.set(false)}

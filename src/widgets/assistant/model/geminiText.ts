@@ -12,7 +12,7 @@ const CONTROL = /<ctrl\d+>/g
 /** What the model said, without tokenizer control tokens. */
 export const stripControl = (s: string): string => s.replace(CONTROL, '')
 
-export type TurnOutcome =
+type TurnOutcome =
 	/** Words or a tool call: a real answer. */
 	| 'fine'
 	/** Nothing at all, and no sign of a collapse. */
