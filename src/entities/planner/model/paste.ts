@@ -635,9 +635,15 @@ function parseHtml(html: string): Pasted[] {
 	return out
 }
 
-/** Links in plain text become links. */
+/**
+ * Links in plain text become links. The text is escaped for element content, which leaves `"` as
+ * is, so the address gets it escaped again before it goes inside the attribute.
+ */
 const linkify = (escaped: string) =>
-	escaped.replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1">$1</a>')
+	escaped.replace(
+		/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,
+		(url) => `<a href="${url.replace(/"/g, '&quot;')}">${url}</a>`,
+	)
 
 const MD_BLOCK =
 	/^\s{0,3}(#{1,6}\s|[-*+]\s+\S|\d+[.)]\s+\S|[-*+]?\s*\[[ xX]\]\s|>\s?\S|```|~~~|\|.*\||(-{3,}|\*{3,}|_{3,})\s*$)/

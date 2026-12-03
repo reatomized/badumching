@@ -1,4 +1,4 @@
-import { computed, wrap, type AtomLike } from '@reatom/core'
+import { computed, peek, wrap, type AtomLike } from '@reatom/core'
 
 /** A value a component reads reactively: an atom, or a function of atoms. */
 export type Source<T> = AtomLike<T> | (() => T)
@@ -21,23 +21,31 @@ export function follow<T>(
 /**
  * The text of an element the person types into, kept in step with the document: a change from
  * elsewhere (sync, undo) lands only while the element is not focused, so typing is never
- * overwritten. For a `ref` callback.
+ * overwritten, and one that arrived while it was focused lands when focus leaves. For a `ref`
+ * callback.
  */
 export function editableText(
 	el: HTMLElement,
 	source: Source<string>,
 	as: 'text' | 'html' = 'html',
 ): () => void {
-	return follow(
-		source,
-		(value) => {
-			if (document.activeElement === el) return
-			if (as === 'html') {
-				if (el.innerHTML !== value) el.innerHTML = value
-			} else if (el.textContent !== value) el.textContent = value
-		},
-		'editableText',
-	)
+	const show = (value: string) => {
+		if (as === 'html') {
+			if (el.innerHTML !== value) el.innerHTML = value
+		} else if (el.textContent !== value) el.textContent = value
+	}
+	const value = computed(() => read(source), 'editableText')
+	const unfollow = value.subscribe((v) => {
+		if (document.activeElement !== el) show(v)
+	})
+	// Typing reaches the document on every input, so on blur the document holds at least what the
+	// element shows, plus whatever came from elsewhere meanwhile.
+	const onBlur = wrap(() => show(peek(value)))
+	el.addEventListener('blur', onBlur)
+	return () => {
+		unfollow()
+		el.removeEventListener('blur', onBlur)
+	}
 }
 
 /**

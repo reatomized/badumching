@@ -4,6 +4,7 @@ import type { AppData, Block, List, Week } from '../model/types'
 import { peek, wrap } from '@reatom/core'
 
 import { api } from '#convex/_generated/api'
+import { m } from '#paraglide/messages.js'
 import { backendAtom } from '#shared/api'
 import { COVER, PHOTO, blobFromDataUrl, isHeavy, slimDataUrl } from '#shared/lib'
 
@@ -43,9 +44,12 @@ async function upload(dataUrl: string): Promise<string | null> {
 		}),
 	)
 	if (!response.ok)
-		throw new Error(`Cover upload failed: ${response.status} ${response.statusText}`)
+		throw new Error(
+			m.cover_upload_failed({ status: `${response.status} ${response.statusText}`.trim() }),
+		)
 	const { storageId } = (await wrap(response.json())) as { storageId: Id<'_storage'> }
 	const url = await wrap(backend.convex.mutation(api.covers.publicUrl, { storageId }))
+	if (!url) throw new Error(m.cover_upload_refused())
 	await wrap(preload(url))
 	return url
 }

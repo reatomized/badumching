@@ -53,7 +53,7 @@ import {
 	isEnter,
 } from '#shared/lib'
 import { notify } from '#shared/model'
-import { all, follow, listen, type Source, each, keyed, when } from '#shared/ui'
+import { all, editableText, follow, listen, type Source, each, keyed, when } from '#shared/ui'
 
 // A calendar block's days hold blocks, and BlockItem renders calendar blocks.
 import { CalendarBlock } from './CalendarBlock' // oxlint-disable-line import/no-cycle
@@ -1103,9 +1103,7 @@ export function BlockItem(props: BlockItemProps) {
 			ref={(el: HTMLElement) => {
 				editorEl = el
 				return all(
-					follow(shownText, (html) => {
-						if (document.activeElement !== el && el.innerHTML !== html) el.innerHTML = html
-					}),
+					editableText(el, shownText),
 					follow(focusAtom, (focus) => {
 						if (focus?.id !== id) return
 						// A caret request follows a change made on the block's behalf (a merge, a paste), so the text

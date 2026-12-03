@@ -25,5 +25,7 @@
 	"cover_search_unsplashs_photo_library_for": "Ищите обложки в фотобиблиотеке Unsplash. Нужен бесплатный ключ доступа: создайте приложение на unsplash.com/developers и вставьте сюда его Access Key (он хранится только на этом устройстве).",
 	"cover_key_rejected": "Unsplash не принял этот ключ",
 	"cover_unsplash_error": "Ошибка Unsplash {status}",
-	"cover_default_search": "abstract gradient texture"
+	"cover_default_search": "abstract gradient texture",
+	"cover_upload_failed": "Не удалось загрузить картинку: {status}",
+	"cover_upload_refused": "Облако хранит только картинки до 5 МБ"
 }

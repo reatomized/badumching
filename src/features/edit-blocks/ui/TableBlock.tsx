@@ -6,7 +6,7 @@ import { atom, computed, peek, type Computed, wrap } from '@reatom/core'
 import { focusAtom, store, type Loc, parseClipboard } from '#entities/planner'
 import { m } from '#paraglide/messages.js'
 import { placeCaret } from '#shared/lib'
-import { follow, keyed } from '#shared/ui'
+import { editableText, follow, keyed } from '#shared/ui'
 
 export const emptyRows = (r: number, c: number): string[][] =>
 	Array.from({ length: r }, () => Array.from({ length: c }, () => ''))
@@ -169,14 +169,7 @@ export function TableBlock({
 												'data-r': r,
 												'data-c': c,
 												contenteditable: readOnly ? 'false' : 'true',
-												ref: (el: HTMLElement) =>
-													follow(
-														() => rows()[r]?.[c] ?? '',
-														(html) => {
-															if (document.activeElement !== el && el.innerHTML !== html)
-																el.innerHTML = html
-														},
-													),
+												ref: (el: HTMLElement) => editableText(el, () => rows()[r]?.[c] ?? ''),
 												'on:focus': () => at.set({ r, c }),
 												'on:input': (e: Event) => onInput(r, c, e.currentTarget as HTMLElement),
 												'on:keydown': (e: KeyboardEvent) => onKeyDown(e, r, c),

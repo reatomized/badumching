@@ -4,7 +4,8 @@ import { describe, expect, it } from 'vite-plus/test'
 import { api } from './_generated/api'
 import schema from './schema'
 
-const modules = import.meta.glob('./**/*.ts')
+// The functions only: a glob that took the tests too would import one test file from another.
+const modules = import.meta.glob(['./**/*.ts', '!./**/*.test.ts'])
 
 const setup = () => {
 	const t = convexTest(schema, modules)

@@ -343,6 +343,79 @@ describe('sync between two devices', () => {
 	})
 })
 
+describe('sync failures', () => {
+	it('retries a first save that failed instead of stalling', async () => {
+		H.offline = true
+		const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
+		await signIn(A)
+		expect(status(A).status).toBe('error')
+		expect(H.row).toBeNull()
+
+		H.offline = false
+		await settle(10_000)
+		expect(dayIds(cloud(), 'mon')).toEqual(['a1'])
+		expect(status(A).status).toBe('synced')
+	})
+
+	it('uploads on Sync now after a failed first save instead of reporting success', async () => {
+		H.offline = true
+		const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
+		await signIn(A)
+		H.offline = false
+		await A.sync.syncNow()
+		expect(dayIds(cloud(), 'mon')).toEqual(['a1'])
+		expect(status(A).status).toBe('synced')
+	})
+
+	it('refuses a planner too big for the cloud, says so, and does not keep retrying', async () => {
+		const huge = 'x'.repeat(1_100_000)
+		const A = await boot('A', withBlock('mon', todo('a1', huge)))
+		await signIn(A)
+		expect(status(A).status).toBe('error')
+		expect(status(A).error).toMatch(/too big/)
+		await settle(120_000)
+		expect(H.writes).toBe(0)
+	})
+
+	it('sends an edit stamped in the same millisecond as the last synced one', async () => {
+		const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
+		await signIn(A)
+		const loc = { kind: 'day', day: 'mon' } as const
+		A.store.store.updateBlock(loc, 'a1', { text: 'One' })
+		const first = local(A).updatedAt!
+		await settle()
+		expect(cloud().week.days.mon[0]!.text).toBe('One')
+		// The clock reads the same again (two edits within a millisecond, or a clock stepped back).
+		vi.setSystemTime(first)
+		A.store.store.updateBlock(loc, 'a1', { text: 'Two' })
+		await settle()
+		expect(cloud().week.days.mon[0]!.text).toBe('Two')
+		expect(status(A).pending).toBe(false)
+	})
+})
+
+describe('contentCount', () => {
+	it('counts board cards, Gantt tasks and dated posts as work', async () => {
+		const { contentCount } = await import('./sync')
+		const { defaultData } = await import('#entities/planner')
+		const empty = defaultData()
+		const page = (extra: object) => ({
+			...empty,
+			lists: [{ id: 'p', name: 'P', items: [], ...extra }],
+		})
+		expect(contentCount({ ...empty, lists: [] })).toBe(0)
+		expect(
+			contentCount(page({ columns: [{ id: 'c', name: 'C', blocks: [todo('k', 'Card')] }] })),
+		).toBe(1)
+		expect(
+			contentCount(
+				page({ tasks: [{ id: 't', text: 'Task', start: '2026-01-01', end: '2026-01-02' }] }),
+			),
+		).toBe(1)
+		expect(contentCount(page({ schedule: { '2026-01-01': [todo('s', 'Post')] } }))).toBe(1)
+	})
+})
+
 describe('parseEmailToken', () => {
 	it('reads the code and address out of a pasted sign-in link', async () => {
 		const { parseEmailToken } = await boot('P').then((d) => d.sync)

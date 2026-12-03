@@ -9,6 +9,7 @@ import { App } from '#app/App'
 import { dataAtom, defaultData, migrate, rolloverIfNeeded, storage } from '#entities/planner'
 import { completeSignInLink, signInLinkError } from '#features/account'
 import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { backendAtom, createBackend } from '#shared/api'
 import { notify, panelRequestAtom } from '#shared/model'
 
@@ -39,6 +40,10 @@ async function retirePWA() {
 		// A browser without these, or storage that refuses: the app runs regardless.
 	}
 }
+
+// The page is in the chosen language, so screen readers and hyphenation read it as that language.
+// Choosing another language reloads the page, so setting it once here is enough.
+document.documentElement.lang = getLocale()
 
 const url = import.meta.env.VITE_CONVEX_URL
 const siteUrl = import.meta.env.VITE_CONVEX_SITE_URL

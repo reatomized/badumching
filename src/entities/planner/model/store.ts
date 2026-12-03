@@ -684,11 +684,21 @@ const clearHistory = () => {
 	h.lastKey = null
 }
 
+/**
+ * The stamp for a change on top of `over`: the clock, but always past `over`'s stamp. Sync tells
+ * edits apart by stamp, so two edits within one millisecond (or a clock stepped back) must not
+ * share one, or the second looks already synced and never leaves the device.
+ */
+const nextStamp = (over: AppData) => Math.max(Date.now(), (over.updatedAt ?? 0) + 1)
+
 const update = (fn: (d: AppData) => AppData, key?: string) => {
 	const h = hist()
 	const before = dataAtom()
-	const data = { ...fn(before), updatedAt: Date.now() }
-	const folds = key != null && key === h.lastKey && data.updatedAt - h.lastAt < COALESCE_MS
+	const data = { ...fn(before), updatedAt: nextStamp(before) }
+	// Undo grouping goes by this device's clock: the stamp can run ahead of it after a document from
+	// a device whose clock does.
+	const now = Date.now()
+	const folds = key != null && key === h.lastKey && now - h.lastAt < COALESCE_MS
 	if (!folds) {
 		h.past.push(before)
 		h.serials.push(++h.serial)
@@ -698,7 +708,7 @@ const update = (fn: (d: AppData) => AppData, key?: string) => {
 		}
 	}
 	h.lastKey = key ?? null
-	h.lastAt = data.updatedAt
+	h.lastAt = now
 	h.future.length = 0
 	dataAtom.set(data)
 	historyAtom.set((n) => n + 1)
@@ -706,7 +716,7 @@ const update = (fn: (d: AppData) => AppData, key?: string) => {
 
 /** Land on a snapshot as a fresh change, so sync sees it as the newest document. */
 const restore = (snapshot: AppData) => {
-	const data = { ...snapshot, updatedAt: Date.now() }
+	const data = { ...snapshot, updatedAt: nextStamp(dataAtom()) }
 	hist().lastKey = null
 	dataAtom.set(data)
 	noticeAtom.set(null)
@@ -761,7 +771,7 @@ const methods: StoreMethods = {
 						}
 					: {}),
 			})),
-			updatedAt: Date.now(),
+			updatedAt: nextStamp(d),
 		}
 		// Undone before the picture was ready: nothing to put it in.
 		if (!found) return
@@ -798,7 +808,7 @@ const methods: StoreMethods = {
 		if (rolled === before) return false
 		// A new week is not an edit to step back across.
 		clearHistory()
-		const data = { ...rolled, updatedAt: Date.now() }
+		const data = { ...rolled, updatedAt: nextStamp(before) }
 		dataAtom.set(data)
 		historyAtom.set((n) => n + 1)
 		return true

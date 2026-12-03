@@ -25,5 +25,7 @@
 	"cover_search_unsplashs_photo_library_for": "Search Unsplash’s photo library for covers. It needs a free access key — create an app at unsplash.com/developers and paste its Access Key here (stored only on this device).",
 	"cover_key_rejected": "that Unsplash key was rejected",
 	"cover_unsplash_error": "Unsplash error {status}",
-	"cover_default_search": "abstract gradient texture"
+	"cover_default_search": "abstract gradient texture",
+	"cover_upload_failed": "Picture upload failed: {status}",
+	"cover_upload_refused": "The cloud keeps only pictures up to 5 MB"
 }

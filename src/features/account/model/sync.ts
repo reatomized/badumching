@@ -17,7 +17,7 @@ import {
 	mergeDocs,
 } from '#entities/planner'
 import { m } from '#paraglide/messages.js'
-import { backendAtom } from '#shared/api'
+import { backendAtom, type Backend } from '#shared/api'
 
 /**
  * Keeps the planner document in sync with Convex for a signed-in account.
@@ -98,6 +98,13 @@ const RETRY_MIN = 5_000
 const RETRY_MAX = 60_000
 /** Conflict rounds one push goes through before giving the other device a moment. */
 const MAX_ROUNDS = 5
+/**
+ * The largest document a save sends. Convex keeps a document under 1 MiB, the account's row
+ * included, so a planner past this would be refused on every try; it is stopped here and said why.
+ */
+const MAX_SAVE_BYTES = 1_000_000
+/** How long a sign-in link waits to learn who is signed in here before asking as if nobody were. */
+const SESSION_CHECK_MS = 5_000
 
 let userId: string | null = null
 let pushTimer: number | undefined
@@ -107,6 +114,8 @@ let retryDelay = RETRY_MIN
 let applyingRemote = false
 /** The document as the cloud last had it, as far as this device knows. Merges are measured against it. */
 let base: AppData | null = null
+/** True once this session took its first look at the cloud copy (see join); until then nothing is sent. */
+let looked = false
 /** Cloud steps run one after another, so a remote document never lands in the middle of a save. */
 let queue: Promise<void> = Promise.resolve()
 
@@ -191,14 +200,20 @@ function sameContent(a: AppData, b: AppData): boolean {
 const isDoc = (x: unknown): x is AppData =>
 	typeof x === 'object' && x !== null && 'week' in x && 'lists' in x && 'archive' in x
 
-/** How much the user has actually written: blocks on the week, archived weeks, page items, journal text. */
+/**
+ * How much the user has actually written: blocks on the week, archived weeks, page items, journal
+ * text, board cards, Gantt tasks and dated items (social posts, a page calendar's items).
+ */
 export function contentCount(d: AppData): number {
 	const week = Object.values(d.week.days).reduce((n, blocks) => n + blocks.length, 0)
 	const lists = d.lists.reduce(
 		(n, l) =>
 			n +
 			l.items.length +
-			(l.entries?.reduce((m, e) => m + e.blocks.filter((b) => b.text.trim()).length, 0) ?? 0),
+			(l.entries?.reduce((m, e) => m + e.blocks.filter((b) => b.text.trim()).length, 0) ?? 0) +
+			(l.columns?.reduce((m, c) => m + c.blocks.length, 0) ?? 0) +
+			(l.tasks?.length ?? 0) +
+			Object.values(l.schedule ?? {}).reduce((m, blocks) => m + blocks.length, 0),
 		0,
 	)
 	return week + d.archive.length + lists
@@ -385,14 +400,19 @@ async function hosted(data: AppData): Promise<{ data: AppData; problem: string |
 
 const coverNote = (problem: string | null) => problem && m.account_picture_embedded({ problem })
 
+/** The document as it goes up, or null when it is too big for the cloud to keep. */
+function serialize(data: AppData): string | null {
+	const json = JSON.stringify(forRemote(data))
+	return new TextEncoder().encode(json).length > MAX_SAVE_BYTES ? null : json
+}
+
 /** Store `data` if the cloud still holds `base`; `first` stores the account's first document. */
-async function save(data: AppData, first: boolean): Promise<boolean> {
+async function save(data: AppData, json: string, first: boolean): Promise<boolean> {
 	const backend = peek(backendAtom)
 	if (!backend) return false
-	const doc = forRemote(data)
 	return await backend.convex.mutation(api.planners.save, {
-		data: JSON.stringify(doc),
-		updatedAt: doc.updatedAt ?? null,
+		data: json,
+		updatedAt: data.updatedAt ?? null,
 		base: base?.updatedAt ?? null,
 		first,
 	})
@@ -402,15 +422,23 @@ async function doPush(round = 0): Promise<void> {
 	if (!userId) return
 	clearTimeout(pushTimer)
 	pushTimer = undefined
-	// Never synced here yet: the first look at the cloud copy decides what happens.
-	if (base === null) return
+	// Never synced here yet: the first look at the cloud copy decides what happens. If that look
+	// already happened and its save failed, this retry takes it again.
+	if (base === null) {
+		const remote = peek(remoteAtom)
+		if (!looked || remote === undefined) return
+		return join(userId, remote)
+	}
 	if (stamp(local()) === stamp(base)) return settle()
 	if (contentCount(local()) === 0 && contentCount(base) > 0) {
 		return fail(m.account_not_replacing())
 	}
 	setSync({ status: 'syncing' })
 	const { data, problem } = await wrap(hosted(local()))
-	if (await wrap(save(data, false))) {
+	const json = serialize(data)
+	// No retry: only a smaller planner gets through, and the next edit tries again.
+	if (json === null) return fail(m.account_too_large())
+	if (await wrap(save(data, json, false))) {
 		setBase(data)
 		return settle(coverNote(problem))
 	}
@@ -429,7 +457,9 @@ async function doInsert(mine: AppData): Promise<void> {
 	if (!userId) return
 	setSync({ status: 'syncing' })
 	const { data, problem } = await wrap(hosted(mine))
-	if (await wrap(save(data, true))) {
+	const json = serialize(data)
+	if (json === null) return fail(m.account_too_large())
+	if (await wrap(save(data, json, true))) {
 		setBase(data)
 		return settle(coverNote(problem))
 	}
@@ -479,6 +509,7 @@ function onRemote(uid: string, remote: AppData | null, first: boolean) {
 			const saved = await wrap(kvGet<unknown>(baseKey(uid)))
 			if (userId !== uid) return
 			base = isDoc(saved) ? saved : null
+			looked = true
 			await wrap(join(uid, remote))
 		})
 		return
@@ -515,6 +546,7 @@ function onAccount(account: { id: string; email: string } | null) {
 	retryTimer = undefined
 	userId = uid
 	base = null
+	looked = false
 	if (!uid) {
 		setSync({ status: 'signed-out', email: null, error: null, syncedAt: null, pending: false })
 		return
@@ -532,6 +564,7 @@ function reset() {
 	retryDelay = RETRY_MIN
 	userId = null
 	base = null
+	looked = false
 	applyingRemote = false
 	queue = Promise.resolve()
 	void db?.then((d) => d.close())
@@ -572,14 +605,17 @@ export function startSync(): () => void {
 		schedulePush()
 	})
 
+	// A first save that failed leaves no base, so there is something to send all the same.
+	const unsent = () => hasLocalChanges() || (looked && base === null)
 	// Leaving the window with an edit waiting: push now rather than lose the moment.
-	const onHide = () => {
+	// Browser events arrive outside any Reatom frame: bind them to this one.
+	const onHide = wrap(() => {
 		if (!userId || !document.hidden) return
-		if (pushTimer !== undefined || hasLocalChanges()) void run(() => doPush())
-	}
-	const onOnline = () => {
-		if (userId && hasLocalChanges()) void run(() => doPush())
-	}
+		if (pushTimer !== undefined || unsent()) void run(() => doPush())
+	})
+	const onOnline = wrap(() => {
+		if (userId && unsent()) void run(() => doPush())
+	})
 	document.addEventListener('visibilitychange', onHide)
 	window.addEventListener('online', onOnline)
 	return () => {
@@ -596,6 +632,8 @@ export function syncNow(): Promise<void> {
 	const remote = peek(remoteAtom)
 	return run(async () => {
 		if (!userId) return
+		// A first save that failed: this takes the first look again rather than reporting success.
+		if (base === null) return await wrap(doPush())
 		if (remote) reconcile(remote)
 		if (hasLocalChanges()) await wrap(doPush())
 		else settle()
@@ -615,12 +653,53 @@ export const openedFromSignInLink = !!(launchEmail && launchCode)
 /** What went wrong with the link that opened this page, if anything; set once the link was tried. */
 export const signInLinkError = atom<string | null>(null, 'signInLinkError')
 
-/** Signs in with the link that opened the page, if any, and takes its code out of the address. */
+/**
+ * Resolves once the stored session has been checked, so `account()` says who is signed in, or
+ * after a few seconds without an answer (offline); the link then asks as it would signed out.
+ */
+const sessionChecked = (backend: Backend) =>
+	new Promise<void>((resolve) => {
+		let stop = () => {}
+		const finish = () => {
+			clearTimeout(timer)
+			resolve()
+			queueMicrotask(() => stop())
+		}
+		const timer = setTimeout(finish, SESSION_CHECK_MS)
+		stop = computed(() => backend.auth.status(), 'sync.sessionChecked').subscribe((status) => {
+			if (status !== 'loading') finish()
+		})
+	})
+
+/**
+ * Signs in with the link that opened the page, if any, and takes its code out of the address.
+ *
+ * Anyone can send a link for their own account, so a link never silently swaps the account this
+ * device is signed in to, or carries what is on this device into an account: unless this device is
+ * already signed in as the link's address, it asks first, naming that address.
+ */
 export const completeSignInLink = action(async () => {
 	if (!launch || !launchEmail || !launchCode) return
 	launch.searchParams.delete('email')
 	launch.searchParams.delete('code')
 	history.replaceState(history.state, '', launch.pathname + launch.search + launch.hash)
+	const backend = peek(backendAtom)
+	if (!backend) return
+	// The link carries a code for its own address and nothing else: anything the paste box also
+	// takes (a whole link with another address, a handoff) would sign in as someone not named below.
+	if (!/^\d{4,10}$/.test(launchCode)) {
+		signInLinkError.set(m.account_link_not_code())
+		return
+	}
+	await wrap(sessionChecked(backend))
+	const current = peek(backend.account)
+	if (current?.email.toLowerCase() === launchEmail.trim().toLowerCase()) return
+	// Asked even on a device that looks empty: a session still being checked, or work that no count
+	// sees, must not go into someone else's account unasked.
+	const question = current
+		? m.account_link_switch({ from: current.email, to: launchEmail })
+		: m.account_link_confirm({ email: launchEmail })
+	if (!confirm(question)) return
 	try {
 		await wrap(signInWithEmailToken(launchEmail, launchCode))
 	} catch (e) {
@@ -681,16 +760,13 @@ export function parseEmailToken(
 export async function signInWithEmailToken(email: string, input: string): Promise<void> {
 	const auth = accounts()
 	const parsed = parseEmailToken(input)
-	if (!parsed)
-		throw new Error(
-			'Type the code from the email, or paste the whole sign-in link, or the code the browser copied for the app.',
-		)
+	if (!parsed) throw new Error(m.account_token_unrecognized())
 	if ('handoff' in parsed) {
 		try {
 			await auth.verifyHandoff(parsed.handoff)
 		} catch (e) {
 			throw new Error(
-				`${e instanceof Error ? e.message : String(e)}. A handoff works once and for a few seconds: copy a fresh one from the signed-in browser tab.`,
+				m.account_handoff_failed({ error: e instanceof Error ? e.message : String(e) }),
 				{ cause: e },
 			)
 		}
@@ -699,10 +775,7 @@ export async function signInWithEmailToken(email: string, input: string): Promis
 	try {
 		await auth.verifyCode(parsed.email ?? email, parsed.code)
 	} catch (e) {
-		throw new Error(
-			'That code did not work. Codes last five minutes and work once: check the digits, or send another.',
-			{ cause: e },
-		)
+		throw new Error(m.account_code_failed(), { cause: e })
 	}
 }
 
