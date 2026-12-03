@@ -73,6 +73,46 @@ SignedOut.test('takes in a save another device made', async (context) => {
 	await I.see(text('Written on the phone').within(dayCard('Tuesday')).wait())
 })
 
+SignedOut.test(
+	'shows markup from another device as formatting and runs none of it',
+	async (context) => {
+		await I.requestCode(EMAIL)
+		await I.enterCode(SIGN_IN_CODE)
+		await I.seeSignedIn()
+		let saved: AppData | null = null
+		await I.retryTo(() => {
+			saved = inStoryFrame(() => storedPlanner(EMAIL))(context) as AppData | null
+			if (!saved) throw new Error('The first save has not landed')
+		}, 20)
+		const ran = window as { __ranSyncedScript?: boolean }
+		inStoryFrame(() => {
+			const doc = saved!
+			const updatedAt = (doc.updatedAt ?? 0) + 1
+			const text =
+				'Plan <b>this</b><img src="x:" onerror="window.__ranSyncedScript = true"> ' +
+				'<a href="javascript:window.__ranSyncedScript = true">now</a>'
+			const tue = [{ id: 'hostile', type: 'todo' as const, text }]
+			saveFromAnotherDevice(
+				EMAIL,
+				JSON.stringify({
+					...doc,
+					updatedAt,
+					week: { ...doc.week, days: { ...doc.week.days, tue } },
+				}),
+				updatedAt,
+			)
+		})(context)
+		await I.retryTo(async () => {
+			const lines = (await I.resolveLocator(
+				role('textbox', 'To-do').within(dayCard('Tuesday')).all(),
+			)) as HTMLElement[]
+			const shown = lines.map((line) => line.innerHTML).join(' | ')
+			if (shown !== 'Plan <b>this</b> <a>now</a>') throw new Error(`Tuesday holds ${shown}`)
+		}, 20)
+		if (ran.__ranSyncedScript) throw new Error('The synced markup ran a script')
+	},
+)
+
 SignedOut.test('signs in with the pasted link instead of the code', async () => {
 	await I.requestCode(EMAIL)
 	await I.enterCode(

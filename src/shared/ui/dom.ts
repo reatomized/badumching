@@ -1,5 +1,7 @@
 import { computed, peek, wrap, type AtomLike } from '@reatom/core'
 
+import { cleanHtml } from '#shared/lib'
+
 /** A value a component reads reactively: an atom, or a function of atoms. */
 export type Source<T> = AtomLike<T> | (() => T)
 
@@ -21,7 +23,8 @@ export function follow<T>(
 /**
  * The text of an element the person types into, kept in step with the document: a change from
  * elsewhere (sync, undo) lands only while the element is not focused, so typing is never
- * overwritten, and one that arrived while it was focused lands when focus leaves. For a `ref`
+ * overwritten, and one that arrived while it was focused lands when focus leaves. HTML goes in
+ * cleaned (`cleanHtml`). For a `ref`
  * callback.
  */
 export function editableText(
@@ -31,7 +34,8 @@ export function editableText(
 ): () => void {
 	const show = (value: string) => {
 		if (as === 'html') {
-			if (el.innerHTML !== value) el.innerHTML = value
+			const html = cleanHtml(value)
+			if (el.innerHTML !== html) el.innerHTML = html
 		} else if (el.textContent !== value) el.textContent = value
 	}
 	const value = computed(() => read(source), 'editableText')

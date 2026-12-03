@@ -1,6 +1,6 @@
 import type { Block, BlockType } from './types'
 
-import { normalizeUrl } from '#shared/lib'
+import { inertElement, normalizeUrl } from '#shared/lib'
 
 /**
  * What the clipboard turns into: headings, paragraphs, bullets, numbered items and to-dos, nested as
@@ -211,8 +211,7 @@ function inlineHtml(node: Node, fmt: Fmt, pre = false): string {
 
 /** Trim whitespace and stray line breaks off both ends of a run of inline HTML. */
 function trimHtml(html: string): string {
-	const box = document.createElement('div')
-	box.innerHTML = html
+	const box = inertElement(html)
 	const edge = (last: boolean) => {
 		for (;;) {
 			const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
@@ -255,8 +254,7 @@ function trimHtml(html: string): string {
 }
 
 const blank = (html: string) => {
-	const box = document.createElement('div')
-	box.innerHTML = html
+	const box = inertElement(html)
 	return !(box.textContent ?? '').replace(/\u00a0/g, ' ').trim()
 }
 
@@ -267,8 +265,7 @@ const hasBlockChildren = (el: Element) => el.querySelector(BLOCK_SELECTOR) !== n
 
 /** Take a to-do marker off the front of a line: "[ ] ", "[x] ", ☐, ☑. */
 function takeCheckbox(html: string): { html: string; done?: boolean } {
-	const box = document.createElement('div')
-	box.innerHTML = html
+	const box = inertElement(html)
 	const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
 	const first = walker.nextNode() as Text | null
 	if (!first) return { html }
@@ -593,8 +590,7 @@ export function serializeBlocks(blocks: Block[]): { html: string; text: string }
 	const plain = (b: Block, depth: number): string[] => {
 		const pad = '  '.repeat(depth)
 		const t = (html: string) => {
-			const box = document.createElement('div')
-			box.innerHTML = html.replace(/<br\s*\/?>/gi, '\n')
+			const box = inertElement(html.replace(/<br\s*\/?>/gi, '\n'))
 			return box.textContent ?? ''
 		}
 		const line =

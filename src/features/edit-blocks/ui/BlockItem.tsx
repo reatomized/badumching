@@ -51,6 +51,7 @@ import {
 	placeCaret,
 	splitAtCaret,
 	isEnter,
+	cleanHtml,
 } from '#shared/lib'
 import { notify } from '#shared/model'
 import { all, editableText, follow, listen, type Source, each, keyed, when } from '#shared/ui'
@@ -1110,7 +1111,7 @@ export function BlockItem(props: BlockItemProps) {
 						// is brought up to date first even while the block is the one being typed in.
 						queueMicrotask(
 							wrap(() => {
-								const html = peek(shownText)
+								const html = cleanHtml(peek(shownText))
 								if (el.innerHTML !== html) el.innerHTML = html
 								placeCaret(el, focus.at ?? 'end')
 								if (peek(focusAtom) === focus) focusAtom.set(null)

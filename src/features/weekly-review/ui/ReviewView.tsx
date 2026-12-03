@@ -20,6 +20,7 @@ import {
 	snoozeReview,
 } from '#entities/planner'
 import { m } from '#paraglide/messages.js'
+import { cleanHtml } from '#shared/lib'
 import { notify, paletteAtom, reviewOpenAtom } from '#shared/model'
 import { listen, each, keyed, when, closesOutside } from '#shared/ui'
 
@@ -85,7 +86,7 @@ function pageTargets(lists: List[]): PageTarget[] {
 /** Inline editor HTML, shown read-only. */
 const Rich = ({ html, className }: { html: string; className: string }) =>
 	html.trim() ? (
-		<span class={className} prop:innerHTML={html} />
+		<span class={className} prop:innerHTML={cleanHtml(html)} />
 	) : (
 		<span class={className + ' empty'}>{m.review_untitled_to_do()}</span>
 	)

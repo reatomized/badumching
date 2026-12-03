@@ -29,6 +29,7 @@ export {
 	optimizeImage,
 	slimDataUrl,
 } from './images'
+export { cleanHtml, inertElement } from './html'
 export { isEnter } from './keys'
 export {
 	isBlankHtml,

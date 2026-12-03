@@ -4,7 +4,7 @@ import { atom, computed, type Computed } from '@reatom/core'
 
 import { dataAtom, focusAtom, store, type Loc, goalHue, weekLinks } from '#entities/planner'
 import { m } from '#paraglide/messages.js'
-import { isEnter } from '#shared/lib'
+import { cleanHtml, isEnter } from '#shared/lib'
 import { goView } from '#shared/router'
 
 const DAY_SHORT: Record<DayKey, string> = {
@@ -71,7 +71,7 @@ export function GoalBody({ block }: { block: Computed<Block> }) {
 								<span
 									class="goal-link-text"
 									title={m.blocks_open_on_the_week()}
-									prop:innerHTML={l.block.text}
+									prop:innerHTML={cleanHtml(l.block.text)}
 									on:click={() => {
 										goView({ name: 'week' })
 										focusAtom.set({ id: l.block.id, at: null })
