@@ -7,6 +7,8 @@ kanban boards, Gantt timelines, social calendars), goals, a Monday review, a voi
 assistant, and sync across devices. [PRODUCT.md](PRODUCT.md) describes the product and
 [DESIGN.md](DESIGN.md) the look.
 
+**Demo:** <https://acrobatic-elephant-334.eu-west-1.convex.site>
+
 This is a port of [sdras/badumching](https://github.com/sdras/badumching) (Apache-2.0) to
 [Reatom](https://github.com/reatom/reatom) and [Convex](https://convex.dev), laid out like the
 [karkas](https://github.com/apphane-dev/karkas) template:
