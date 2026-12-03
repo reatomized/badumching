@@ -646,3 +646,12 @@ export const offerHandoff = () => setSync({ handoff: true })
 export async function signOut(): Promise<void> {
   await backend?.authClient.signOut()
 }
+
+/**
+ * Lets this tab go of its sign-in without ending it anywhere else, once the handoff is copied: the
+ * app holds the same session now, and signing out here would end it there too.
+ */
+export async function releaseSession(): Promise<void> {
+  for (const key of Object.keys(localStorage)) if (key.startsWith('badumching.auth')) localStorage.removeItem(key)
+  backend?.authClient.updateSession()
+}

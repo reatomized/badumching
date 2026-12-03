@@ -2754,7 +2754,7 @@ const RAW_SPECS: ToolSpec[] = [
       if (!['doc', 'board', 'journal', 'gantt', 'social'].includes(k as string)) throw new ToolError('kind must be doc, board, journal, gantt, or social.')
       const { data, addList } = store
       if (data.lists.some((l) => l.name.toLowerCase() === n.toLowerCase())) throw new ToolError(`A page called "${n}" already exists.`)
-      addList(n, k)
+      goView({ name: 'list', listId: addList(n, k) })
       return `Created the ${k} page "${n}" and opened it.`
     },
   },
