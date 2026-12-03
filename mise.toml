@@ -5,6 +5,7 @@ min_version = "2026.4.18"
 node = "lts"
 
 [env]
+CONVEX_AGENT_MODE = "anonymous"
 '_'.path = { path = "{{ config_root }}/node_modules/.bin" }
 
 [deps.nub]
@@ -14,17 +15,22 @@ outputs = ["node_modules/.modules.yaml"]
 run = "nub install"
 
 [tasks.dev]
-description = "Run the Convex local backend and the Vite dev server"
+description = "Run the Convex backend and the Vite dev server"
 depends = ["convex:setup"]
-run = "nub exec concurrently -k -n convex,vite 'convex dev --local --tail-logs disable' 'vite'"
+run = "nub exec concurrently -k -n convex,vite 'convex dev --typecheck disable --tail-logs always' 'vite'"
 
 [tasks."convex:setup"]
-description = "Start the local Convex backend once, push functions and set the auth environment"
+description = "Create or reuse the Convex deployment, push functions and set the sign-in environment"
 run = "node scripts/convex-setup.mjs"
 
 [tasks."convex:dev"]
-description = "Run only the Convex local backend and push functions on change"
-run = "nub exec convex dev --local"
+description = "Run only the Convex backend and push functions on change"
+run = "nub exec convex dev --typecheck disable"
+
+[tasks.mailbox]
+description = "Show the newest sign-in code sent to an address on a deployment without RESEND_API_KEY"
+usage = 'arg "<email>"'
+run = "nub exec convex run devMailbox:latest \"{\\\"email\\\":\\\"${usage_email}\\\"}\""
 
 [tasks."dev:web"]
 description = "Run only the Vite dev server"
@@ -47,7 +53,8 @@ description = "Run unit and Convex function tests"
 run = "nub exec vitest run"
 
 [tasks.e2e]
-description = "Run Playwright end-to-end tests against the local Convex backend and Vite"
+description = "Run Playwright end-to-end tests against the Convex backend and Vite"
+depends = ["convex:setup"]
 run = "nub exec playwright test"
 
 [tasks.validate]
