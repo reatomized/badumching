@@ -12,7 +12,7 @@ const setup = () => {
 	return { t, alice: t.withIdentity({ subject: 'alice' }), bob: t.withIdentity({ subject: 'bob' }) }
 }
 
-const doc = (updatedAt: number) => ({ data: JSON.stringify({ updatedAt }), updatedAt })
+const doc = (updatedAt: number) => ({ parts: [JSON.stringify({ updatedAt })], updatedAt })
 
 describe('planners', () => {
 	it('keeps one planner per account and shows each account only its own', async () => {
@@ -44,6 +44,31 @@ describe('planners', () => {
 		await alice.mutation(api.planners.save, { ...doc(1), base: null, first: true })
 		expect(await alice.mutation(api.planners.save, { ...doc(5), base: null, first: true })).toBe(
 			false,
+		)
+		expect(await alice.query(api.planners.get, {})).toEqual(doc(1))
+	})
+
+	it('keeps a planner larger than one document in parts, and drops parts it no longer needs', async () => {
+		const { t, alice } = setup()
+		const big = ['a', 'b', 'c'].map((c) => c.repeat(900_000))
+		expect(
+			await alice.mutation(api.planners.save, {
+				parts: big,
+				updatedAt: 1,
+				base: null,
+				first: true,
+			}),
+		).toBe(true)
+		expect(await alice.query(api.planners.get, {})).toEqual({ parts: big, updatedAt: 1 })
+		await alice.mutation(api.planners.save, { ...doc(2), base: 1, first: false })
+		expect(await alice.query(api.planners.get, {})).toEqual(doc(2))
+		expect(await t.run((ctx) => ctx.db.query('plannerParts').collect())).toEqual([])
+	})
+
+	it('reads a planner stored whole in one row', async () => {
+		const { t, alice } = setup()
+		await t.run((ctx) =>
+			ctx.db.insert('planners', { userId: 'alice', data: '{"updatedAt":1}', updatedAt: 1 }),
 		)
 		expect(await alice.query(api.planners.get, {})).toEqual(doc(1))
 	})

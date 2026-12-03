@@ -38,12 +38,13 @@ return outcomes and never navigate, so the caller (a button, a tool) decides whe
 ## Sync
 
 The backend sits in `backendAtom` (`#shared/api`): `main.tsx` sets the deployment, a story sets
-fakes. The cloud copy is one JSON document per account. `planners.save` stores it only over the
+fakes. The cloud copy is one JSON text per account. `planners.save` stores it only over the
 copy the device last saw; `features/account/model/sync.ts` merges and retries on refusal. Keep API
 keys the person pastes into Settings out of the synced document (`forRemote`).
 
 - Every edit stamp is past the one before (`nextStamp`): sync tells edits apart by stamp.
-- A Convex document stays under 1 MiB, so a save over `MAX_SAVE_BYTES` stops with a message.
+- A Convex document holds under 1 MiB, so the planner text travels and is stored in parts
+  (`splitParts`, `plannerParts`). A save over `MAX_SAVE_BYTES` stops with a message.
 - A sign-in link takes only a numeric code for its own address, and asks before it signs in,
   unless this device is already signed in as that address.
 - A Convex mutation that throws rolls back all its writes, `ctx.storage.delete` included. To

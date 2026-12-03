@@ -99,10 +99,16 @@ const RETRY_MAX = 60_000
 /** Conflict rounds one push goes through before giving the other device a moment. */
 const MAX_ROUNDS = 5
 /**
- * The largest document a save sends. Convex keeps a document under 1 MiB, the account's row
- * included, so a planner past this would be refused on every try; it is stopped here and said why.
+ * The largest planner a save sends. A save is one Convex transaction, which writes at most 16 MiB
+ * and reads the parts it replaces too, so a planner past this would be refused on every try; it is
+ * stopped here and said why.
  */
-const MAX_SAVE_BYTES = 1_000_000
+const MAX_SAVE_BYTES = 8_000_000
+/**
+ * Characters per stored part. A Convex document holds under 1 MiB, and UTF-8 takes at most three
+ * bytes per UTF-16 character, so a part stays under 900 kB.
+ */
+const PART_CHARS = 300_000
 /** How long a sign-in link waits to learn who is signed in here before asking as if nobody were. */
 const SESSION_CHECK_MS = 5_000
 
@@ -367,7 +373,7 @@ const remoteAtom = computed((): AppData | null | undefined => {
 	if (row === undefined) return undefined
 	if (row === null) return null
 	try {
-		const doc: unknown = JSON.parse(row.data)
+		const doc: unknown = JSON.parse(row.parts.join(''))
 		return isDoc(doc) ? doc : null
 	} catch {
 		return null
@@ -400,18 +406,34 @@ async function hosted(data: AppData): Promise<{ data: AppData; problem: string |
 
 const coverNote = (problem: string | null) => problem && m.account_picture_embedded({ problem })
 
-/** The document as it goes up, or null when it is too big for the cloud to keep. */
-function serialize(data: AppData): string | null {
+/**
+ * `text` in parts of at most PART_CHARS characters. A cut never falls inside a surrogate pair:
+ * Convex stores a string as UTF-8, where half a pair does not survive.
+ */
+export function splitParts(text: string, size = PART_CHARS): string[] {
+	const parts: string[] = []
+	for (let at = 0; at < text.length || parts.length === 0;) {
+		let end = Math.min(at + size, text.length)
+		const last = text.charCodeAt(end - 1)
+		if (end < text.length && last >= 0xd800 && last <= 0xdbff) end--
+		parts.push(text.slice(at, end))
+		at = end
+	}
+	return parts
+}
+
+/** The document as it goes up, in parts, or null when it is too big for the cloud to keep. */
+function serialize(data: AppData): string[] | null {
 	const json = JSON.stringify(forRemote(data))
-	return new TextEncoder().encode(json).length > MAX_SAVE_BYTES ? null : json
+	return new TextEncoder().encode(json).length > MAX_SAVE_BYTES ? null : splitParts(json)
 }
 
 /** Store `data` if the cloud still holds `base`; `first` stores the account's first document. */
-async function save(data: AppData, json: string, first: boolean): Promise<boolean> {
+async function save(data: AppData, parts: string[], first: boolean): Promise<boolean> {
 	const backend = peek(backendAtom)
 	if (!backend) return false
 	return await backend.convex.mutation(api.planners.save, {
-		data: json,
+		parts,
 		updatedAt: data.updatedAt ?? null,
 		base: base?.updatedAt ?? null,
 		first,
@@ -435,10 +457,10 @@ async function doPush(round = 0): Promise<void> {
 	}
 	setSync({ status: 'syncing' })
 	const { data, problem } = await wrap(hosted(local()))
-	const json = serialize(data)
+	const parts = serialize(data)
 	// No retry: only a smaller planner gets through, and the next edit tries again.
-	if (json === null) return fail(m.account_too_large())
-	if (await wrap(save(data, json, false))) {
+	if (parts === null) return fail(m.account_too_large())
+	if (await wrap(save(data, parts, false))) {
 		setBase(data)
 		return settle(coverNote(problem))
 	}
@@ -457,9 +479,9 @@ async function doInsert(mine: AppData): Promise<void> {
 	if (!userId) return
 	setSync({ status: 'syncing' })
 	const { data, problem } = await wrap(hosted(mine))
-	const json = serialize(data)
-	if (json === null) return fail(m.account_too_large())
-	if (await wrap(save(data, json, true))) {
+	const parts = serialize(data)
+	if (parts === null) return fail(m.account_too_large())
+	if (await wrap(save(data, parts, true))) {
 		setBase(data)
 		return settle(coverNote(problem))
 	}

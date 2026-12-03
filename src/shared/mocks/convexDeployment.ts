@@ -15,7 +15,7 @@ import { api } from '#convex/_generated/api'
 export const SIGN_IN_CODE = '246810'
 
 interface PlannerRow {
-	data: string
+	parts: string[]
 	updatedAt: number | null
 }
 
@@ -35,25 +35,25 @@ export const deployment: NonNullable<ConvexStoryParameters['setup']> = ({ convex
 		const id = ctx.identity?.subject
 		return id ? (planners().get(id) ?? null) : null
 	})
-	convex.handleMutation(api.planners.save, ({ data, updatedAt, base, first }, ctx) => {
+	convex.handleMutation(api.planners.save, ({ parts, updatedAt, base, first }, ctx) => {
 		const id = ctx.identity?.subject
 		if (!id) throw new ConvexError('Not signed in')
 		const row = peek(planners).get(id)
 		if (row ? first || row.updatedAt !== base : !first) return false
-		planners.set((all) => new Map(all).set(id, { data, updatedAt }))
+		planners.set((all) => new Map(all).set(id, { parts, updatedAt }))
 		return true
 	})
 }
 
 /** A save from another device signed in to the same account, as `planners.save` stores it. */
 export const saveFromAnotherDevice = action((email: string, data: string, updatedAt: number) => {
-	planners.set((all) => new Map(all).set(accountId(email), { data, updatedAt }))
+	planners.set((all) => new Map(all).set(accountId(email), { parts: [data], updatedAt }))
 }, 'deployment.saveFromAnotherDevice')
 
 /** The planner the deployment holds for `email`, parsed, or null before its first save. */
 export const storedPlanner = (email: string): unknown => {
 	const row = peek(planners).get(accountId(email))
-	return row ? (JSON.parse(row.data) as unknown) : null
+	return row ? (JSON.parse(row.parts.join('')) as unknown) : null
 }
 
 /**

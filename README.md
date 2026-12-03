@@ -19,8 +19,9 @@ This is a port of [sdras/badumching](https://github.com/sdras/badumching) (Apach
   that block only. Reatom runs with `clearStack()`, so every async step carries its frame.
 - Views are routes (`src/shared/router.ts`): `/`, `/page/:id`, `/archive/:id` and `/guide`.
 - Sync talks to Convex through [`@reatomized/convex`](https://github.com/reatomized/convex). Each
-  account keeps one planner document in the `planners` table; a save lands only over the copy the
-  device last saw, and otherwise the two copies are merged block by block.
+  account keeps one planner as JSON text, cut into parts under Convex's 1 MiB document limit
+  (`planners` and `plannerParts`), up to 8 MB in all. A save lands only over the copy the device
+  last saw, and otherwise the two copies are merged block by block.
 - Sign-in is [Better Auth](https://better-auth.com) on Convex with a six-digit code by email. The
   email also carries a link that signs in on its own.
 - The interface speaks English and Russian ([Paraglide](https://inlang.com/m/gerre34r/library-inlang-paraglideJs));

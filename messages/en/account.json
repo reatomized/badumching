@@ -95,7 +95,7 @@
 	"account_error_sign_out": "Signing out failed",
 	"account_link_failed": "That sign-in link did not work: {error}. Send a new one.",
 	"account_sign_in_action": "Sign in",
-	"account_too_large": "The planner is too big to sync: the cloud keeps documents under 1 MB. Delete old archived weeks or embedded pictures; until then changes stay on this device.",
+	"account_too_large": "The planner is too big to sync: the cloud keeps up to 8 MB. Delete old archived weeks or embedded pictures; until then changes stay on this device.",
 	"account_link_switch": "This link signs in as {to}. This device is signed in as {from}. Switch accounts?",
 	"account_link_confirm": "This link signs in as {email}, and what is on this device will sync with that account. Sign in?",
 	"account_token_unrecognized": "Type the code from the email, or paste the whole sign-in link, or the code the browser copied for the app.",

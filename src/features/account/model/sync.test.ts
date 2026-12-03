@@ -12,7 +12,7 @@ const H = vi.hoisted(() => {
 	const mem = new Map<string, string>()
 	const state = {
 		current: '',
-		row: null as { data: string; updatedAt: number | null } | null,
+		row: null as { parts: string[]; updatedAt: number | null } | null,
 		writes: 0,
 		offline: false,
 		localStorage: {
@@ -32,7 +32,9 @@ interface FakeBackend {
 	name: string
 	account: import('@reatom/core').Atom<{ id: string; email: string } | null>
 	/** What this device's live query last received. */
-	seen: import('@reatom/core').Atom<{ data: string; updatedAt: number | null } | null | undefined>
+	seen: import('@reatom/core').Atom<
+		{ parts: string[]; updatedAt: number | null } | null | undefined
+	>
 	connected: boolean
 }
 const backends = H.backends as Map<string, FakeBackend>
@@ -54,7 +56,7 @@ const fakeBackend = async () => {
 	const fake: FakeBackend = {
 		name,
 		account: atom<{ id: string; email: string } | null>(null, `${name}.account`),
-		seen: atom<{ data: string; updatedAt: number | null } | null | undefined>(
+		seen: atom<{ parts: string[]; updatedAt: number | null } | null | undefined>(
 			undefined,
 			`${name}.seen`,
 		),
@@ -69,7 +71,7 @@ const fakeBackend = async () => {
 			connectionState: computed(() => ({ isWebSocketConnected: true }), `${name}.connection`),
 			mutation: async (
 				ref: unknown,
-				args: { data: string; updatedAt: number | null; base: number | null; first: boolean },
+				args: { parts: string[]; updatedAt: number | null; base: number | null; first: boolean },
 			) => {
 				await Promise.resolve()
 				if (H.offline) throw new Error('Failed to fetch')
@@ -78,7 +80,7 @@ const fakeBackend = async () => {
 				const row = H.row
 				const ok = row ? !args.first && row.updatedAt === args.base : args.first
 				if (!ok) return false
-				H.row = { data: args.data, updatedAt: args.updatedAt }
+				H.row = { parts: args.parts, updatedAt: args.updatedAt }
 				H.writes++
 				H.publish()
 				return true
@@ -145,7 +147,7 @@ async function signIn(d: Device) {
 }
 
 const local = (d: Device) => d.store.dataAtom()
-const cloud = (): AppData => JSON.parse(H.row!.data) as AppData
+const cloud = (): AppData => JSON.parse(H.row!.parts.join('')) as AppData
 const dayIds = (doc: AppData, day: DayKey) => doc.week.days[day].map((b) => b.id)
 const status = (d: Device) => d.sync.syncAtom()
 
@@ -367,8 +369,17 @@ describe('sync failures', () => {
 		expect(status(A).status).toBe('synced')
 	})
 
+	it('sends a planner larger than one Convex document in parts', async () => {
+		const long = 'x'.repeat(700_000)
+		const A = await boot('A', withBlock('mon', todo('a1', long)))
+		await signIn(A)
+		expect(H.row!.parts.length).toBe(3)
+		expect(cloud().week.days.mon[0]!.text).toBe(long)
+		expect(status(A).status).toBe('synced')
+	})
+
 	it('refuses a planner too big for the cloud, says so, and does not keep retrying', async () => {
-		const huge = 'x'.repeat(1_100_000)
+		const huge = 'x'.repeat(8_100_000)
 		const A = await boot('A', withBlock('mon', todo('a1', huge)))
 		await signIn(A)
 		expect(status(A).status).toBe('error')
@@ -391,6 +402,17 @@ describe('sync failures', () => {
 		await settle()
 		expect(cloud().week.days.mon[0]!.text).toBe('Two')
 		expect(status(A).pending).toBe(false)
+	})
+})
+
+describe('splitParts', () => {
+	it('cuts text into parts that join back, never inside a surrogate pair', async () => {
+		const { splitParts } = await import('./sync')
+		expect(splitParts('')).toEqual([''])
+		expect(splitParts('abcdefg', 3)).toEqual(['abc', 'def', 'g'])
+		const parts = splitParts('ab😀cd', 3)
+		expect(parts).toEqual(['ab', '😀c', 'd'])
+		expect(parts.join('')).toBe('ab😀cd')
 	})
 })
 
