@@ -27,6 +27,7 @@
 		"@anthropic-ai/sdk": "^1.16.0",
 		"@azure/msal-browser": "^5",
 		"@convex-dev/better-auth": "^0.13.0",
+		"@convex-dev/static-hosting": "0.2.2",
 		"@reatom/core": "^1001.3.0",
 		"@reatom/jsx": "^1001.3.0",
 		"@reatomized/convex": "^0.6.1",
