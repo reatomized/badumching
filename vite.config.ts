@@ -114,8 +114,8 @@ export default defineConfig({
 							priority: 25,
 						},
 						{ name: 'vendor-convex', test: /node_modules[\\/]convex([\\/]|$)/, priority: 20 },
-						// No catch-all vendor group: it would pull the libraries only some features load later
-						// (the Anthropic SDK, Microsoft sign-in) into a chunk the page preloads at start.
+						// Other packages stay with the code that imports them, so the libraries only some features
+						// load (the Anthropic SDK, Microsoft sign-in) are not in a chunk the page preloads at start.
 					],
 				},
 			},

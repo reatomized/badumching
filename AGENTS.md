@@ -14,7 +14,8 @@ lives in `.config/` (mise tasks in `.config/mise/conf.d/`, hk, Fallow, steiger, 
   sync.
 - `src/setup.ts` calls `clearStack()`: atoms are read and written only inside a Reatom frame. Carry
   the frame across `await` with `await wrap(promise)`, and into timers, observers and other
-  external callbacks with `wrap(fn)`. `listen` (`#shared/ui`) already binds its handler.
+  external callbacks with `wrap(fn)`, `window` and `document` event handlers included. `listen`
+  (`#shared/ui`) already binds its handler.
 - The UI is `@reatom/jsx`. Components run once; reactive parts are atoms or functions in props and
   children. Render lists with `each` and switch shapes with `keyed`/`when` (`#shared/ui`), so a
   keystroke never rebuilds the rows around it. Never import React. JSX compiles to the injected
@@ -40,6 +41,13 @@ The backend sits in `backendAtom` (`#shared/api`): `main.tsx` sets the deploymen
 fakes. The cloud copy is one JSON document per account. `planners.save` stores it only over the
 copy the device last saw; `features/account/model/sync.ts` merges and retries on refusal. Keep API
 keys the person pastes into Settings out of the synced document (`forRemote`).
+
+- Every edit stamp is past the one before (`nextStamp`): sync tells edits apart by stamp.
+- A Convex document stays under 1 MiB, so a save over `MAX_SAVE_BYTES` stops with a message.
+- A sign-in link takes only a numeric code for its own address, and asks before it signs in,
+  unless this device is already signed in as that address.
+- A Convex mutation that throws rolls back all its writes, `ctx.storage.delete` included. To
+  refuse an input and still clean up after it, return a value that says so.
 
 ## Tests
 
