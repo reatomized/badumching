@@ -6,6 +6,7 @@ import { wrap } from '@reatom/core'
 import { mount } from '@reatom/jsx'
 
 import { App } from '#app/App'
+import { offerReloadOnCrash } from '#app/crashNotice'
 import { dataAtom, defaultData, migrate, rolloverIfNeeded, storage } from '#entities/planner'
 import { completeSignInLink, signInLinkError } from '#features/account'
 import { m } from '#paraglide/messages.js'
@@ -70,6 +71,7 @@ try {
 		root.replaceChildren()
 		window.__appStarted = true
 		mount(root, <App />)
+		offerReloadOnCrash()
 	})
 	void retirePWA()
 } catch (e) {

@@ -1,5 +1,7 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"app_dismiss": "Dismiss",
-	"app_undo": "Undo"
+	"app_undo": "Undo",
+	"app_crashed": "Something broke. Your planner is saved on this device; reload to carry on.",
+	"app_reload": "Reload"
 }
