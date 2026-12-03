@@ -10,5 +10,6 @@ export default defineConfig({
 		jsxInject: `import { h, hf } from '@reatom/jsx'`,
 	},
 	resolve: { tsconfigPaths: true },
-	server: { port: 5173, strictPort: true },
+	// Tailscale serve proxies the dev server under the machine's tailnet name.
+	server: { port: 5173, strictPort: true, allowedHosts: ['.ts.net'] },
 })
