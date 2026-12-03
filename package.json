@@ -1,0 +1,43 @@
+{
+	"name": "badumching",
+	"version": "0.0.0",
+	"private": true,
+	"license": "Apache-2.0",
+	"type": "module",
+	"imports": {
+		"#convex/*": "./convex/*.js"
+	},
+	"scripts": {
+		"dev": "mise run dev",
+		"build": "mise run build",
+		"test": "mise run test",
+		"typecheck": "mise run typecheck",
+		"lint": "mise run lint",
+		"e2e": "mise run e2e"
+	},
+	"packageManager": "nub@0.10.0",
+	"dependencies": {
+		"@anthropic-ai/sdk": "^1.16.0",
+		"@azure/msal-browser": "^5",
+		"@convex-dev/better-auth": "^0.13.0",
+		"@reatom/core": "^1001.3.0",
+		"@reatom/jsx": "^1001.3.0",
+		"@reatomized/convex": "^0.6.1",
+		"better-auth": "~1.7.25",
+		"convex": "^1.51.0",
+		"three": "^0.187.0"
+	},
+	"devDependencies": {
+		"@edge-runtime/vm": "^5.0.0",
+		"@playwright/test": "^1.65.2",
+		"@reatom/vite": "^1001.0.0",
+		"@types/node": "^26.6.11",
+		"@types/three": "^0.187.0",
+		"concurrently": "^10.0.7",
+		"convex-test": "^0.0.75",
+		"oxlint": "^1.96.0",
+		"typescript": "^6",
+		"vite": "^8",
+		"vitest": "^5"
+	}
+}

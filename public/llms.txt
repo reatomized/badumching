@@ -1,0 +1,62 @@
+# badumching
+
+A personal weekly planner: a Monday-to-Friday grid plus Weekend and Notes, with pages for an
+Icebox, a kanban Board, a Gratitude Journal, and a Gantt timeline; new pages can also be Social
+media pages (Ideas and Drafts lanes over the weeks ahead; a post is tagged with its platforms and is an
+idea, a draft, scheduled, or posted, and an idea or draft can also sit on a day). Items are
+to-dos, bullets, numbered items, headings, or text; to-dos can be checked off, moved between days and pages, and edited.
+
+In browsers with WebMCP, the page registers these tools on document.modelContext:
+
+- Week and pages: get_items, add_items (one item or several, each to its own place; all-or-nothing),
+  complete_item, edit_item, move_item, delete_item, open_view
+- Goals: get_goals (each goal with this week's items and hours), set_goal (link an item to a goal, or unlink it),
+  goal_balance (where a week's finished time went per goal, and which goals got nothing),
+  goal_context (one goal's week, waiting list, past weeks and free hours, to propose next steps from),
+  plan_goal (add the agreed next steps, linked; refused until the user has confirmed the exact list);
+- Triage: get_stale (open to-dos carried over week after week, longest first, with room today; walk through them
+  with move_item, complete_item and delete_item)
+  add_items takes a goal for each item too. Goals are Goal blocks on any page marked "Use for goals"; more than one page can be,
+  and when two pages each have a goal with the same name, name the page too ("Launch on Q4 plan").
+  (open_view also takes "review": the weekly review of last week, with what got done and what rolled into Notes)
+- Boards: set_card_field (Assignee, Due, Tags, Description, Estimate in working days, Depends on other cards), add_column
+- Journals: add_journal_entry (add_items and get_items take a date for a specific entry)
+- Calendars on pages: add_items with type calendar drops a month calendar into an ordinary page (a page keeps one);
+  add_items and move_item with a date put an item on one of its days (the page gets a calendar if it has
+  none), move_item with date "none" takes it back onto the page, and get_items lists the page's dated items by day
+- Social pages: get_items on the page shows the Ideas and Drafts lanes, posts still to confirm, and five weeks of posts
+  (date picks the first week); add_post (an idea, a draft, or a post on a day, with platforms and notes),
+  edit_post (stage, platforms, the day, or "none" to take it off the calendar; text via edit_item),
+  confirm_posts (posts whose day passed, scheduled ones and drafts pencilled onto a day: all, some, or all but some, marked posted),
+  set_target (posts a week a platform aims for); dates as YYYY-MM-DD, today, tomorrow, a weekday, or "next day with room";
+  plan_campaign (the posts around a talk or a launch: announce, teaser, day-of, recap, write-up, as drafts on working
+  days with a note on each one's role; describes the plan until confirmed),
+  mine_ideas (things to post about from finished to-dos, journal lines and goals that moved, weightiest first with a
+  platform each; lists them, then files the picks into Ideas with a note pointing back at the source)
+- Gantt timelines: add_task, edit_task, delete_task, create_workback (schedules a board's cards
+  backwards from a due date on working days, using their estimates and dependencies), plan_forward
+  (schedules them forwards from a start date, today by default: cards that wait for nothing start
+  first, the rest follow their dependencies; names what to start with, when it finishes, and whether
+  it fits a due date)
+- Pages: create_page, delete_page
+- Kickoff: kickoff (a launch, a talk or any dated project in one go: a board of cards with estimates and what each
+  waits for, a goal, a timeline worked back from the day, and the campaign posts when there is a social page;
+  tasks as {text, estimate, after} or a starter set; describes it all until confirmed; one undo_last takes it back)
+- Weekly review: get_review (how a past week went and what is waiting in Notes, with ids),
+  finish_review (marks last week reviewed; anything left in Notes stays there)
+- Settings: get_settings (everything in Settings, read-only), set_appearance (theme, accent, look, meeting times),
+  set_preferences (goal labels, weekday hours, where checked-off to-dos go), open_settings (the drawer, or its
+  calendar / sync / voice panels; sign-in stays with the user); open_view also takes "guide"
+- Routines: get_routines, add_routine (every weekday, with an estimate and goal), edit_routine, remove_routine;
+  edit_item takes repeat: true/false for a weekday to-do
+- Meetings: prep_meetings (a "Prep: …" to-do per imported meeting, day before or same day; lists its plan until confirmed)
+- Search: search (this week, every archived week and the pages; by words, goal, done/open and date range, newest first)
+- End of day: close_day (check off what got done, roll the rest to tomorrow or Notes, open the journal; describes
+  its plan until confirmed)
+- Safety net: undo_last (takes back the last tool change, whole; stops if hand edits came after unless forced), redo_last
+
+To-dos can carry a time estimate (add_items and edit_item take estimate, e.g. 2h or 1h30) and
+imported meetings carry their length; get_items shows each weekday's hours against its capacity.
+
+Items are addressed by their text or the short id get_items returns; places by day name
+(Monday…Friday, Weekend, Notes, today, tomorrow) or page name; dates as YYYY-MM-DD.

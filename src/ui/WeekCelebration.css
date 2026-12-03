@@ -1,0 +1,17 @@
+.week-celebration { position: fixed; inset: 0; z-index: 1000; pointer-events: none; }
+.week-celebration canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.celebration-card { pointer-events: auto; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(440px, calc(100vw - 32px)); padding: 36px 28px 22px; box-sizing: border-box; text-align: center; color: var(--text); background: var(--surface); border: 1px solid color-mix(in srgb, var(--celebration-color) 55%, var(--border)); border-radius: 24px; box-shadow: 0 24px 100px #0003, 0 0 70px color-mix(in srgb, var(--celebration-color) 18%, transparent); animation: celebration-arrive 550ms cubic-bezier(.2,.8,.2,1) both; }
+.celebration-close { position: absolute; right: 12px; top: 10px; border: 0; background: transparent; color: var(--muted); font-size: 24px; width: 36px; height: 36px; cursor: pointer; }
+.celebration-star { color: var(--accent); font-size: 48px; line-height: 1; margin-bottom: 20px; }
+.celebration-kicker { font: 500 11px var(--sans); text-transform: uppercase; letter-spacing: .13em; color: var(--muted); }
+.celebration-card h2 { font: 500 32px var(--display); letter-spacing: -.035em; margin: 16px 0; }
+.celebration-card h2 span { display: block; font: 400 100px/.95 var(--serif); letter-spacing: -.06em; margin-bottom: 10px; }
+.celebration-message { font: 400 17px/1.5 var(--body-serif); margin: 0; }
+.celebration-date { font-size: 12px; color: var(--muted); margin: 16px 0 24px; }
+.celebration-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; border-top: 1px solid var(--border); padding-top: 16px; }
+.celebration-actions button { font: 500 12px var(--sans); padding: 8px 0; background: transparent; border: 0; color: var(--muted); cursor: pointer; }
+.celebration-actions button:first-child { color: var(--accent); }
+.celebration-card button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+@keyframes celebration-arrive { from { opacity: 0; transform: translate(-50%, -46%) scale(.96); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .celebration-card { animation: none; } .week-celebration canvas { display: none; } }
+@media (max-height: 600px) { .celebration-card { padding: 20px; max-height: calc(100dvh - 24px); overflow: auto; } .celebration-star { display: none; } .celebration-card h2 span { font-size: 64px; } }

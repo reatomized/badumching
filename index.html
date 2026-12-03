@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22><mask id=%22c%22><rect width=%2240%22 height=%2240%22 fill=%22%23fff%22/><path d=%22M27.5 8.5Q28.6 12.9 33 14Q28.6 15.1 27.5 19.5Q26.4 15.1 22 14Q26.4 12.9 27.5 8.5Z%22 fill=%22%23000%22/></mask><rect width=%2240%22 height=%2240%22 rx=%229%22 fill=%22%23141311%22/><g transform=%22translate(4.4 4.4) scale(0.78)%22 fill=%22%23f97316%22><rect x=%223.25%22 y=%2231.25%22 width=%225.5%22 height=%225.5%22 rx=%220.66%22 transform=%22rotate(45 6 34)%22/><rect x=%2211.5%22 y=%2224%22 width=%228%22 height=%228%22 rx=%220.96%22 transform=%22rotate(45 15.5 28)%22/><rect x=%2220%22 y=%226.5%22 width=%2215%22 height=%2215%22 rx=%221.8%22 transform=%22rotate(45 27.5 14)%22 mask=%22url(%23c)%22/></g></svg>" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#141311" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Hanken+Grotesk:ital,wght@0,400..700;1,400..700&family=Gabarito:wght@600;700&family=Host+Grotesk:ital,wght@0,300..800;1,300..800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    />
+    <title>badumching</title>
+    <script>
+      // If the app never starts, say so instead of leaving a blank screen. A classic script so it runs
+      // even when the module bundle itself fails to parse; stands down once the app has mounted.
+      ;(function () {
+        var shown = false
+        function esc(s) {
+          return String(s).replace(/[&<>]/g, function (c) {
+            return c === '&' ? '&amp;' : c === '<' ? '&lt;' : '&gt;'
+          })
+        }
+        function fail(message) {
+          if (shown || window.__appStarted) return
+          var root = document.getElementById('root')
+          if (!root || root.childElementCount) return
+          shown = true
+          root.innerHTML =
+            '<div style="font: 15px/1.5 system-ui, sans-serif; color: #141311; background: #f5f3ee; min-height: 100vh; padding: 48px 24px; box-sizing: border-box">' +
+            '<h1 style="font-size: 20px; margin: 0 0 8px">badumching couldn’t start</h1>' +
+            '<p style="margin: 0 0 16px">Your planner is still on this device. Try again, or send this message along:</p>' +
+            '<pre style="white-space: pre-wrap; word-break: break-word; font: 12px/1.5 ui-monospace, monospace; background: #fff; padding: 12px; border-radius: 8px">' +
+            esc(message) +
+            '</pre>' +
+            '<p><button onclick="location.reload()" style="font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid #141311; background: #fff">Try again</button></p>' +
+            '<p style="font-size: 13px; opacity: 0.7">' + esc(navigator.userAgent) + '</p></div>'
+        }
+        window.__fail = fail
+        window.addEventListener('error', function (e) {
+          fail((e.error && e.error.stack) || e.message || 'Unknown error')
+        })
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e.reason
+          fail((r && (r.stack || r.message)) || String(r))
+        })
+        setTimeout(function () {
+          fail('Nothing happened for 20 seconds and no error was reported. If this keeps up, close this tab and open badumching again.')
+        }, 20000)
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
