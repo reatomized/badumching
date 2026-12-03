@@ -48,7 +48,7 @@ async function upload(dataUrl: string): Promise<string | null> {
 			m.cover_upload_failed({ status: `${response.status} ${response.statusText}`.trim() }),
 		)
 	const { storageId } = (await wrap(response.json())) as { storageId: Id<'_storage'> }
-	const url = await wrap(backend.convex.mutation(api.covers.publicUrl, { storageId }))
+	const url = await wrap(backend.convex.action(api.covers.publicUrl, { storageId }))
 	if (!url) throw new Error(m.cover_upload_refused())
 	await wrap(preload(url))
 	return url
