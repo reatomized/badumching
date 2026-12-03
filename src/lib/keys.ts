@@ -1,4 +1,4 @@
-/** A key event as React or the DOM hands it over. */
+/** A key event as the DOM hands it over. */
 interface KeyLike {
   key: string
   keyCode?: number
