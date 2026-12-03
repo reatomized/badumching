@@ -419,7 +419,7 @@ interface StoreMethods {
   spliceAfter(loc: Loc, id: string, patch: Partial<Block>, blocks: Block[], parentId?: string, focus?: Focus | false): void
   /** Join a block onto the end of the one above it; the caret lands where they meet. */
   mergeBlocks(loc: Loc, id: string, parentId?: string): void
-  /** Change a block. Flipping `done` with "checked off rises" on also moves it (see src/order.ts). */
+  /** Change a block. Flipping `done` with "checked off rises" on also moves it (see order.ts). */
   updateBlock(loc: Loc, id: string, patch: Partial<Block>, parentId?: string): void
   /** Change a block's type, keeping its text. A toggle's children move up a level. */
   convertBlock(loc: Loc, id: string, type: BlockType, parentId?: string): void

@@ -235,7 +235,7 @@ export interface Settings {
   goalsPageId?: string
   /** How a linked item shows its goal; absent → tag. */
   goalMarker?: GoalMarker
-  /** True → a to-do rises to the top of its list when checked off (src/order.ts); absent → it stays put. */
+  /** True → a to-do rises to the top of its list when checked off (order.ts); absent → it stays put. */
   doneToTop?: boolean
   /** True → imported meetings show their title only; absent → the time is shown ahead of it. The time stays in the item. */
   hideMeetingTimes?: boolean

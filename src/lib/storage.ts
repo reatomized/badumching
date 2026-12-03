@@ -1,10 +1,6 @@
 import type { AppData } from './types'
 
-/**
- * All persistence goes through this interface so a sync backend
- * (Supabase, a small API, etc.) can replace localStorage later
- * without touching the store or UI.
- */
+/** This device's copy of the planner. Sync (sync.ts) works on top of it, never in its place. */
 export interface StorageAdapter {
   load(): Promise<AppData | null>
   save(data: AppData): Promise<void>

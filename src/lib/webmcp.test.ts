@@ -15,21 +15,20 @@ vi.mock('./text', () => {
   const plainText = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim()
   return { plainText, textLength: (h: string) => plainText(h).length, isBlankHtml: (h: string) => plainText(h) === '', looksLikeUrl: () => false, normalizeUrl: (s: string) => s }
 })
-vi.mock('./sync', () => ({ useSync: { getState: () => ({}), setState: () => {} } }))
+vi.mock('./sync', async () => ({ syncStatusAtom: (await import('@reatom/core')).atom('unconfigured') }))
 vi.mock('./calendar', () => ({ importWeekMeetings: async () => {} }))
-vi.mock('./components/Sidebar', () => ({ ACCENTS: [] }))
 
-import { useStore } from './store'
+import { store } from './store'
 import { TOOL_SPECS, clipOutput } from './webmcp'
 import type { Block } from './types'
 
 const call = async (name: string, args: Record<string, unknown> = {}) => String(await TOOL_SPECS.find((t) => t.name === name)!.execute(args))
-const data = () => useStore.getState().data
+const data = () => store.data
 const monday = () => data().week.days.mon.map((b) => b.text)
 const page = (name: string) => data().lists.find((l) => l.name === name)!
 
 beforeEach(async () => {
-  const s = useStore.getState()
+  const s = store
   // An empty planner, and an undo stack with nothing left over from the test before.
   s.replaceData({ ...data(), week: { ...data().week, days: { mon: [], tue: [], wed: [], thu: [], fri: [], weekend: [], notes: [] } }, lists: [], archive: [] })
   while ((await call('undo_last')).startsWith('"')) {
@@ -39,7 +38,7 @@ beforeEach(async () => {
 
 describe('undo_last', () => {
   it('takes back the right call once the undo stack is full', async () => {
-    const s = useStore.getState()
+    const s = store
     for (let i = 0; i < 60; i++) s.addBlock({ kind: 'day', day: 'mon' }, `by hand ${i}`, 'todo')
     expect(s.historyLength()).toBe(50)
     await call('add_items', { items: [{ text: 'from the tool', where: 'Monday' }] })
@@ -50,7 +49,7 @@ describe('undo_last', () => {
   })
 
   it('stops for hand-made changes, and refuses a call whose steps are gone', async () => {
-    const s = useStore.getState()
+    const s = store
     await call('add_items', { items: [{ text: 'tool one', where: 'Monday' }] })
     s.addBlock({ kind: 'day', day: 'mon' }, 'by hand', 'todo')
     await expect(call('undo_last')).rejects.toThrow(/1 change made by hand since/)
@@ -63,7 +62,7 @@ describe('undo_last', () => {
   })
 
   it('can take back what a failed call left behind', async () => {
-    const s = useStore.getState()
+    const s = store
     s.addList('Goals', 'doc', { items: [{ id: 'g1', type: 'goal', text: 'Ship' } as Block] })
     // The second item is bad, so the first must not land either.
     await expect(call('plan_goal', { goal: 'Ship', confirmed: true, items: [{ text: 'a', where: 'Monday' }, { text: 'b', where: 'Monday', estimate: 'soon' }] })).rejects.toThrow(/Item 2 \("b"\).*Nothing was added/)
@@ -74,7 +73,7 @@ describe('undo_last', () => {
 
 describe('lookups leave the document alone', () => {
   it('get_items on a journal with no entry for today does not start one', async () => {
-    const s = useStore.getState()
+    const s = store
     s.addList('Gratitude Journal', 'journal', { entries: [] })
     const before = data()
     const depth = s.historyLength()
@@ -86,7 +85,7 @@ describe('lookups leave the document alone', () => {
   })
 
   it('add_items starts the entry it writes into, and starts none when an item is bad', async () => {
-    const s = useStore.getState()
+    const s = store
     s.addList('Gratitude Journal', 'journal', { entries: [] })
     await expect(call('add_items', { items: [{ text: 'fine', where: 'Gratitude Journal' }, { text: 'bad', where: 'Monday', estimate: 'soon' }] })).rejects.toThrow(/Nothing was added/)
     expect(page('Gratitude Journal').entries).toEqual([])
@@ -98,7 +97,7 @@ describe('lookups leave the document alone', () => {
   })
 
   it('rejects a day that does not exist', async () => {
-    useStore.getState().addList('Roadmap', 'doc', { items: [] })
+    store.addList('Roadmap', 'doc', { items: [] })
     await expect(call('get_items', { where: 'Roadmap', date: '2026-02-31' })).rejects.toThrow(/YYYY-MM-DD/)
   })
 })
@@ -115,7 +114,7 @@ describe('add_items', () => {
   })
 
   it('drops a calendar or a goal onto a page', async () => {
-    useStore.getState().addList('Trip', 'doc', { items: [] })
+    store.addList('Trip', 'doc', { items: [] })
     await call('add_items', { items: [{ type: 'calendar', where: 'Trip' }, { text: 'See the coast', type: 'goal', where: 'Trip' }] })
     expect(page('Trip').items.map((b) => b.type)).toEqual(['calendar', 'goal'])
   })
@@ -126,7 +125,7 @@ describe('add_items', () => {
     const words = (text: string) => text.match(/\b[a-z]+(?:_[a-z]+)+\b/g) ?? []
     // Words with an underscore that are parameters or field names, not tools.
     const notTools = new Set(['goals_page', 'meeting_times', 'goal_labels'])
-    const sources = [readFileSync('public/llms.txt', 'utf8'), readFileSync('src/webmcp.ts', 'utf8').replace(/^import[^\n]*$/gm, '')]
+    const sources = [readFileSync('public/llms.txt', 'utf8'), readFileSync('src/lib/webmcp.ts', 'utf8').replace(/^import[^\n]*$/gm, '')]
     const verbs = /^(get|add|set|edit|move|delete|complete|open|create|plan|undo|redo|close|start|finish|confirm|mine|prep|remove|goal|search|kickoff)_/
     const missing = [...new Set(sources.flatMap(words))].filter((w) => verbs.test(w) && !names.has(w) && !notTools.has(w))
     expect(missing).toEqual([])
@@ -155,7 +154,7 @@ describe('edit_item', () => {
 
 describe('move_item', () => {
   it('places an item above another on a day of a page calendar', async () => {
-    useStore.getState().addList('Roadmap', 'doc', { items: [] })
+    store.addList('Roadmap', 'doc', { items: [] })
     await call('add_items', { items: [{ text: 'Ship beta', where: 'Roadmap', date: '2026-11-20' }] })
     await call('add_items', { items: [{ text: 'Write notes', where: 'Monday' }] })
     await call('move_item', { item: 'Write notes', to: 'Roadmap', date: '2026-11-20', before: 'Ship beta' })
@@ -163,7 +162,7 @@ describe('move_item', () => {
   })
 
   it('adds no calendar when the anchor is not there', async () => {
-    useStore.getState().addList('Roadmap', 'doc', { items: [] })
+    store.addList('Roadmap', 'doc', { items: [] })
     await call('add_items', { items: [{ text: 'Write notes', where: 'Monday' }] })
     await expect(call('move_item', { item: 'Write notes', to: 'Roadmap', date: '2026-11-20', before: 'Ship beta' })).rejects.toThrow(/Nothing was moved/)
     expect(page('Roadmap').items).toEqual([])
@@ -173,7 +172,7 @@ describe('move_item', () => {
 
 describe('finding an item', () => {
   it('reads a short query as text, not as the start of an id', async () => {
-    const s = useStore.getState()
+    const s = store
     s.insertBlocks({ kind: 'day', day: 'mon' }, undefined, [
       { id: 'ad0000aa', type: 'todo', text: 'Water the plants', done: false },
       { id: 'ffff0000', type: 'todo', text: 'Ad copy', done: false },
@@ -194,7 +193,7 @@ describe('long answers', () => {
   })
 
   it('accounts for every day of a week too full to list whole', async () => {
-    const s = useStore.getState()
+    const s = store
     for (const day of ['mon', 'tue', 'wed', 'thu', 'fri'] as const) {
       for (let i = 0; i < 9; i++) s.addBlock({ kind: 'day', day }, `${day} thing number ${i} to get done`, 'todo')
     }

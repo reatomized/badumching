@@ -11,28 +11,28 @@ vi.mock('./text', () => {
   return { plainText, textLength: (h: string) => plainText(h).length, isBlankHtml: (h: string) => plainText(h) === '', looksLikeUrl: () => false, normalizeUrl: (s: string) => s }
 })
 
-import { useStore } from './store'
+import { store } from './store'
 import { parseISODate } from './week'
 import type { DayKey, Meeting } from './types'
 
-const days = () => useStore.getState().data.week.days
+const days = () => store.data.week.days
 const titles = (k: DayKey) => days()[k].map((b) => b.text.replace(/<[^>]+>/g, '').replace(/^\S+(\s[AP]M)?\s/, ''))
 /** A meeting on the nth day of the week on the board (0 = Monday), at an hour. */
 const meeting = (id: string, title: string, offset: number, hour = 10): Meeting => {
-  const start = parseISODate(useStore.getState().data.week.start)
+  const start = parseISODate(store.data.week.start)
   start.setDate(start.getDate() + offset)
   start.setHours(hour, 0, 0, 0)
   return { id, title, start, end: new Date(start.getTime() + 30 * 60_000), allDay: false }
 }
 
 beforeEach(() => {
-  const s = useStore.getState()
+  const s = store
   s.replaceData({ ...s.data, week: { ...s.data.week, days: { mon: [], tue: [], wed: [], thu: [], fri: [], weekend: [], notes: [] } } })
 })
 
 describe('addMeetings', () => {
   it('moves a rescheduled meeting to its new day instead of adding it twice', () => {
-    const s = useStore.getState()
+    const s = store
     expect(s.addMeetings([meeting('e1', 'Design review', 1)])).toBe(1)
     expect(s.addMeetings([meeting('e1', 'Design review', 3, 14)])).toBe(0)
     expect(titles('tue')).toEqual([])
@@ -41,7 +41,7 @@ describe('addMeetings', () => {
   })
 
   it('leaves a meeting the user moved by hand where it was put, without a second copy', () => {
-    const s = useStore.getState()
+    const s = store
     s.addMeetings([meeting('e1', 'Design review', 1)])
     const block = days().tue[0]
     s.moveMany([{ id: block.id, loc: { kind: 'day', day: 'tue' } }], { kind: 'day', day: 'notes' })
@@ -55,7 +55,7 @@ describe('addMeetings', () => {
   })
 
   it('does not duplicate a meeting imported before days were kept', () => {
-    const s = useStore.getState()
+    const s = store
     s.insertBlocks({ kind: 'day', day: 'wed' }, undefined, [{ id: 'old', type: 'todo', done: false, text: '<b>10:00 AM</b> Standup', eventId: 'e2' }], undefined, false)
     expect(s.addMeetings([meeting('e2', 'Standup', 0)])).toBe(0)
     expect(days().mon).toEqual([])

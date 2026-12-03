@@ -1,238 +1,90 @@
 /**
- * Two simulated devices sharing one fake Supabase backend, driving the real sync engine and store.
- * The fake speaks just enough PostgREST and Realtime for sync.ts: row filters (including the
- * `data->>updatedAt` compare-and-set), inserts with duplicate-key errors, change events (bare ones
- * when the row is "too big"), an offline switch, and a dead-Realtime switch.
+ * Two devices against one fake Convex deployment. Each device is a fresh copy of the store and sync
+ * modules with its own backend; they share the cloud row. A save is checked against the copy the
+ * device last saw, exactly as `planners.save` does, and the live query reaches every connected
+ * device before the save resolves, the order the Convex sync protocol guarantees.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppData, Block, DayKey } from './types'
 
-interface Row {
-  user_id: string
-  data: AppData
-  updated_at: string
-}
-
 const H = vi.hoisted(() => {
-  const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T
-  interface Channel {
-    uid: string
-    cb: ((payload: unknown) => void) | null
-    on: (ev: string, filter: { filter: string }, cb: (payload: unknown) => void) => Channel
-    subscribe: (statusCb?: (status: string) => void) => Channel
-  }
-  interface Client {
-    name: string
-    session: { user: { id: string; email: string } } | null
-    authCb: ((event: string, session: unknown) => void) | null
-    channels: Set<Channel>
-    auth: unknown
-    from: (table: string) => unknown
-    channel: (name: string) => Channel
-    removeChannel: (ch: Channel) => Promise<void>
-  }
-  const backend = {
-    rows: new Map<string, Row>(),
-    offline: false,
-    /** Realtime sends bare events, as it does for rows over 1 MiB. */
-    big: false,
-    /** Realtime delivers nothing at all. */
-    realtimeDown: false,
+  const mem = new Map<string, string>()
+  const state = {
+    current: '',
+    row: null as { data: string; updatedAt: number | null } | null,
     writes: 0,
-    clients: new Map<string, Client>(),
-    emit(uid: string, eventType: string, row: Row) {
-      if (backend.realtimeDown) return
-      for (const c of backend.clients.values()) {
-        for (const ch of c.channels) {
-          if (ch.uid !== uid || !ch.cb) continue
-          const payload = { eventType, new: backend.big ? { user_id: uid } : clone(row) }
-          setTimeout(() => ch.cb?.(payload), 0)
-        }
-      }
+    offline: false,
+    localStorage: {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+      clear: () => mem.clear(),
     },
-    reset() {
-      backend.rows.clear()
-      backend.offline = false
-      backend.big = false
-      backend.realtimeDown = false
-      backend.writes = 0
-      backend.clients.clear()
-    },
+    /** Called after every successful save, to deliver the row to connected devices. */
+    publish: () => {},
+    backends: new Map<string, any>(),
   }
-
-  let current = 'A'
-  const stores = new Map<string, Map<string, string>>()
-  const bucket = () => {
-    let m = stores.get(current)
-    if (!m) stores.set(current, (m = new Map()))
-    return m
-  }
-  const localStorage = {
-    getItem: (k: string) => bucket().get(k) ?? null,
-    setItem: (k: string, v: string) => void bucket().set(k, String(v)),
-    removeItem: (k: string) => void bucket().delete(k),
-    clear: () => bucket().clear(),
-  }
-
-  const tick = () => new Promise<void>((r) => setTimeout(r, 0))
-
-  function builder() {
-    type Filter = [string, 'eq' | 'is', unknown]
-    const q = {
-      op: 'select' as 'select' | 'update' | 'insert',
-      cols: '',
-      filters: [] as Filter[],
-      row: null as Partial<Row> | null,
-      single: false,
-      select(cols: string) {
-        if (q.op === 'select') q.cols = cols
-        return q
-      },
-      eq(col: string, v: unknown) {
-        q.filters.push([col, 'eq', v])
-        return q
-      },
-      is(col: string, v: unknown) {
-        q.filters.push([col, 'is', v])
-        return q
-      },
-      update(row: Partial<Row>) {
-        q.op = 'update'
-        q.row = row
-        return q
-      },
-      insert(row: Partial<Row>) {
-        q.op = 'insert'
-        q.row = row
-        return q
-      },
-      maybeSingle() {
-        q.single = true
-        return q
-      },
-      then(res: (v: unknown) => unknown, rej?: (e: unknown) => unknown) {
-        return exec().then(res, rej)
-      },
-    }
-    const value = (r: Row, col: string) =>
-      col === 'user_id' ? r.user_id : col === 'data->>updatedAt' ? (r.data.updatedAt == null ? null : String(r.data.updatedAt)) : undefined
-    async function exec(): Promise<unknown> {
-      await tick()
-      if (backend.offline) return { data: null, error: { message: 'Failed to fetch', code: '' } }
-      const rows = [...backend.rows.values()].filter((r) => q.filters.every(([col, , v]) => value(r, col) === v))
-      if (q.op === 'select') {
-        const project = (r: Row) =>
-          q.cols === 'data'
-            ? { data: clone(r.data) }
-            : q.cols === 'data->>updatedAt'
-              ? { updatedAt: value(r, 'data->>updatedAt') }
-              : clone(r)
-        const out = rows.map(project)
-        return q.single ? { data: out[0] ?? null, error: null } : { data: out, error: null }
-      }
-      if (q.op === 'update') {
-        backend.writes++
-        for (const r of rows) {
-          const next = { ...r, ...clone(q.row!) } as Row
-          backend.rows.set(r.user_id, next)
-          backend.emit(r.user_id, 'UPDATE', next)
-        }
-        return { data: rows.map((r) => ({ user_id: r.user_id })), error: null }
-      }
-      backend.writes++
-      const row = clone(q.row!) as Row
-      if (backend.rows.has(row.user_id)) return { data: null, error: { code: '23505', message: 'duplicate key' } }
-      backend.rows.set(row.user_id, row)
-      backend.emit(row.user_id, 'INSERT', row)
-      return { data: null, error: null }
-    }
-    return q
-  }
-
-  function makeClient(name: string): Client {
-    const client: Client = {
-      name,
-      session: null,
-      authCb: null,
-      channels: new Set(),
-      auth: {
-        onAuthStateChange(cb: (event: string, session: unknown) => void) {
-          client.authCb = cb
-          return { data: { subscription: { unsubscribe() {} } } }
-        },
-        async getSession() {
-          return { data: { session: client.session } }
-        },
-        async signOut() {
-          client.session = null
-          client.authCb?.('SIGNED_OUT', null)
-        },
-      },
-      from: () => builder(),
-      channel() {
-        const ch: Channel = {
-          uid: '',
-          cb: null,
-          on(_ev, filter, cb) {
-            ch.uid = filter.filter.replace('user_id=eq.', '')
-            ch.cb = cb
-            return ch
-          },
-          subscribe(statusCb) {
-            client.channels.add(ch)
-            setTimeout(() => statusCb?.('SUBSCRIBED'), 0)
-            return ch
-          },
-        }
-        return ch
-      },
-      async removeChannel(ch) {
-        client.channels.delete(ch)
-      },
-    }
-    return client
-  }
-  /** Each simulated device gets its own client; the mocked module hands calls to the current device's. */
-  function clientFor(name: string): Client {
-    let c = backend.clients.get(name)
-    if (!c) backend.clients.set(name, (c = makeClient(name)))
-    return c
-  }
-  const now = () => clientFor(current)
-  const proxy = {
-    auth: {
-      onAuthStateChange: (cb: (event: string, session: unknown) => void) =>
-        (now().auth as { onAuthStateChange: (cb: unknown) => unknown }).onAuthStateChange(cb),
-      getSession: () => (now().auth as { getSession: () => unknown }).getSession(),
-      signOut: () => (now().auth as { signOut: () => unknown }).signOut(),
-    },
-    from: (table: string) => now().from(table),
-    channel: (name: string) => now().channel(name),
-    removeChannel: (ch: Channel) => now().removeChannel(ch),
-  }
-
-  return {
-    backend,
-    clientFor,
-    proxy,
-    localStorage,
-    setCurrent: (n: string) => void (current = n),
-    getCurrent: () => current,
-  }
+  return state
 })
 
-vi.mock('./supabase', () => ({ supabase: H.proxy, openedFromSignInLink: false, signInLinkError: null }))
+interface FakeBackend {
+  name: string
+  account: import('@reatom/core').Atom<{ id: string; email: string } | null>
+  /** What this device's live query last received. */
+  seen: import('@reatom/core').Atom<{ data: string; updatedAt: number | null } | null | undefined>
+  connected: boolean
+}
+const backends = H.backends as Map<string, FakeBackend>
+
 vi.mock('./covers', () => ({
   isDataUrl: (s: unknown) => typeof s === 'string' && s.startsWith('data:'),
   migrateCovers: async () => null,
+  slimEmbedded: async () => null,
+  carryImages: (_a: unknown, _b: unknown, c: unknown) => c,
   withoutEmbeddedImages: (d: unknown) => d,
 }))
+
+/** A backend of its own for the device being booted. */
+const fakeBackendModule = async () => {
+  const { atom, computed } = await import('@reatom/core')
+  const { getFunctionName } = await import('convex/server')
+  const name = H.current
+  const fake: FakeBackend = {
+    name,
+    account: atom<{ id: string; email: string } | null>(null, `${name}.account`),
+    seen: atom<{ data: string; updatedAt: number | null } | null | undefined>(undefined, `${name}.seen`),
+    connected: true,
+  }
+  H.backends.set(name, fake)
+  const data = computed(() => (fake.account() ? fake.seen() : undefined), `${name}.planner`)
+  return {
+    backend: {
+      account: fake.account,
+      convex: {
+        query: () => ({ data }),
+        connectionState: computed(() => ({ isWebSocketConnected: true }), `${name}.connection`),
+        mutation: async (ref: unknown, args: { data: string; updatedAt: number | null; base: number | null; first: boolean }) => {
+          await Promise.resolve()
+          if (H.offline) throw new Error('Failed to fetch')
+          if (getFunctionName(ref as never) !== 'planners:save') throw new Error('unexpected mutation')
+          const row = H.row
+          const ok = row ? !args.first && row.updatedAt === args.base : args.first
+          if (!ok) return false
+          H.row = { data: args.data, updatedAt: args.updatedAt }
+          H.writes++
+          H.publish()
+          return true
+        },
+      },
+    },
+  }
+}
 
 type StoreModule = typeof import('./store')
 type SyncModule = typeof import('./sync')
 interface Device {
   name: string
-  client: ReturnType<typeof H.clientFor>
+  backend: FakeBackend
   store: StoreModule
   sync: SyncModule
 }
@@ -251,42 +103,46 @@ const fakeWindow = {
   setInterval: (...a: Parameters<typeof setInterval>) => globalThis.setInterval(...a),
   clearInterval: (...a: Parameters<typeof clearInterval>) => globalThis.clearInterval(...a),
   addEventListener: listen(winListeners),
+  location: { href: 'http://localhost/' },
 }
 const fakeNavigator = { onLine: true }
 
 const todo = (id: string, text: string): Block => ({ id, type: 'todo', text, done: false })
 
+/** Deliver the cloud row to every connected device's live query. */
+const deliver = () => {
+  for (const b of backends.values()) if (b.connected) b.seen.set(H.row)
+}
+
 async function boot(name: string, initial?: (d: AppData) => AppData): Promise<Device> {
-  H.setCurrent(name)
+  H.current = name
   vi.resetModules()
+  vi.doMock('./backend', fakeBackendModule)
   const store: StoreModule = await import('./store')
-  if (initial) store.useStore.setState({ data: initial(store.defaultData()) })
+  if (initial) store.store.replaceData(initial(store.defaultData()))
   const sync: SyncModule = await import('./sync')
-  const client = H.clientFor(name)
   sync.startSync()
-  return { name, client, store, sync }
+  const backend = backends.get(name)!
+  backend.seen.set(H.row)
+  return { name, backend, store, sync }
 }
 
 /** Let timers, pushes (800 ms) and fake network round-trips run. */
 const settle = (ms = 2000) => vi.advanceTimersByTimeAsync(ms)
 
 async function signIn(d: Device) {
-  H.setCurrent(d.name)
-  d.client.session = { user: { id: UID, email: 'me@example.com' } }
-  d.client.authCb?.('SIGNED_IN', d.client.session)
+  d.backend.account.set({ id: UID, email: 'me@example.com' })
   await settle()
 }
 
-const local = (d: Device) => d.store.useStore.getState().data
-const cloud = () => H.backend.rows.get(UID)!.data
+const local = (d: Device) => d.store.dataAtom()
+const cloud = (): AppData => JSON.parse(H.row!.data) as AppData
 const dayIds = (doc: AppData, day: DayKey) => doc.week.days[day].map((b) => b.id)
-const status = (d: Device) => d.sync.useSync.getState()
+const status = (d: Device) => d.sync.syncAtom()
 
 /** An edit on a device, the way the store makes them: a new document with a fresh stamp. */
 async function edit(d: Device, fn: (doc: AppData) => AppData) {
-  H.setCurrent(d.name)
-  const s = d.store.useStore.getState()
-  s.replaceData({ ...fn(s.data), updatedAt: Date.now() })
+  d.store.store.houseKeep({ ...fn(local(d)), updatedAt: Date.now() })
   await settle()
 }
 const withBlock = (day: DayKey, b: Block) => (doc: AppData) => ({
@@ -296,11 +152,17 @@ const withBlock = (day: DayKey, b: Block) => (doc: AppData) => ({
 
 beforeEach(() => {
   vi.useFakeTimers()
-  H.backend.reset()
+  H.row = null
+  H.writes = 0
+  H.offline = false
+  H.localStorage.clear()
+  H.publish = deliver
+  backends.clear()
   vi.stubGlobal('window', fakeWindow)
   vi.stubGlobal('document', fakeDocument)
   vi.stubGlobal('navigator', fakeNavigator)
   vi.stubGlobal('localStorage', H.localStorage)
+  vi.stubGlobal('history', { state: null, replaceState: () => {} })
   fakeDocument.hidden = false
   fakeNavigator.onLine = true
   winListeners.clear()
@@ -331,51 +193,42 @@ describe('sync between two devices', () => {
     await signIn(A)
     const B = await boot('B')
     await signIn(B)
-    const writes = H.backend.writes
+    const writes = H.writes
 
     await edit(B, withBlock('tue', todo('b1', 'From B')))
     expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
     expect(dayIds(local(A), 'tue')).toEqual(['b1'])
-    expect(H.backend.writes).toBe(writes + 1)
+    expect(H.writes).toBe(writes + 1)
     expect(status(A).pending).toBe(false)
     expect(status(B).pending).toBe(false)
   })
 
-  it('merges instead of overwriting when a window that missed updates makes an edit', async () => {
+  it('merges instead of overwriting when a device that missed updates makes an edit', async () => {
     const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
     await signIn(A)
     const B = await boot('B')
     await signIn(B)
 
-    // A stops hearing anything (asleep laptop, dead channel). B keeps working.
-    H.backend.realtimeDown = true
+    // A stops hearing anything (asleep laptop, dropped socket). B keeps working.
+    A.backend.connected = false
     await edit(B, withBlock('tue', todo('b1', 'From B')))
     expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
     expect(dayIds(local(A), 'tue')).toEqual([])
 
-    // Stale A makes its own edit: it must not wipe b1 from the cloud.
+    // Stale A makes its own edit: its save is refused, and once it hears the cloud again it merges.
     await edit(A, withBlock('wed', todo('a2', 'Later from A')))
+    expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
+    expect(dayIds(cloud(), 'wed')).toEqual([])
+    expect(status(A).pending).toBe(true)
+
+    A.backend.connected = true
+    A.backend.seen.set(H.row)
+    await settle()
     expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
     expect(dayIds(cloud(), 'wed')).toEqual(['a2'])
     expect(dayIds(local(A), 'tue')).toEqual(['b1'])
-    expect(status(A).pending).toBe(false)
-
-    // B's periodic check brings a2 over even with Realtime still dead.
-    await settle(31_000)
     expect(dayIds(local(B), 'wed')).toEqual(['a2'])
-    expect(status(B).pending).toBe(false)
-  })
-
-  it('fetches the document when a Realtime event arrives without it (rows over 1 MiB)', async () => {
-    const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
-    await signIn(A)
-    const B = await boot('B')
-    await signIn(B)
-    H.backend.big = true
-
-    await edit(A, withBlock('thu', todo('a2', 'Big doc edit')))
-    expect(dayIds(local(B), 'thu')).toEqual(['a2'])
-    expect(status(B).pending).toBe(false)
+    expect(status(A).pending).toBe(false)
   })
 
   it('keeps offline edits and sends them, merged, once the connection is back', async () => {
@@ -384,8 +237,9 @@ describe('sync between two devices', () => {
     const B = await boot('B')
     await signIn(B)
 
-    H.backend.offline = true
+    H.offline = true
     fakeNavigator.onLine = false
+    A.backend.connected = false
     await edit(A, withBlock('fri', todo('a2', 'Written offline')))
     expect(status(A).status).toBe('error')
     expect(status(A).error).toMatch(/Offline/)
@@ -393,13 +247,14 @@ describe('sync between two devices', () => {
     expect(dayIds(cloud(), 'fri')).toEqual([])
 
     // Meanwhile B (on a network that works) adds something too.
-    H.backend.offline = false
+    H.offline = false
     await edit(B, withBlock('fri', todo('b1', 'From B while A was offline')))
-    // A only sees the network return when the browser says so.
+    // A reconnects: the live query brings the cloud copy, and the browser says it is online.
     fakeNavigator.onLine = true
-    H.setCurrent('A')
+    A.backend.connected = true
+    A.backend.seen.set(H.row)
     fire(winListeners, 'online')
-    await settle()
+    await settle(10_000)
     expect(dayIds(cloud(), 'fri').sort()).toEqual(['a2', 'b1'])
     expect(dayIds(local(A), 'fri').sort()).toEqual(['a2', 'b1'])
     expect(status(A).status).toBe('synced')
@@ -415,15 +270,28 @@ describe('sync between two devices', () => {
     expect(dayIds(cloud(), 'mon')).toEqual(['a1'])
   })
 
-  it('unions a device that synced before merging existed rather than picking a side', async () => {
+  it('takes the cloud copy on a device signing in for the first time, keeping what was there as a backup', async () => {
+    const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
+    await signIn(A)
+    // The devices share one fake localStorage; B is a device that never signed in.
+    H.localStorage.removeItem(`badumching:synced:${UID}`)
+    const B = await boot('B', withBlock('tue', todo('b0', 'Only on B')))
+    await signIn(B)
+    expect(dayIds(local(B), 'mon')).toEqual(['a1'])
+    expect(dayIds(local(B), 'tue')).toEqual([])
+    const backups = B.sync.listBackups()
+    expect(backups).toHaveLength(1)
+    expect(dayIds(backups[0].data, 'tue')).toEqual(['b0'])
+  })
+
+  it('unions a device that synced before but lost its record of the last synced copy', async () => {
     const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
     await signIn(A)
     await edit(A, withBlock('tue', todo('a2', 'Also from A')))
 
-    // C synced with this account under the old code (marker set, no base) and drifted: it has c1 and lacks a2.
-    const C = await boot('C', withBlock('mon', todo('a1', 'From A')))
+    // C synced with this account before (marker set) but has no base, and drifted: it has c1 and lacks a2.
     H.localStorage.setItem(`badumching:synced:${UID}`, '1')
-    C.store.useStore.setState({ data: { ...withBlock('wed', todo('c1', 'From C'))(local(C)), updatedAt: Date.now() - 100_000 } })
+    const C = await boot('C', (d) => ({ ...withBlock('wed', todo('c1', 'From C'))(withBlock('mon', todo('a1', 'From A'))(d)), updatedAt: Date.now() - 100_000 }))
     await signIn(C)
     expect(dayIds(local(C), 'tue')).toEqual(['a2'])
     expect(dayIds(local(C), 'wed')).toEqual(['c1'])
@@ -432,27 +300,49 @@ describe('sync between two devices', () => {
     expect(status(C).pending).toBe(false)
   })
 
-  it('pushes a waiting edit when the window is hidden, and looks for news when it is shown again', async () => {
+  it('pushes a waiting edit at once when the window is hidden', async () => {
     const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
     await signIn(A)
-    const B = await boot('B')
-    await signIn(B)
-    H.backend.realtimeDown = true
-
     // An edit still inside the 800 ms window when A is hidden goes up at once.
-    H.setCurrent('A')
-    const s = A.store.useStore.getState()
-    s.replaceData({ ...withBlock('mon', todo('a2', 'Quick'))(s.data), updatedAt: Date.now() })
+    A.store.store.houseKeep({ ...withBlock('mon', todo('a2', 'Quick'))(local(A)), updatedAt: Date.now() })
     fakeDocument.hidden = true
     fire(docListeners, 'visibilitychange')
     await settle(100)
     expect(dayIds(cloud(), 'mon')).toEqual(['a1', 'a2'])
+  })
 
-    // B comes back into view and picks it up without waiting for the timer.
-    H.setCurrent('B')
-    fakeDocument.hidden = false
-    fire(docListeners, 'visibilitychange')
-    await settle(100)
-    expect(dayIds(local(B), 'mon')).toEqual(['a1', 'a2'])
+  it('stops syncing on sign-out and keeps the planner on the device', async () => {
+    const A = await boot('A', withBlock('mon', todo('a1', 'From A')))
+    await signIn(A)
+    A.backend.account.set(null)
+    await settle()
+    expect(status(A).status).toBe('signed-out')
+    const writes = H.writes
+    await edit(A, withBlock('tue', todo('a2', 'Signed out')))
+    expect(H.writes).toBe(writes)
+    expect(dayIds(local(A), 'tue')).toEqual(['a2'])
+  })
+})
+
+describe('parseEmailToken', () => {
+  it('reads the code and address out of a pasted sign-in link', async () => {
+    const { parseEmailToken } = await boot('P')
+      .then((d) => d.sync)
+    expect(parseEmailToken('https://app.example/?email=me%40example.com&code=123456')).toEqual({ code: '123456', email: 'me@example.com' })
+    expect(parseEmailToken('Open: https://app.example/?code=654321 thanks')).toEqual({ code: '654321' })
+  })
+
+  it('accepts a code with spaces or dashes, and the handoff a browser tab copied for the app', async () => {
+    const { parseEmailToken } = (await boot('P')).sync
+    expect(parseEmailToken(' 123 456 ')).toEqual({ code: '123456' })
+    expect(parseEmailToken('123-456')).toEqual({ code: '123456' })
+    expect(parseEmailToken('bdc1:abcDEF123')).toEqual({ handoff: 'abcDEF123' })
+  })
+
+  it('rejects links without a code and text that is neither', async () => {
+    const { parseEmailToken } = (await boot('P')).sync
+    expect(parseEmailToken('https://app.example/?email=x')).toBeNull()
+    expect(parseEmailToken('hello')).toBeNull()
+    expect(parseEmailToken('bdc1:')).toBeNull()
   })
 })
