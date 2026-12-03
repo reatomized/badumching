@@ -14,6 +14,7 @@ import {
 	holdsCalendar,
 } from '#entities/planner'
 import { imageBlocks, emptyRows } from '#features/edit-blocks'
+import { m } from '#paraglide/messages.js'
 import {
 	COLORS,
 	EDITABLE,
@@ -30,25 +31,25 @@ import {
 import { all, follow, listen, when } from '#shared/ui'
 
 const STYLES: { type: BlockType; label: string }[] = [
-	{ type: 'text', label: 'Text' },
-	{ type: 'h1', label: 'Heading 1' },
-	{ type: 'h2', label: 'Heading 2' },
-	{ type: 'bullet', label: 'Bulleted list' },
-	{ type: 'number', label: 'Numbered list' },
-	{ type: 'todo', label: 'To-do' },
-	{ type: 'toggle', label: 'Toggle list' },
+	{ type: 'text', label: m.page_text() },
+	{ type: 'h1', label: m.page_heading_1() },
+	{ type: 'h2', label: m.page_heading_2() },
+	{ type: 'bullet', label: m.page_bulleted_list() },
+	{ type: 'number', label: m.page_numbered_list() },
+	{ type: 'todo', label: m.page_to_do() },
+	{ type: 'toggle', label: m.page_toggle_list() },
 ]
 
 const LABELS: Partial<Record<BlockType, string>> = {
-	image: 'Image',
-	table: 'Table',
-	goal: 'Goal',
-	rule: 'Divider',
-	calendar: 'Calendar',
+	image: m.page_image(),
+	table: m.page_table(),
+	goal: m.page_goal(),
+	rule: m.page_divider(),
+	calendar: m.page_calendar(),
 }
 
 /** Offered only on the goals page. */
-const GOAL_STYLE = { type: 'goal' as BlockType, label: 'Goal' }
+const GOAL_STYLE = { type: 'goal' as BlockType, label: m.page_goal() }
 
 const NONE: FormatState = {
 	bold: false,
@@ -78,9 +79,9 @@ const Icon = ({ d, size = 15 }: { d: string; size?: number }) => (
 )
 
 const ALIGN: { value: Align | undefined; label: string; d: string }[] = [
-	{ value: undefined, label: 'Align left', d: 'M2.5 4h11M2.5 8h7M2.5 12h11' },
-	{ value: 'center', label: 'Align center', d: 'M2.5 4h11M4.5 8h7M2.5 12h11' },
-	{ value: 'right', label: 'Align right', d: 'M2.5 4h11M6.5 8h7M2.5 12h11' },
+	{ value: undefined, label: m.page_align_left(), d: 'M2.5 4h11M2.5 8h7M2.5 12h11' },
+	{ value: 'center', label: m.page_align_center(), d: 'M2.5 4h11M4.5 8h7M2.5 12h11' },
+	{ value: 'right', label: m.page_align_right(), d: 'M2.5 4h11M6.5 8h7M2.5 12h11' },
 ]
 
 /** mousedown + preventDefault keeps the caret and selection where they are. */
@@ -214,7 +215,9 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 
 	const styleLabel = () => {
 		const b = block()
-		return b ? (LABELS[b.type] ?? STYLES.find((s) => s.type === b.type)?.label ?? 'Text') : 'Text'
+		return b
+			? (LABELS[b.type] ?? STYLES.find((s) => s.type === b.type)?.label ?? m.page_text())
+			: m.page_text()
 	}
 	const styleFixed = () => !ref() || (block() !== undefined && LABELS[block()!.type] !== undefined)
 	const inline = (name: string, on: () => boolean, title: string, child: () => JSX.Element) => (
@@ -232,7 +235,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 		<div
 			class="doc-toolbar"
 			role="toolbar"
-			aria-label="Formatting"
+			aria-label={m.page_formatting()}
 			ref={(el: HTMLElement) => {
 				bar = el
 				let stopMenu: (() => void) | undefined
@@ -272,7 +275,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 					disabled={styleFixed}
 					aria-haspopup="menu"
 					aria-expanded={() => menu() === 'style'}
-					title="Paragraph style"
+					title={m.page_paragraph_style()}
 				>
 					{styleLabel}
 					<Icon d="M4 6.5l4 4 4-4" size={12} />
@@ -283,7 +286,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 						<div
 							class="slash-menu tb-menu"
 							role="group"
-							aria-label="Paragraph style"
+							aria-label={m.page_paragraph_style()}
 							on:mousedown={keep}
 						>
 							{styles().map((s) => (
@@ -304,7 +307,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 				{inline(
 					'bold',
 					() => fmt().bold,
-					'Bold (⌘B)',
+					m.page_bold_b(),
 					() => (
 						<b>B</b>
 					),
@@ -312,7 +315,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 				{inline(
 					'italic',
 					() => fmt().italic,
-					'Italic (⌘I)',
+					m.page_italic_i(),
 					() => (
 						<i>I</i>
 					),
@@ -320,7 +323,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 				{inline(
 					'underline',
 					() => fmt().underline,
-					'Underline (⌘U)',
+					m.page_underline_u(),
 					() => (
 						<u>U</u>
 					),
@@ -328,14 +331,14 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 				{inline(
 					'strikeThrough',
 					() => fmt().strike,
-					'Strikethrough',
+					m.page_strikethrough(),
 					() => (
 						<s>S</s>
 					),
 				)}
 				<button
 					class={() => 'tb-btn' + (fmt().code ? ' on' : '')}
-					title="Code"
+					title={m.page_code()}
 					on:mousedown={keep}
 					on:click={toggleCode}
 				>
@@ -343,7 +346,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 				</button>
 				<button
 					class={() => 'tb-btn' + (fmt().link ? ' on' : '')}
-					title="Link (⌘K)"
+					title={m.page_link_k()}
 					on:mousedown={keep}
 					on:click={openLink}
 				>
@@ -354,7 +357,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 			<div class="tb-group">
 				<button
 					class="tb-btn"
-					title="Text colour"
+					title={m.page_text_colour()}
 					on:mousedown={keep}
 					on:click={() => toggle('color')}
 					aria-expanded={() => menu() === 'color'}
@@ -368,7 +371,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 						<div
 							class="slash-menu tb-menu tb-colors"
 							role="group"
-							aria-label="Text colour"
+							aria-label={m.page_text_colour()}
 							on:mousedown={keep}
 						>
 							{COLORS.map((c) => (
@@ -380,7 +383,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 										menu.set(null)
 									}}
 								>
-									A
+									{m.page_a()}
 								</button>
 							))}
 						</div>
@@ -409,12 +412,12 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 			<div class="tb-group">
 				<button
 					class="tb-btn tb-word"
-					title="Insert a photo"
+					title={m.page_insert_a_photo()}
 					on:mousedown={keep}
 					on:click={() => fileInput?.click()}
 				>
 					<Icon d="M2.5 3.5h11v9h-11zM2.5 10.5l3.2-3 2.6 2.4 2-1.8 3.2 2.4M10.5 6.2h.01" />
-					Photo
+					{m.page_photo()}
 				</button>
 				<input
 					ref={(el: HTMLInputElement) => {
@@ -431,36 +434,34 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 				/>
 				<button
 					class="tb-btn tb-word"
-					title="Insert a table"
+					title={m.page_insert_a_table()}
 					on:mousedown={keep}
 					on:click={() => toggle('table')}
 					aria-expanded={() => menu() === 'table'}
 				>
 					<Icon d="M2.5 3.5h11v9h-11zM2.5 7h11M2.5 10h11M7 3.5v9" />
-					Table
+					{m.page_table()}
 				</button>
 				<button
 					class="tb-btn tb-word"
-					title="Insert a divider (or type ---)"
+					title={m.page_insert_a_divider_or_type()}
 					on:mousedown={keep}
 					on:click={addRule}
 				>
 					<Icon d="M2.5 8h11" />
-					Divider
+					{m.page_divider()}
 				</button>
 				<button
 					class="tb-btn tb-word"
 					title={() =>
-						hasCalendar()
-							? 'This page has its calendar; dated items show on it'
-							: 'Insert a calendar (or type /calendar)'
+						hasCalendar() ? m.page_this_page_has_its_calendar() : m.page_insert_a_calendar_or_type()
 					}
 					on:mousedown={keep}
 					on:click={addCalendar}
 					disabled={hasCalendar}
 				>
 					<Icon d="M2.5 3.5h11v10h-11zM2.5 7h11M5.5 2v3M10.5 2v3" />
-					Calendar
+					{m.page_calendar()}
 				</button>
 				{when(
 					() => menu() === 'table',
@@ -473,7 +474,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 									return (
 										<button
 											class={() => 'tb-cell' + (r <= grid().r && c <= grid().c ? ' lit' : '')}
-											aria-label={`${c} columns by ${r} rows`}
+											aria-label={m.page_table_size({ columns: c, rows: r })}
 											on:mouseenter={() => grid.set({ r, c })}
 											on:click={() => addTable(r, c)}
 										/>
@@ -493,7 +494,7 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 						<input
 							ref={(el: HTMLInputElement) => queueMicrotask(() => el.select())}
 							prop:value={link().url}
-							placeholder="Paste or type a link"
+							placeholder={m.page_paste_or_type_a_link()}
 							spellcheck={false}
 							on:input={(e) => link.set({ ...link(), url: e.currentTarget.value })}
 							on:keydown={(e) => {
@@ -508,12 +509,12 @@ export function DocToolbar({ list }: { list: Computed<List> }) {
 							}}
 						/>
 						<button class="apply" on:mousedown={keep} on:click={applyLink}>
-							{() => (link().existing ? 'Update' : 'Link')}
+							{() => (link().existing ? m.page_update() : m.page_link())}
 						</button>
 						{() =>
 							link().existing ? (
 								<button on:mousedown={keep} on:click={removeLink}>
-									Remove
+									{m.page_remove()}
 								</button>
 							) : null
 						}

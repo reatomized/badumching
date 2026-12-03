@@ -96,6 +96,7 @@ import {
 } from '#entities/planner'
 import { syncStatusAtom } from '#features/account'
 import { importWeekMeetings } from '#features/import-meetings'
+import { m } from '#paraglide/messages.js'
 import { ACCENTS, plainText } from '#shared/lib'
 import { panelRequestAtom, reviewOpenAtom } from '#shared/model'
 import { goView, viewAtom } from '#shared/router'
@@ -1150,7 +1151,7 @@ function postDate(value: string, list: List, post: Block): string {
 }
 
 const fmtPostDay = (iso: string) =>
-	parseISODate(iso).toLocaleDateString(undefined, {
+	parseISODate(iso).toLocaleDateString('en', {
 		weekday: 'short',
 		month: 'short',
 		day: 'numeric',
@@ -3957,8 +3958,16 @@ const RAW_SPECS: ToolSpec[] = [
 			}
 
 			// Make it all. Every step lands on the undo stack of this one call, so undo_last takes it back together.
-			const estimate = { id: crypto.randomUUID(), name: 'Estimate', type: 'estimate' as const }
-			const depends = { id: crypto.randomUUID(), name: 'Depends on', type: 'depends' as const }
+			const estimate = {
+				id: crypto.randomUUID(),
+				name: m.planner_field_estimate(),
+				type: 'estimate' as const,
+			}
+			const depends = {
+				id: crypto.randomUUID(),
+				name: m.planner_field_depends(),
+				type: 'depends' as const,
+			}
 			const cards: Block[] = parsed.map((t) => ({
 				id: t.id,
 				type: 'text',
@@ -3970,17 +3979,17 @@ const RAW_SPECS: ToolSpec[] = [
 			}))
 			const boardId = store.addList(what, 'board', {
 				columns: [
-					{ id: crypto.randomUUID(), name: 'To do', blocks: cards },
-					{ id: crypto.randomUUID(), name: 'In progress', blocks: [] },
-					{ id: crypto.randomUUID(), name: 'Done', blocks: [] },
+					{ id: crypto.randomUUID(), name: m.planner_column_todo(), blocks: cards },
+					{ id: crypto.randomUUID(), name: m.planner_column_in_progress(), blocks: [] },
+					{ id: crypto.randomUUID(), name: m.planner_column_done(), blocks: [] },
 				],
 				cardFields: [
-					{ id: crypto.randomUUID(), name: 'Assignee', type: 'person' },
-					{ id: crypto.randomUUID(), name: 'Due', type: 'date' },
+					{ id: crypto.randomUUID(), name: m.planner_field_assignee(), type: 'person' },
+					{ id: crypto.randomUUID(), name: m.planner_field_due(), type: 'date' },
 					estimate,
 					depends,
-					{ id: crypto.randomUUID(), name: 'Tags', type: 'tags' },
-					{ id: crypto.randomUUID(), name: 'Description', type: 'text' },
+					{ id: crypto.randomUUID(), name: m.planner_field_tags(), type: 'tags' },
+					{ id: crypto.randomUUID(), name: m.planner_field_description(), type: 'text' },
 				],
 				tags: [],
 			})

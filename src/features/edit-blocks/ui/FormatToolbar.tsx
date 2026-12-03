@@ -1,5 +1,6 @@
 import { atom } from '@reatom/core'
 
+import { m } from '#paraglide/messages.js'
 import {
 	normalizeUrl,
 	COLORS,
@@ -101,7 +102,7 @@ export function FormatToolbar() {
 									<input
 										ref={(el: HTMLInputElement) => queueMicrotask(() => el.select())}
 										prop:value={link()?.url ?? ''}
-										placeholder="Paste or type a link"
+										placeholder={m.blocks_paste_or_type_a_link()}
 										spellcheck={false}
 										// Let the field take focus; the bar's mousedown guard would otherwise block it.
 										on:mousedown={(e) => e.stopPropagation()}
@@ -124,7 +125,7 @@ export function FormatToolbar() {
 											applyLink()
 										}}
 									>
-										{link()?.existing ? 'Update' : 'Link'}
+										{link()?.existing ? m.blocks_update() : m.blocks_link()}
 									</button>
 									{link()?.existing ? (
 										<button
@@ -133,26 +134,26 @@ export function FormatToolbar() {
 												removeLink()
 											}}
 										>
-											Remove
+											{m.blocks_remove()}
 										</button>
 									) : null}
 								</div>
 							) : (
 								<>
-									<button title="Bold (⌘B)" on:mousedown={cmd('bold')}>
+									<button title={m.blocks_bold_b()} on:mousedown={cmd('bold')}>
 										<b>B</b>
 									</button>
-									<button title="Italic (⌘I)" on:mousedown={cmd('italic')}>
+									<button title={m.blocks_italic_i()} on:mousedown={cmd('italic')}>
 										<i>i</i>
 									</button>
-									<button title="Underline (⌘U)" on:mousedown={cmd('underline')}>
+									<button title={m.blocks_underline_u()} on:mousedown={cmd('underline')}>
 										<u>U</u>
 									</button>
-									<button title="Strikethrough" on:mousedown={cmd('strikeThrough')}>
+									<button title={m.blocks_strikethrough()} on:mousedown={cmd('strikeThrough')}>
 										<s>S</s>
 									</button>
 									<button
-										title="Code"
+										title={m.blocks_code()}
 										on:mousedown={(e) => {
 											e.preventDefault()
 											toggleCode()
@@ -161,7 +162,7 @@ export function FormatToolbar() {
 										<code>&lt;&gt;</code>
 									</button>
 									<button
-										title="Link (⌘K)"
+										title={m.blocks_link_k()}
 										on:mousedown={(e) => {
 											e.preventDefault()
 											openLink()
@@ -190,7 +191,7 @@ export function FormatToolbar() {
 											style={{ color: c.value === 'inherit' ? 'var(--text)' : c.value }}
 											on:mousedown={cmd('foreColor', c.value)}
 										>
-											A
+											{m.blocks_a()}
 										</button>
 									))}
 								</>

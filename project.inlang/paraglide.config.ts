@@ -6,5 +6,7 @@ export default defineConfig({
 	outdir: './src/paraglide',
 	outputStructure: 'message-modules',
 	emitTsDeclarations: false,
-	strategy: ['globalVariable', 'baseLocale'],
+	// The choice in Settings, then the browser's language. Changing it reloads the page, so
+	// components, which render once, read messages in the new language.
+	strategy: ['localStorage', 'preferredLanguage', 'baseLocale'],
 })

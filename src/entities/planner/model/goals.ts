@@ -1,5 +1,7 @@
 import type { AppData, Block, DayKey, List, Week } from './types'
 
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { plainText } from '#shared/lib'
 
 import { blockMinutes, formatMinutes } from './capacity'
@@ -71,7 +73,7 @@ export const goalHue = (b: Block): string =>
 function collect(blocks: Block[], page: List, out: Goal[]) {
 	for (const b of blocks) {
 		if (b.type === 'goal') {
-			const name = plainText(b.text).trim() || 'Untitled goal'
+			const name = plainText(b.text).trim() || m.goals_untitled()
 			out.push({
 				id: b.id,
 				block: b,
@@ -199,13 +201,13 @@ export function goalStats(week: Week, archive: Week[], goalId: string): GoalStat
 export function readout(stats: GoalStats): string {
 	if (!stats.open && !stats.done && !stats.minutes) {
 		return stats.lastTouched
-			? `Nothing this week · last touched ${formatWeekShort(stats.lastTouched)}`
-			: 'Nothing this week'
+			? m.goals_nothing_last_touched({ week: formatWeekShort(stats.lastTouched) })
+			: m.goals_nothing_this_week()
 	}
 	const parts = [
-		stats.minutes ? `${formatMinutes(stats.minutes)} this week` : null,
-		stats.open ? `${stats.open} open` : null,
-		stats.done ? `${stats.done} done` : null,
+		stats.minutes ? m.goals_minutes_this_week({ minutes: formatMinutes(stats.minutes) }) : null,
+		stats.open ? m.goals_open({ count: stats.open }) : null,
+		stats.done ? m.goals_done({ count: stats.done }) : null,
 	]
 	return parts.filter(Boolean).join(' · ')
 }
@@ -298,18 +300,16 @@ export function goalBalance(all: Goal[], week: Week, earlier: Week[]): Balance {
 
 const pct = (part: number, whole: number) => `${Math.round((part / whole) * 100)}%`
 
-/** "a, b, and c" */
-function list(parts: string[]): string {
-	if (parts.length <= 1) return parts.join('')
-	return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`
-}
+/** "a, b, and c", in the chosen language. */
+const list = (parts: string[]): string =>
+	new Intl.ListFormat(getLocale(), { type: 'conjunction' }).format(parts)
 
 /**
  * The balance in two sentences: where the finished time went ("60% of your finished time went to
  * hiring, the migration got 45m, and mentoring got nothing"), then which goals had nothing planned.
  */
-export function describeBalance(b: Balance, when = 'this week'): string {
-	if (!b.goals.length) return 'There are no goals yet.'
+export function describeBalance(b: Balance, when: string = m.goals_when_this_week()): string {
+	if (!b.goals.length) return m.goals_none_yet()
 	const lines: string[] = []
 	const withTime = [...b.goals]
 		.filter((s) => s.doneMinutes > 0)
@@ -319,32 +319,59 @@ export function describeBalance(b: Balance, when = 'this week'): string {
 	if (b.totalDoneMinutes > 0) {
 		const parts = withTime.map((s, i) =>
 			i === 0
-				? `${pct(s.doneMinutes, b.totalDoneMinutes)} of your finished time went to ${s.goal.label} (${formatMinutes(s.doneMinutes)}, ${s.doneCount} done)`
-				: `${s.goal.label} got ${formatMinutes(s.doneMinutes)} (${s.doneCount} done)`,
+				? m.goals_share_first({
+						share: pct(s.doneMinutes, b.totalDoneMinutes),
+						goal: s.goal.label,
+						minutes: formatMinutes(s.doneMinutes),
+						count: s.doneCount,
+					})
+				: m.goals_share({
+						goal: s.goal.label,
+						minutes: formatMinutes(s.doneMinutes),
+						count: s.doneCount,
+					}),
 		)
 		for (const s of countOnly)
-			parts.push(`${s.goal.label} had ${s.doneCount} done with no estimate`)
-		for (const s of nothingDone) parts.push(`${s.goal.label} got nothing`)
+			parts.push(m.goals_count_only({ goal: s.goal.label, count: s.doneCount }))
+		for (const s of nothingDone) parts.push(m.goals_got_nothing({ goal: s.goal.label }))
 		lines.push(list(parts) + '.')
 		if (b.unlinkedDoneMinutes > 0) {
 			lines.push(
-				`${pct(b.unlinkedDoneMinutes, b.totalDoneMinutes)} (${formatMinutes(b.unlinkedDoneMinutes)}, ${b.unlinkedDoneCount} done) wasn't on any goal.`,
+				m.goals_unlinked({
+					share: pct(b.unlinkedDoneMinutes, b.totalDoneMinutes),
+					minutes: formatMinutes(b.unlinkedDoneMinutes),
+					count: b.unlinkedDoneCount,
+				}),
 			)
 		}
 	} else if (b.totalDoneCount > 0) {
-		const parts = countOnly.map((s) => `${s.goal.label} ${s.doneCount}`)
-		if (b.unlinkedDoneCount) parts.push(`not on a goal ${b.unlinkedDoneCount}`)
-		lines.push(`Finished ${when} by count, since none of it had an estimate: ${parts.join(', ')}.`)
+		const parts = countOnly.map((s) =>
+			m.goals_count_part({ goal: s.goal.label, count: s.doneCount }),
+		)
+		if (b.unlinkedDoneCount) parts.push(m.goals_count_unlinked({ count: b.unlinkedDoneCount }))
+		lines.push(m.goals_finished_by_count({ when, parts: parts.join(', ') }))
 	} else {
-		lines.push(`Nothing was finished ${when}.`)
+		lines.push(m.goals_nothing_finished({ when }))
 	}
 	const starving = b.goals.filter((s) => s.starving)
 	if (starving.length) {
 		lines.push(
-			`Nothing planned ${when} for ${list(starving.map((s) => `${s.goal.label} (${s.lastTouched ? `last touched ${formatWeekShort(s.lastTouched)}` : 'never'})`))}.`,
+			m.goals_starving({
+				when,
+				goals: list(
+					starving.map((s) =>
+						s.lastTouched
+							? m.goals_starving_last_touched({
+									goal: s.goal.label,
+									week: formatWeekShort(s.lastTouched),
+								})
+							: m.goals_starving_never({ goal: s.goal.label }),
+					),
+				),
+			}),
 		)
 	} else {
-		lines.push(`Every goal had something on the week.`)
+		lines.push(m.goals_all_planned())
 	}
 	return lines.join(' ')
 }

@@ -4,6 +4,7 @@ import type { Source } from '#shared/ui'
 import { atom, wrap } from '@reatom/core'
 
 import { dataAtom } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { COVER, optimizeImage } from '#shared/lib'
 import { MoreMenu, when } from '#shared/ui'
 
@@ -93,7 +94,9 @@ export function Cover({
 				drag = null
 			}}
 		>
-			{() => (repositioning() ? <span class="cover-hint">Drag to reposition</span> : null)}
+			{() =>
+				repositioning() ? <span class="cover-hint">{m.cover_drag_to_reposition()}</span> : null
+			}
 			{() => {
 				const cr = read(credit)
 				if (!read(cover) || !cr || repositioning()) return null
@@ -105,7 +108,7 @@ export function Cover({
 						rel="noreferrer"
 						on:pointerdown={(e) => e.stopPropagation()}
 					>
-						Photo: {cr.name} / Unsplash
+						{m.cover_photo()} {cr.name} {m.cover_unsplash()}
 					</a>
 				)
 			}}
@@ -121,9 +124,9 @@ export function Cover({
 									draftPos.set(null)
 								}}
 							>
-								Save position
+								{m.cover_save_position()}
 							</button>
-							<button on:click={() => draftPos.set(null)}>Cancel</button>
+							<button on:click={() => draftPos.set(null)}>{m.cover_cancel()}</button>
 						</>
 					),
 					'cover.reposition',
@@ -132,31 +135,31 @@ export function Cover({
 					() => !repositioning(),
 					() => (
 						<MoreMenu
-							label="Cover options"
+							label={m.cover_cover_options()}
 							buttonClass={() => 'cover-more'}
 							menuClass="head-menu cover-menu"
 							items={(pick) => (
 								<>
 									<button role="menuitem" on:click={pick(() => fileInput?.click())}>
-										{() => (read(cover) ? 'Change cover' : 'Upload a cover')}
+										{() => (read(cover) ? m.cover_change_cover() : m.cover_upload_a_cover())}
 									</button>
 									<button role="menuitem" on:click={pick(() => unsplashOpen.set(true))}>
-										Pick from Unsplash
+										{m.cover_pick_from_unsplash()}
 									</button>
 									{() =>
 										read(cover) ? (
 											<>
 												<button role="menuitem" on:click={pick(() => draftPos.set(read(savedPos)))}>
-													Reposition
+													{m.cover_reposition()}
 												</button>
 												<button role="menuitem" on:click={pick(() => onCover(undefined))}>
-													Remove
+													{m.cover_remove()}
 												</button>
 											</>
 										) : null
 									}
 									<button role="menuitem" on:click={pick(onHide)}>
-										Hide cover
+										{m.cover_hide_cover()}
 									</button>
 								</>
 							)}

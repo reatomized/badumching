@@ -7,6 +7,25 @@
 		"https://cdn.jsdelivr.net/npm/@inlang/plugin-m-function-matcher@2/dist/index.js"
 	],
 	"plugin.inlang.messageFormat": {
-		"pathPattern": ["./messages/{locale}/core.json"]
+		"pathPattern": [
+			"./messages/{locale}/account.json",
+			"./messages/{locale}/app.json",
+			"./messages/{locale}/archive.json",
+			"./messages/{locale}/assistant.json",
+			"./messages/{locale}/assistant_settings.json",
+			"./messages/{locale}/blocks.json",
+			"./messages/{locale}/celebration.json",
+			"./messages/{locale}/core.json",
+			"./messages/{locale}/cover.json",
+			"./messages/{locale}/goals.json",
+			"./messages/{locale}/guide.json",
+			"./messages/{locale}/meetings.json",
+			"./messages/{locale}/page.json",
+			"./messages/{locale}/palette.json",
+			"./messages/{locale}/planner.json",
+			"./messages/{locale}/review.json",
+			"./messages/{locale}/sidebar.json",
+			"./messages/{locale}/week.json"
+		]
 	}
 }

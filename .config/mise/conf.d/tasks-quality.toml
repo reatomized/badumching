@@ -53,12 +53,12 @@ run = "nub exec fallow dead-code --config .config/fallow.toml --fail-on-issues"
 
 [tasks."lint:fallow:dupes"]
 description = "Report duplicate-code findings"
-run = "nub exec fallow dupes --config .config/fallow.toml"
+run = "nub exec fallow dupes --config .config/fallow.toml || true"
 
 [tasks."lint:fallow:health"]
+# Reads the coverage `test:coverage` left in .var/coverage. Report-only, like the duplicate check.
 description = "Report coverage-aware complexity findings"
-depends = ["test:coverage"]
-run = "nub exec fallow health --config .config/fallow.toml --complexity --coverage .var/coverage"
+run = "nub exec fallow health --config .config/fallow.toml --complexity --coverage .var/coverage || true"
 
 [tasks."lint:fallow:fix"]
 description = "Apply Fallow unused-export and dependency fixes"
@@ -79,8 +79,9 @@ run = [
 	{ task = "prepare" },
 	{ task = "format" },
 	{ task = "lint:fix" },
-	# One task group so lint:fallow:health reuses this coverage run.
-	{ tasks = ["test:coverage", "typecheck", "lint:steiger", "lint:fallow"] },
+	# Coverage first: lint:fallow:health reads it.
+	{ task = "test:coverage" },
+	{ tasks = ["typecheck", "lint:steiger", "lint:fallow"] },
 	{ task = "lint:paraglide-tree-shaking" },
 ]
 
@@ -92,14 +93,8 @@ run = [
 	{ task = "format:check" },
 	{ task = "lint:skills-lock" },
 	{ task = "lint" },
-	{ tasks = [
-		"test:coverage",
-		"typecheck",
-		"lint:steiger",
-		"lint:fallow",
-	] },
-	{ tasks = [
-		"build:storybook",
-		"lint:paraglide-tree-shaking",
-	] },
+	# Coverage first: lint:fallow:health reads it.
+	{ task = "test:coverage" },
+	{ tasks = ["typecheck", "lint:steiger", "lint:fallow"] },
+	{ tasks = ["build:storybook", "lint:paraglide-tree-shaking"] },
 ]

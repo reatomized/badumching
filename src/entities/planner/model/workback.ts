@@ -1,3 +1,5 @@
+import { m } from '#paraglide/messages.js'
+
 import { parseISODate, toISODate } from './week'
 
 /**
@@ -77,7 +79,9 @@ export function parseEstimate(raw: string): number | undefined | null {
 
 /** Days for people: 3 → "3d", 1.5 → "1.5d". */
 export function formatEstimate(days: number): string {
-	return `${Number.isInteger(days) ? days : days.toFixed(1).replace(/\.0$/, '')}d`
+	return m.week_time_days({
+		days: Number.isInteger(days) ? days : days.toFixed(1).replace(/\.0$/, ''),
+	})
 }
 
 export function isWorkingDay(d: Date): boolean {

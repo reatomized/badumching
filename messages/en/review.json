@@ -1,0 +1,73 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"review_untitled_to_do": "Untitled to-do",
+	"review_schedule_for": "Schedule for",
+	"review_pages": "Pages",
+	"review_weekly_review": "Weekly review",
+	"review_nothing_to_review_yet": "Nothing to review yet",
+	"review_the_first_review_opens_once": "The first review opens once a week has been archived.",
+	"review_reviewed": "Reviewed",
+	"review_how_last_week_went": "How last week went",
+	"review_done": "Done",
+	"review_carried": "Carried",
+	"review_finished": "Finished",
+	"review_by_day": "By day",
+	"review_to_triage": "To triage",
+	"review_keep_everything_in_notes_and": "Keep everything in Notes and finish the review",
+	"review_nothing_waiting_in_notes_clean": "Nothing waiting in Notes. Clean slate.",
+	"review_anything_you_dont_place_stays": "Anything you don’t place stays in Notes.",
+	"review_done_last_week": "Done last week",
+	"review_nothing_was_checked_off_last": "Nothing was checked off last week.",
+	"review_send_to": "Send to…",
+	"review_drop": "Drop",
+	"review_close": "Close",
+	"review_later": "Later",
+	"review_finish_review": "Finish review",
+	"review_carry_all_over": "Carry all over",
+	"review_monday": "Monday",
+	"review_tuesday": "Tuesday",
+	"review_wednesday": "Wednesday",
+	"review_thursday": "Thursday",
+	"review_friday": "Friday",
+	"review_weekend": "Weekend",
+	"review_notes": "Notes",
+	"review_mon": "Mon",
+	"review_tue": "Tue",
+	"review_wed": "Wed",
+	"review_thu": "Thu",
+	"review_fri": "Fri",
+	"review_wknd": "Wknd",
+	"review_moved_to": "Moved to {label}",
+	"review_rolled_over_once": "Rolled over once",
+	"review_rolled_over_weeks_running": "Rolled over {weeks} weeks running",
+	"review_schedule_for_2": "Schedule for {DAY_LABELk}",
+	"review_checked_off": "Checked off",
+	"review_1_item_carried_over_in": "1 item carried over in Notes",
+	"review_most_done": "Most done",
+	"review_weeks_short": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} wk",
+				"countPlural=other": "{count} wks"
+			}
+		}
+	],
+	"review_carried_over": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} item carried over in Notes",
+				"countPlural=other": "{count} items carried over in Notes"
+			}
+		}
+	],
+	"review_eyebrow": "Weekly review · Week {number} · {range}",
+	"review_nothing_waiting": "nothing waiting",
+	"review_in_notes": "{count} in Notes",
+	"review_nothing_checked": "nothing checked off",
+	"review_of": "of",
+	"review_checked_off_count": "{count} checked off"
+}

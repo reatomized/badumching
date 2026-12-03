@@ -35,6 +35,7 @@ import {
 	formatMinutes,
 	stripDuration,
 } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import {
 	fileToDataUrl,
 	imageFiles,
@@ -54,8 +55,8 @@ import {
 import { notify } from '#shared/model'
 import { all, follow, listen, type Source, each, keyed, when } from '#shared/ui'
 
-// oxlint-disable-next-line import/no-cycle -- a calendar block's days hold blocks, and BlockItem renders calendar blocks
-import { CalendarBlock } from './CalendarBlock'
+// A calendar block's days hold blocks, and BlockItem renders calendar blocks.
+import { CalendarBlock } from './CalendarBlock' // oxlint-disable-line import/no-cycle
 import { DRAG_TYPE, dragGrab } from './drop'
 import { GoalAdd, GoalBody } from './GoalBody'
 import { TableBlock } from './TableBlock'
@@ -173,27 +174,36 @@ function adoptType(pasted: Pasted[], host: BlockType): Pasted[] {
 }
 
 export const TYPE_OPTIONS: { type: BlockType; label: string; keywords: string }[] = [
-	{ type: 'todo', label: 'To-do', keywords: 'todo task check' },
-	{ type: 'bullet', label: 'Bulleted list', keywords: 'bullet list ul' },
-	{ type: 'number', label: 'Numbered list', keywords: 'number numbered ordered list ol 1.' },
-	{ type: 'toggle', label: 'Toggle list', keywords: 'toggle collapse dropdown' },
-	{ type: 'h1', label: 'Heading 1', keywords: 'h1 heading title big' },
-	{ type: 'h2', label: 'Heading 2', keywords: 'h2 heading subtitle' },
-	{ type: 'text', label: 'Text', keywords: 'text plain paragraph' },
-	{ type: 'rule', label: 'Divider', keywords: 'divider rule hr line separator ---' },
+	{ type: 'todo', label: m.blocks_to_do(), keywords: 'todo task check' },
+	{ type: 'bullet', label: m.blocks_bulleted_list(), keywords: 'bullet list ul' },
+	{
+		type: 'number',
+		label: m.blocks_numbered_list(),
+		keywords: 'number numbered ordered list ol 1.',
+	},
+	{ type: 'toggle', label: m.blocks_toggle_list(), keywords: 'toggle collapse dropdown' },
+	{ type: 'h1', label: m.blocks_heading_1(), keywords: 'h1 heading title big' },
+	{ type: 'h2', label: m.blocks_heading_2(), keywords: 'h2 heading subtitle' },
+	{ type: 'text', label: m.blocks_text(), keywords: 'text plain paragraph' },
+	{ type: 'rule', label: m.blocks_divider(), keywords: 'divider rule hr line separator ---' },
 ]
 
 /** Offered only on the goals page. */
-const GOAL_OPTION = { type: 'goal' as BlockType, label: 'Goal', keywords: 'goal objective aim' }
+const GOAL_OPTION = {
+	type: 'goal' as BlockType,
+	label: m.blocks_goal(),
+	keywords: 'goal objective aim',
+}
 /** Offered on a page that reads as a document, until it has one. */
 const CALENDAR_OPTION = {
 	type: 'calendar' as BlockType,
-	label: 'Calendar',
+	label: m.blocks_calendar(),
 	keywords: 'calendar month dates days schedule',
 }
 
 const typeLabel = (type: BlockType): string =>
-	[...TYPE_OPTIONS, GOAL_OPTION, CALENDAR_OPTION].find((o) => o.type === type)?.label ?? 'Text'
+	[...TYPE_OPTIONS, GOAL_OPTION, CALENDAR_OPTION].find((o) => o.type === type)?.label ??
+	m.blocks_text()
 
 /** "#query" just before the caret: the goal picker's filter, or null when there is none. */
 function goalQueryIn(plain: string): string | null {
@@ -258,14 +268,14 @@ export function AddBlock({
 	loc,
 	parentId,
 	defaultType = 'todo',
-	placeholder = '+ Add',
+	placeholder = m.blocks_add(),
 	extra,
 }: AddBlockProps) {
 	const text = atom('', 'addBlock.text')
 	return (
 		<input
 			class="add-input"
-			aria-label="Add an item"
+			aria-label={m.blocks_add_an_item()}
 			placeholder={placeholder}
 			prop:value={text}
 			on:input={(e) => {
@@ -382,7 +392,7 @@ export function AddLine({
 			class={() => 'add-line' + (read(ph) ? ' first' : '')}
 			contenteditable="true"
 			role="textbox"
-			aria-label="New line"
+			aria-label={m.blocks_new_line()}
 			data-placeholder={ph}
 			on:input={(e) => {
 				if ((e as InputEvent).isComposing) return
@@ -427,8 +437,8 @@ const TAKES = [15, 30, 60, 120, 240]
 
 /** The week's days as short chips for the handle menu; the weekend is one. */
 const DAY_CHIPS: { day: RoutineDay; label: string }[] = [
-	...WEEKDAYS.map((w) => ({ day: w.key as RoutineDay, label: w.label.slice(0, 3) })),
-	{ day: 'weekend', label: 'Wknd' },
+	...WEEKDAYS.map((w) => ({ day: w.key as RoutineDay, label: w.short })),
+	{ day: 'weekend', label: m.blocks_wknd() },
 ]
 
 type FoldName = 'goal' | 'move' | 'duration' | 'repeat'
@@ -490,7 +500,7 @@ function Fold({
 function destinations(from: Loc): { label: string; loc: Loc }[] {
 	const out: { label: string; loc: Loc }[] = []
 	const notes: Loc = { kind: 'day', day: 'notes' }
-	if (!sameLoc(from, notes)) out.push({ label: 'This Week', loc: notes })
+	if (!sameLoc(from, notes)) out.push({ label: m.blocks_this_week(), loc: notes })
 	for (const l of dataAtom().lists) {
 		if (l.kind === 'journal' || l.kind === 'gantt' || l.kind === 'social') continue
 		if ('listId' in from && from.listId === l.id) continue
@@ -718,7 +728,11 @@ export function BlockItem(props: BlockItemProps) {
 		store.moveMany(refs, to)
 		store.clearSelection()
 		closeMenu()
-		notify(refs.length === 1 ? `Moved to ${label}` : `Moved ${refs.length} items to ${label}`)
+		notify(
+			refs.length === 1
+				? m.blocks_moved_to({ label })
+				: m.blocks_moved_items_to({ length: refs.length, label }),
+		)
 	}
 
 	// From the handle's Turn into menu: keep text; apply to the whole selection.
@@ -1147,7 +1161,10 @@ export function BlockItem(props: BlockItemProps) {
 				{DAY_CHIPS.filter((c) => !(loc!.kind === 'day' && loc!.day === c.day)).map((c) => (
 					<button
 						on:click={() =>
-							moveTo({ kind: 'day', day: c.day }, c.label === 'Wknd' ? 'the weekend' : c.label)
+							moveTo(
+								{ kind: 'day', day: c.day },
+								c.day === 'weekend' ? m.blocks_the_weekend() : c.label,
+							)
 						}
 					>
 						{c.label}
@@ -1155,7 +1172,9 @@ export function BlockItem(props: BlockItemProps) {
 				))}
 			</div>
 			<div class="menu-label">
-				{() => (many() ? `Turn ${selectedAtom().length} into` : 'Turn into')}
+				{() =>
+					many() ? m.blocks_turn_n_into({ count: selectedAtom().length }) : m.blocks_turn_into_2()
+				}
 			</div>
 			{() =>
 				typeOptions()
@@ -1172,7 +1191,7 @@ export function BlockItem(props: BlockItemProps) {
 			{when(
 				() => canLink() && !many(),
 				() => (
-					<Fold label="Goal…" current={() => goal()?.name} name="goal" fold={fold}>
+					<Fold label={m.blocks_goal_2()} current={() => goal()?.name} name="goal" fold={fold}>
 						{() => (
 							<>
 								{() =>
@@ -1187,7 +1206,9 @@ export function BlockItem(props: BlockItemProps) {
 									))
 								}
 								{() =>
-									block().goalId ? <button on:click={() => linkGoal(null)}>No goal</button> : null
+									block().goalId ? (
+										<button on:click={() => linkGoal(null)}>{m.blocks_no_goal()}</button>
+									) : null
 								}
 							</>
 						)}
@@ -1195,7 +1216,7 @@ export function BlockItem(props: BlockItemProps) {
 				),
 				`${name}.goalFold`,
 			)}
-			<Fold label="Move to…" name="move" fold={fold}>
+			<Fold label={m.blocks_move_to()} name="move" fold={fold}>
 				{() => (
 					<>
 						{destinations(loc!).map((d) => (
@@ -1208,7 +1229,7 @@ export function BlockItem(props: BlockItemProps) {
 				() => block().type === 'todo' && !many(),
 				() => (
 					<Fold
-						label="Duration…"
+						label={m.blocks_duration()}
 						current={() => (block().minutes ? formatMinutes(block().minutes!) : undefined)}
 						name="duration"
 						fold={fold}
@@ -1241,7 +1262,7 @@ export function BlockItem(props: BlockItemProps) {
 				canRepeat,
 				() => (
 					<Fold
-						label="Repeat…"
+						label={m.blocks_repeat()}
 						current={() => (routine() ? repeatLabel(routine()!) : undefined)}
 						name="repeat"
 						fold={fold}
@@ -1255,7 +1276,7 @@ export function BlockItem(props: BlockItemProps) {
 										closeMenu()
 									}}
 								>
-									Every weekday
+									{m.blocks_every_weekday()}
 								</button>
 								<button
 									class={() => (routine()?.repeat === 'custom' ? 'sel' : '')}
@@ -1266,7 +1287,7 @@ export function BlockItem(props: BlockItemProps) {
 											store.setRepeat(loc!, id, r ? [...WEEKDAY_KEYS] : [])
 									}}
 								>
-									Custom
+									{m.blocks_custom()}
 								</button>
 								{() => {
 									const r = routine()
@@ -1281,7 +1302,7 @@ export function BlockItem(props: BlockItemProps) {
 													<button
 														class={on ? 'sel' : ''}
 														disabled={own}
-														title={own ? 'This one' : undefined}
+														title={own ? m.blocks_this_one() : undefined}
 														aria-pressed={on}
 														on:click={() =>
 															store.setRepeat(
@@ -1306,7 +1327,7 @@ export function BlockItem(props: BlockItemProps) {
 												closeMenu()
 											}}
 										>
-											Stop repeating
+											{m.blocks_stop_repeating()}
 										</button>
 									) : null
 								}
@@ -1320,13 +1341,13 @@ export function BlockItem(props: BlockItemProps) {
 				() => block().type === 'goal',
 				() => (
 					<>
-						<div class="menu-label">Colour</div>
+						<div class="menu-label">{m.blocks_colour()}</div>
 						<div class="menu-row goal-colours">
 							{TAG_COLORS.map((c, i) => (
 								<button
 									class={() => (goalHue(block()) === c ? 'sel' : '')}
 									style={{ background: c }}
-									aria-label={`Colour ${i + 1}`}
+									aria-label={m.blocks_colour_2({ i1: i + 1 })}
 									on:click={() => {
 										store.updateBlock(loc!, id, { hue: i }, parentId)
 										closeMenu()
@@ -1399,7 +1420,7 @@ export function BlockItem(props: BlockItemProps) {
 						<button
 							class={'goal-tag' + (marker === 'plain' ? ' plain' : '')}
 							css:goal={marker === 'tag' ? g.hue : undefined}
-							title={`Goal: ${g.label}`}
+							title={m.blocks_goal_3({ label: g.label })}
 							on:click={() => typeMenu.set(true)}
 						>
 							{g.name}
@@ -1422,7 +1443,7 @@ export function BlockItem(props: BlockItemProps) {
 				<>
 					<button
 						class={() => 'toggle-caret goal-caret' + (block().collapsed ? '' : ' open')}
-						aria-label={() => (block().collapsed ? 'Expand' : 'Collapse')}
+						aria-label={() => (block().collapsed ? m.blocks_expand() : m.blocks_collapse())}
 						on:click={() =>
 							loc && store.updateBlock(loc, id, { collapsed: !peek(block).collapsed }, parentId)
 						}
@@ -1438,7 +1459,7 @@ export function BlockItem(props: BlockItemProps) {
 				<button
 					class="check"
 					disabled={readOnly}
-					aria-label={() => (block().done ? 'Mark not done' : 'Mark done')}
+					aria-label={() => (block().done ? m.blocks_mark_not_done() : m.blocks_mark_done())}
 					on:click={(e) => {
 						if (e.shiftKey || e.metaKey || e.ctrlKey || !loc) return
 						const done = !peek(block).done
@@ -1457,7 +1478,7 @@ export function BlockItem(props: BlockItemProps) {
 			return (
 				<button
 					class={() => 'toggle-caret' + (block().collapsed ? '' : ' open')}
-					aria-label={() => (block().collapsed ? 'Expand' : 'Collapse')}
+					aria-label={() => (block().collapsed ? m.blocks_expand() : m.blocks_collapse())}
 					on:click={() =>
 						loc && store.updateBlock(loc, id, { collapsed: !peek(block).collapsed }, parentId)
 					}
@@ -1522,7 +1543,7 @@ export function BlockItem(props: BlockItemProps) {
 				if (refs) {
 					const badge = document.createElement('div')
 					badge.className = 'drag-badge'
-					badge.textContent = `${refs.length} items`
+					badge.textContent = m.blocks_drag_items({ count: refs.length })
 					document.body.appendChild(badge)
 					e.dataTransfer.setDragImage(badge, 14, 14)
 					setTimeout(() => badge.remove())
@@ -1558,8 +1579,8 @@ export function BlockItem(props: BlockItemProps) {
 					<span
 						class="grip"
 						role="button"
-						aria-label="Move or turn into"
-						title="Click to turn into · drag to move or reorder · ⌥↑↓ to nudge · ⇧click to select"
+						aria-label={m.blocks_move_or_turn_into()}
+						title={m.blocks_click_to_turn_into_drag()}
 						on:mousedown={() => draggable.set(true)}
 						on:mouseup={() => draggable.set(false)}
 						on:click={(e) => {
@@ -1583,8 +1604,8 @@ export function BlockItem(props: BlockItemProps) {
 						<button
 							class="goal-dot-mark"
 							style={{ background: g.hue }}
-							title={`Goal: ${g.name}`}
-							aria-label={`Goal: ${g.name}`}
+							title={m.blocks_goal_4({ name: g.name })}
+							aria-label={m.blocks_goal_4({ name: g.name })}
 							on:click={() => typeMenu.set(true)}
 						/>
 					)
@@ -1604,7 +1625,9 @@ export function BlockItem(props: BlockItemProps) {
 					if (!b.carried) return null
 					const weeks = carryCount(b)
 					const title =
-						weeks > 1 ? `Carried over ${weeks} weeks running` : 'Carried over from last week'
+						weeks > 1
+							? m.blocks_carried_over_weeks_running({ weeks })
+							: m.blocks_carried_over_from_last_week()
 					return (
 						<span class="carried" title={title} aria-label={title}>
 							<span aria-hidden="true">↺</span>
@@ -1615,7 +1638,9 @@ export function BlockItem(props: BlockItemProps) {
 				{() => {
 					if (!block().routineId) return null
 					const r = routine()
-					const repeats = r ? `Repeats ${repeatLabel(r)}` : 'Repeats every weekday'
+					const repeats = r
+						? m.blocks_repeats({ repeatLabel: repeatLabel(r) })
+						: m.blocks_repeats_every_weekday()
 					return (
 						<span class="repeat" title={repeats} aria-label={repeats}>
 							<svg:svg
@@ -1638,7 +1663,7 @@ export function BlockItem(props: BlockItemProps) {
 				{readOnly ? null : (
 					<button
 						class="remove"
-						aria-label="Delete"
+						aria-label={m.blocks_delete()}
 						on:click={() => loc && store.deleteBlock(loc, id, parentId)}
 					>
 						×
@@ -1662,7 +1687,7 @@ export function BlockItem(props: BlockItemProps) {
 									{g.label}
 								</button>
 							))}
-							<div class="menu-hint-row">Enter links it · Esc keeps typing</div>
+							<div class="menu-hint-row">{m.blocks_enter_links_it_esc_keeps()}</div>
 						</div>
 					)
 				}}
@@ -1717,7 +1742,7 @@ export function BlockItem(props: BlockItemProps) {
 									<AddLine
 										loc={loc}
 										parentId={id}
-										placeholder={() => (children().length ? '' : 'Empty toggle')}
+										placeholder={() => (children().length ? '' : m.blocks_empty_toggle())}
 									/>
 								) : (
 									<AddBlock loc={loc} parentId={id} />

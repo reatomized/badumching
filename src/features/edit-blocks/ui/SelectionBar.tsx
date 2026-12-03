@@ -12,6 +12,7 @@ import {
 	type Loc,
 	serializeBlocks,
 } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { notify } from '#shared/model'
 import { all, listen, when } from '#shared/ui'
 
@@ -44,13 +45,21 @@ function Bar() {
 	const targets = computed(
 		(): Target[] => [
 			// Notes first: the week's parking spot is where things go unless a day is picked.
-			{ label: 'Notes', loc: { kind: 'day', day: 'notes' }, group: 'This week' },
+			{
+				label: m.blocks_notes(),
+				loc: { kind: 'day', day: 'notes' },
+				group: m.blocks_this_week_2(),
+			},
 			...WEEKDAYS.map((w) => ({
 				label: w.label,
 				loc: { kind: 'day', day: w.key } as Loc,
-				group: 'This week',
+				group: m.blocks_this_week_2(),
 			})),
-			{ label: 'Weekend', loc: { kind: 'day', day: 'weekend' }, group: 'This week' },
+			{
+				label: m.blocks_weekend(),
+				loc: { kind: 'day', day: 'weekend' },
+				group: m.blocks_this_week_2(),
+			},
 			...dataAtom().lists.flatMap((l): Target[] => {
 				if (l.kind === 'journal' || l.kind === 'gantt') return []
 				if (l.kind === 'board') {
@@ -60,12 +69,12 @@ function Bar() {
 								{
 									label: l.name,
 									loc: { kind: 'column', listId: l.id, columnId: col.id },
-									group: 'Pages',
+									group: m.blocks_pages(),
 								},
 							]
 						: []
 				}
-				return [{ label: l.name, loc: { kind: 'list', listId: l.id }, group: 'Pages' }]
+				return [{ label: l.name, loc: { kind: 'list', listId: l.id }, group: m.blocks_pages() }]
 			}),
 		],
 		'selectBar.targets',
@@ -76,14 +85,14 @@ function Bar() {
 		const n = selected().length
 		store.moveMany(selected(), to)
 		store.clearSelection()
-		notify(n === 1 ? `Moved to ${label}` : `Moved ${n} items to ${label}`)
+		notify(n === 1 ? m.blocks_moved_to({ label }) : m.blocks_moved_items_to_2({ n, label }))
 	}
 
 	return (
 		<div
 			class="select-bar"
 			role="toolbar"
-			aria-label="Selected items"
+			aria-label={m.blocks_selected_items()}
 			ref={() =>
 				all(
 					// Delete or Backspace removes the selection, Tab and ⇧Tab nest it and lift it out, and ⇧↓ / ⇧↑
@@ -136,11 +145,11 @@ function Bar() {
 				)
 			}
 		>
-			<span class="select-count">{() => `${selected().length} selected`}</span>
+			<span class="select-count">{() => m.blocks_selected({ count: selected().length })}</span>
 			{() =>
 				todos().length > 0 ? (
 					<button on:click={() => store.setDoneMany(selected(), !allDone())}>
-						{allDone() ? 'Uncheck' : 'Check off'}
+						{allDone() ? m.blocks_uncheck() : m.blocks_check_off()}
 					</button>
 				) : null
 			}
@@ -149,7 +158,7 @@ function Bar() {
 					class={() => (menu() === 'move' ? 'open' : '')}
 					on:click={() => menu.set(menu() === 'move' ? null : 'move')}
 				>
-					Move to…
+					{m.blocks_move_to()}
 				</button>
 				{when(
 					() => menu() === 'move',
@@ -177,7 +186,7 @@ function Bar() {
 					class={() => (menu() === 'type' ? 'open' : '')}
 					on:click={() => menu.set(menu() === 'type' ? null : 'type')}
 				>
-					Turn into…
+					{m.blocks_turn_into()}
 				</button>
 				{when(
 					() => menu() === 'type',
@@ -204,12 +213,12 @@ function Bar() {
 					store.clearSelection()
 				}}
 			>
-				Delete
+				{m.blocks_delete()}
 			</button>
 			<button
 				class="dismiss"
-				title="Clear selection (Esc)"
-				aria-label="Clear selection"
+				title={m.blocks_clear_selection_esc()}
+				aria-label={m.blocks_clear_selection()}
 				on:click={() => store.clearSelection()}
 			>
 				×

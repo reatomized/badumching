@@ -3,17 +3,14 @@ import type { CalendarProvider } from '#entities/planner'
 import { atom } from '@reatom/core'
 
 import { dataAtom, store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { Modal } from '#shared/ui'
 
 import { calendarStatusAtom, clearCalendarTokens, importWeekMeetings } from '../model/calendar'
 
 const HELP: Record<CalendarProvider, string> = {
-	google:
-		'In Google Cloud Console: create an OAuth Client ID (type “Web application”), add this app’s URL ' +
-		'as an authorized JavaScript origin, and enable the Google Calendar API. Paste the client ID here.',
-	outlook:
-		'In the Azure Portal: register an app, add a Single-page application platform with this app’s URL ' +
-		'as the redirect URI, and grant delegated Calendars.Read permission. Paste the Application (client) ID here.',
+	google: m.meetings_help_google(),
+	outlook: m.meetings_help_outlook(),
 }
 
 export function CalendarSettings({ onClose }: { onClose: () => void }) {
@@ -22,33 +19,31 @@ export function CalendarSettings({ onClose }: { onClose: () => void }) {
 	const clientId = atom(cfg?.clientId ?? '', 'calendarSettings.clientId')
 
 	return (
-		<Modal label="Calendar sync" onClose={onClose}>
+		<Modal label={m.meetings_calendar_sync()} onClose={onClose}>
 			<div class="modal">
-				<h2>Calendar sync</h2>
-				<p class="modal-sub">
-					Each Monday, this week’s meetings are imported as to-dos on their day.
-				</p>
+				<h2>{m.meetings_calendar_sync()}</h2>
+				<p class="modal-sub">{m.meetings_each_monday_this_weeks_meetings()}</p>
 
 				<div class="field">
-					<label>Provider</label>
+					<label>{m.meetings_provider()}</label>
 					<div class="theme-seg">
 						<button
 							class={() => (provider() === 'google' ? 'active' : '')}
 							on:click={() => provider.set('google')}
 						>
-							Google
+							{m.meetings_google()}
 						</button>
 						<button
 							class={() => (provider() === 'outlook' ? 'active' : '')}
 							on:click={() => provider.set('outlook')}
 						>
-							Outlook
+							{m.meetings_outlook()}
 						</button>
 					</div>
 				</div>
 
 				<div class="field">
-					<label>OAuth client ID</label>
+					<label>{m.meetings_oauth_client_id()}</label>
 					<input
 						class="text-field"
 						model:value={clientId}
@@ -57,7 +52,8 @@ export function CalendarSettings({ onClose }: { onClose: () => void }) {
 						}
 					/>
 					<p class="field-help">
-						{() => HELP[provider()]} The current URL is <code>{window.location.origin}</code>.
+						{() => HELP[provider()]} {m.meetings_the_current_url_is()}{' '}
+						<code>{window.location.origin}</code>.
 					</p>
 				</div>
 
@@ -72,11 +68,11 @@ export function CalendarSettings({ onClose }: { onClose: () => void }) {
 								onClose()
 							}}
 						>
-							Disconnect
+							{m.meetings_disconnect()}
 						</button>
 					) : null}
 					<button class="ghost-btn" on:click={onClose}>
-						Cancel
+						{m.meetings_cancel()}
 					</button>
 					<button
 						class="primary-btn"
@@ -87,7 +83,7 @@ export function CalendarSettings({ onClose }: { onClose: () => void }) {
 							void importWeekMeetings(true)
 						}}
 					>
-						Connect &amp; import
+						{m.meetings_connect_import()}
 					</button>
 				</div>
 			</div>

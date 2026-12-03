@@ -1,0 +1,14 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"assistant_settings_voice_and_chat_settings": "Настройки голоса и чата",
+	"assistant_settings_gemini_api_key": "Ключ Gemini API",
+	"assistant_settings_aizasy": "AIzaSy...",
+	"assistant_settings_google_ai_studio": "Google AI Studio",
+	"assistant_settings_disconnect": "Отключить",
+	"assistant_settings_cancel": "Отмена",
+	"assistant_settings_save_key": "Сохранить ключ",
+	"assistant_settings_voice_chat": "Голос и чат",
+	"assistant_settings_talk_or_type_to_your": "Говорите или пишите своему планировщику. Он слышит, отвечает и действует теми же инструментами, что страница даёт агентам.",
+	"assistant_settings_get_a_key_from": "Получите ключ в",
+	"assistant_settings_it_is_stored_in_this": ". Он хранится только в этом браузере и никогда не попадает в облачную базу."
+}

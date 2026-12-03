@@ -3,6 +3,7 @@ import type { JSX } from '@reatom/jsx'
 import { atom, computed } from '@reatom/core'
 
 import { dataAtom, store, buildIndex, search, type Entry, type EntryIcon } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { paletteAtom, reviewOpenAtom } from '#shared/model'
 import { goView } from '#shared/router'
@@ -164,7 +165,7 @@ function Palette() {
 	}
 
 	return (
-		<Modal className="palette-overlay" label="Search" onClose={close} press="mousedown">
+		<Modal className="palette-overlay" label={m.palette_search()} onClose={close} press="mousedown">
 			<div class="palette">
 				<div class="palette-input-row">
 					<svg:svg
@@ -192,7 +193,7 @@ function Palette() {
 							return hit ? `pal-${hit.id}` : undefined
 						}}
 						aria-autocomplete="list"
-						placeholder="Search this week, pages, journals, past weeks…"
+						placeholder={m.palette_search_this_week_pages_journals()}
 						prop:value={query}
 						on:input={(ev) => {
 							query.set(ev.currentTarget.value)
@@ -201,7 +202,7 @@ function Palette() {
 						}}
 						on:keydown={onKeyDown}
 					/>
-					<kbd class="key">esc</kbd>
+					<kbd class="key">{m.palette_esc()}</kbd>
 				</div>
 				<div
 					class="palette-list"
@@ -222,7 +223,10 @@ function Palette() {
 					{() => {
 						const all = groups()
 						const q = query()
-						if (!all.length) return <div class="palette-empty">Nothing matches “{q.trim()}”.</div>
+						if (!all.length)
+							return (
+								<div class="palette-empty">{m.palette_nothing_matches({ query: q.trim() })}</div>
+							)
 						let row = -1
 						return all.map((g) => (
 							<div class="palette-group">
@@ -255,13 +259,13 @@ function Palette() {
 				<div class="palette-foot">
 					<span>
 						<kbd class="key">↑</kbd>
-						<kbd class="key">↓</kbd> move
+						<kbd class="key">↓</kbd> {m.palette_move()}
 					</span>
 					<span>
-						<kbd class="key">↵</kbd> open
+						<kbd class="key">↵</kbd> {m.palette_open()}
 					</span>
 					<span>
-						<kbd class="key">esc</kbd> close
+						<kbd class="key">{m.palette_esc()}</kbd> {m.palette_close()}
 					</span>
 				</div>
 			</div>

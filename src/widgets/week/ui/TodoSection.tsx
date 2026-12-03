@@ -6,6 +6,7 @@ import { computed } from '@reatom/core'
 
 import { dayLoad, formatLoad, formatMinutes, totalMinutes } from '#entities/planner'
 import { AddBlock, AddLine, BlockItem, DropLine, todoDrop } from '#features/edit-blocks'
+import { m } from '#paraglide/messages.js'
 import { each } from '#shared/ui'
 
 const read = <T,>(source: Source<T>): T => (source as () => T)()
@@ -76,11 +77,12 @@ export function TodoSection({
 		if (!l) return undefined
 		const c = capacity === undefined ? null : read(capacity)
 		const cap = typeof c === 'number' ? c : null
+		const parts = { meetings: formatMinutes(l.meetings), todos: formatMinutes(l.todos) }
 		return (
-			`${formatMinutes(l.meetings)} in meetings + ${formatMinutes(l.todos)} of to-dos${cap ? `, of ${formatMinutes(cap)}` : ''}` +
-			(l.assumed
-				? `. ~ means ${formatMinutes(l.assumed)} of it is assumed: import meetings again for real lengths.`
-				: '')
+			(cap
+				? m.week_day_load_of({ ...parts, capacity: formatMinutes(cap) })
+				: m.week_day_load(parts)) +
+			(l.assumed ? m.week_day_load_assumed({ assumed: formatMinutes(l.assumed) }) : '')
 		)
 	}
 
@@ -132,7 +134,7 @@ export function TodoSection({
 						<>
 							{() =>
 								ruleId() === id ? (
-									<li class="todos-rule" role="separator" aria-label="To-dos" />
+									<li class="todos-rule" role="separator" aria-label={m.week_to_dos()} />
 								) : null
 							}
 							<BlockItem block={block} siblings={blocks} loc={loc} doc={doc} />
@@ -145,9 +147,7 @@ export function TodoSection({
 				doc ? (
 					<AddLine
 						loc={loc}
-						placeholder={() =>
-							read(blocks).length ? '' : 'Start writing, or type / for a list, heading or to-do'
-						}
+						placeholder={() => (read(blocks).length ? '' : m.week_start_writing_or_type_for())}
 					/>
 				) : (
 					<AddBlock loc={loc} />

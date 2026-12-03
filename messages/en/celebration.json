@@ -1,0 +1,13 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"celebration_week_completed": "Week completed",
+	"celebration_dismiss_celebration": "Dismiss celebration",
+	"celebration_look_at_what_you_made": "Look at what you made happen",
+	"celebration_a_week_of_little_steps": "A week of little steps. A lot to be proud of.",
+	"celebration_another_little_hooray": "Another little hooray ↗",
+	"celebration_things_done": "things done.",
+	"celebration_sound_on": "Sound on",
+	"celebration_sound_off": "Sound off",
+	"celebration_haptics_on": "Haptics on",
+	"celebration_haptics_off": "Haptics off"
+}

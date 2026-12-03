@@ -4,13 +4,15 @@ import { atom, computed, type Computed } from '@reatom/core'
 
 import { store, type Loc, parseISODate } from '#entities/planner'
 import { AddBlock, blockRows } from '#features/edit-blocks'
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { each, keyed, when } from '#shared/ui'
 
 function formatEntryDate(iso: string): { weekday: string; date: string } {
 	const d = parseISODate(iso)
 	return {
-		weekday: d.toLocaleDateString(undefined, { weekday: 'long' }),
-		date: d.toLocaleDateString(undefined, { month: 'long', day: 'numeric' }),
+		weekday: d.toLocaleDateString(getLocale(), { weekday: 'long' }),
+		date: d.toLocaleDateString(getLocale(), { month: 'long', day: 'numeric' }),
 	}
 }
 
@@ -32,7 +34,11 @@ function EntryDate({ entry, listId }: { entry: Computed<JournalEntry>; listId: s
 						}}
 					/>
 				) : (
-					<button class="entry-date" title="Change date" on:click={() => editing.set(true)}>
+					<button
+						class="entry-date"
+						title={m.page_change_date()}
+						on:click={() => editing.set(true)}
+					>
 						<span class="entry-weekday">{() => formatEntryDate(entry().date).weekday}</span>
 						<span class="entry-day">{() => formatEntryDate(entry().date).date}</span>
 					</button>
@@ -51,8 +57,8 @@ function EntryCard({ entry, listId }: { entry: Computed<JournalEntry>; listId: s
 				<EntryDate entry={entry} listId={listId} />
 				<button
 					class="remove entry-remove"
-					aria-label="Delete entry"
-					on:click={() => confirm('Delete this entry?') && store.deleteEntry(listId, id)}
+					aria-label={m.page_delete_entry()}
+					on:click={() => confirm(m.page_delete_this_entry()) && store.deleteEntry(listId, id)}
 				>
 					×
 				</button>
@@ -74,7 +80,7 @@ export function JournalBody({ list }: { list: Computed<List> }) {
 		<div class="journal">
 			<div class="journal-bar">
 				<button class="ghost-btn subtle" on:click={() => showTemplate.set(!showTemplate())}>
-					{() => (showTemplate() ? 'Hide entry template' : 'Edit entry template')}
+					{() => (showTemplate() ? m.page_hide_entry_template() : m.page_edit_entry_template())}
 				</button>
 			</div>
 			{when(
@@ -82,9 +88,9 @@ export function JournalBody({ list }: { list: Computed<List> }) {
 				() => (
 					<article class="entry-card template">
 						<header class="entry-head">
-							<span class="entry-weekday">Entry template</span>
+							<span class="entry-weekday">{m.page_entry_template()}</span>
 						</header>
-						<p class="day-hint">Every new entry starts as a copy of these blocks.</p>
+						<p class="day-hint">{m.page_every_new_entry_starts_as()}</p>
 						<ul class="todos">
 							{blockRows(() => list().template ?? [], { loc: templateLoc }, 'journal.template')}
 						</ul>
@@ -95,7 +101,7 @@ export function JournalBody({ list }: { list: Computed<List> }) {
 			)}
 			{() =>
 				entries().length === 0 ? (
-					<p class="journal-empty">No entries yet — hit “New entry” to write today’s.</p>
+					<p class="journal-empty">{m.page_no_entries_yet_hit_new()}</p>
 				) : null
 			}
 			<div class="masonry">

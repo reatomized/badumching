@@ -1,6 +1,7 @@
 import { wrap } from '@reatom/core'
 
 import { store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { noticeAtom } from '#shared/model'
 import { follow } from '#shared/ui'
 
@@ -35,10 +36,10 @@ export function Toast() {
 							</button>
 						) : (
 							<button class="toast-undo" on:click={() => store.undo()}>
-								Undo
+								{m.app_undo()}
 							</button>
 						)}
-						<button class="toast-close" aria-label="Dismiss" on:click={dismiss}>
+						<button class="toast-close" aria-label={m.app_dismiss()} on:click={dismiss}>
 							×
 						</button>
 					</div>

@@ -23,11 +23,15 @@ import {
 	ScreenshotImport,
 	type ScreenshotHandle,
 } from '#features/import-meetings'
+import { m } from '#paraglide/messages.js'
 import { notify, reviewOpenAtom } from '#shared/model'
 import { MoreMenu, when } from '#shared/ui'
 import { Intention, WeekGrid } from '#widgets/week'
 
-const PROVIDER: Record<CalendarProvider, string> = { google: 'Google', outlook: 'Outlook' }
+const PROVIDER: Record<CalendarProvider, string> = {
+	google: m.week_google(),
+	outlook: m.week_outlook(),
+}
 
 /**
  * Weekend head start: close the week now and the review floats up with what is left to triage.
@@ -38,8 +42,8 @@ const startEarly = () => {
 	if (!store.startNextWeek()) return
 	const data = dataAtom()
 	if (data.settings.calendar) void importWeekMeetings(false)
-	notify(`Started the week of ${formatWeekTitle(data.week.start)}`, {
-		label: 'Undo',
+	notify(m.week_started_the_week_of({ formatWeekTitle: formatWeekTitle(data.week.start) }), {
+		label: m.week_undo(),
 		run: () => {
 			while (store.historyLength() > mark && store.undo()) {
 				/* back to before the head start */
@@ -65,18 +69,19 @@ export function WeekView() {
 		}
 	}, 'weekView.load')
 	const importing = () => calendarStatusAtom() === 'importing'
-	const reading = () => calendarStatusAtom() === 'reading screenshot…'
+	const reading = () => calendarStatusAtom() === 'reading'
 	// While a screenshot is being read or meetings are coming in, the header says so; afterwards what the
 	// import came back with stays readable next to the count.
 	const live = () =>
-		reading() ? 'Reading screenshot…' : importing() ? 'Importing meetings…' : null
+		reading() ? m.week_reading_screenshot() : importing() ? m.week_importing_meetings() : null
 	const message = () => {
 		const status = calendarStatusAtom()
 		return live() ?? (status && status !== 'needs-auth' ? status : null)
 	}
 	const cover: Partial<CoverHandle> = {}
 	const shot: Partial<ScreenshotHandle> = {}
-	const range = () => `Week ${weekNumber(week().start)} · ${formatWeekRange(week().start)}`
+	const range = () =>
+		m.week_range({ number: weekNumber(week().start), range: formatWeekRange(week().start) })
 
 	return (
 		<div class="view">
@@ -88,7 +93,7 @@ export function WeekView() {
 						cover={() => settings().cover}
 						pos={() => settings().coverPos ?? 50}
 						credit={() => settings().coverCredit}
-						searchHint={() => 'calm workspace'}
+						searchHint={() => m.week_cover_search()}
 						onCover={store.setCover}
 						onPos={store.setCoverPos}
 						onHide={() => store.setCoverHidden(true)}
@@ -103,21 +108,21 @@ export function WeekView() {
 			>
 				<div class="view-heading">
 					<span class="eyebrow">{range}</span>
-					<h1 class="view-title">{() => `Week of ${formatWeekTitle(week().start)}`}</h1>
+					<h1 class="view-title">{() => m.week_title({ date: formatWeekTitle(week().start) })}</h1>
 					<Intention text={() => week().intention} />
 				</div>
 				<div class="view-tools">
 					<span class="view-range">{range}</span>
 					{() => {
-						const m = message()
-						return m ? (
+						const text = message()
+						return text ? (
 							<span class={'cal-status' + (live() ? ' busy' : '')} role="status">
-								{m}
+								{text}
 							</span>
 						) : null
 					}}
 					<span class="view-meta">
-						{() => `${totals().open} open · ${totals().done} done`}
+						{() => m.week_counts({ open: totals().open, done: totals().done })}
 						{() => {
 							const { planned, assumed, capacity } = load()
 							if (planned <= 0) return null
@@ -126,10 +131,15 @@ export function WeekView() {
 									{' · '}
 									<span
 										class={planned > capacity ? 'over' : undefined}
-										title={`Meetings and estimated to-dos, Monday to Friday, against ${formatMinutes(capacity)}`}
+										title={m.week_meetings_and_estimated_to_dos({
+											formatMinutes: formatMinutes(capacity),
+										})}
 									>
 										{assumed ? '~' : ''}
-										{formatMinutes(planned)} of {formatMinutes(capacity)}
+										{m.week_planned_of({
+											planned: formatMinutes(planned),
+											capacity: formatMinutes(capacity),
+										})}
 									</span>
 								</>
 							)
@@ -140,20 +150,20 @@ export function WeekView() {
 						() => (
 							<button
 								class="ghost-btn start-next"
-								title="It’s the weekend: archive this week now, review it, and triage what’s left into next week"
+								title={m.week_its_the_weekend_archive_this()}
 								on:click={startEarly}
 							>
-								Start next week
+								{m.week_start_next_week()}
 							</button>
 						),
 						'weekView.early',
 					)}
 					<MoreMenu
-						label="Week options"
+						label={m.week_week_options()}
 						buttonClass={() =>
 							'more-btn' + (pending() ? ' pending' : '') + (early() ? ' early' : '')
 						}
-						title={() => (pending() ? 'Last week is waiting to be reviewed' : undefined)}
+						title={() => (pending() ? m.week_last_week_is_waiting_to() : undefined)}
 						items={(pick) => (
 							<>
 								{() =>
@@ -161,8 +171,8 @@ export function WeekView() {
 										<>
 											<button role="menuitem" class="menu-start" on:click={pick(startEarly)}>
 												<span class="menu-dot" aria-hidden="true" />
-												Start next week
-												<span class="menu-hint">Weekend</span>
+												{m.week_start_next_week()}
+												<span class="menu-hint">{m.week_weekend()}</span>
 											</button>
 											<div class="menu-sep menu-start" role="separator" />
 										</>
@@ -173,14 +183,14 @@ export function WeekView() {
 										<>
 											<button role="menuitem" on:click={pick(() => reviewOpenAtom.set(true))}>
 												{pending() ? <span class="menu-dot" aria-hidden="true" /> : null}
-												Review last week
-												{pending() ? <span class="menu-hint">Waiting</span> : null}
+												{m.week_review_last_week()}
+												{pending() ? <span class="menu-hint">{m.week_waiting()}</span> : null}
 											</button>
 											<div class="menu-sep" role="separator" />
 										</>
 									) : null
 								}
-								<div class="menu-label">Calendar</div>
+								<div class="menu-label">{m.week_calendar()}</div>
 								{() => {
 									const calendar = settings().calendar
 									if (!calendar) return null
@@ -192,10 +202,10 @@ export function WeekView() {
 											on:click={pick(() => void importWeekMeetings(true))}
 										>
 											{status === 'needs-auth'
-												? 'Sign in & import meetings'
+												? m.week_sign_in_import_meetings()
 												: importing()
-													? 'Importing…'
-													: 'Import meetings'}
+													? m.week_importing()
+													: m.week_import_meetings()}
 											<span class="menu-hint">
 												{PROVIDER[calendar.provider] ?? calendar.provider}
 											</span>
@@ -203,30 +213,30 @@ export function WeekView() {
 									)
 								}}
 								<button role="menuitem" disabled={reading} on:click={pick(() => shot.start?.())}>
-									{() => (reading() ? 'Reading…' : 'Import a screenshot')}
+									{() => (reading() ? m.week_reading() : m.week_import_a_screenshot())}
 								</button>
 								<div class="menu-sep" role="separator" />
-								<div class="menu-label">Cover</div>
+								<div class="menu-label">{m.week_cover()}</div>
 								{() =>
 									settings().coverHidden ? (
 										<button role="menuitem" on:click={pick(() => store.setCoverHidden(false))}>
-											Add cover
+											{m.week_add_cover()}
 										</button>
 									) : (
 										<>
 											<button role="menuitem" on:click={pick(() => cover.upload?.())}>
-												{settings().cover ? 'Change cover' : 'Upload a cover'}
+												{settings().cover ? m.week_change_cover() : m.week_upload_a_cover()}
 											</button>
 											<button role="menuitem" on:click={pick(() => cover.unsplash?.())}>
-												Pick from Unsplash
+												{m.week_pick_from_unsplash()}
 											</button>
 											{settings().cover ? (
 												<button role="menuitem" on:click={pick(() => cover.reposition?.())}>
-													Reposition
+													{m.week_reposition()}
 												</button>
 											) : null}
 											<button role="menuitem" on:click={pick(() => store.setCoverHidden(true))}>
-												Hide cover
+												{m.week_hide_cover()}
 											</button>
 										</>
 									)

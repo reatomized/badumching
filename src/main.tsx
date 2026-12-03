@@ -8,6 +8,7 @@ import { mount } from '@reatom/jsx'
 import { App } from '#app/App'
 import { dataAtom, defaultData, migrate, rolloverIfNeeded, storage } from '#entities/planner'
 import { completeSignInLink, signInLinkError } from '#features/account'
+import { m } from '#paraglide/messages.js'
 import { backendAtom, createBackend } from '#shared/api'
 import { notify, panelRequestAtom } from '#shared/model'
 
@@ -55,8 +56,8 @@ try {
 			wrap(() => {
 				const error = signInLinkError()
 				if (error)
-					notify(`That sign-in link did not work: ${error}. Send a new one.`, {
-						label: 'Sign in',
+					notify(m.account_link_failed({ error }), {
+						label: m.account_sign_in_action(),
 						run: () => panelRequestAtom.set('sync'),
 					})
 			}),

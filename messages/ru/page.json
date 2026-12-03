@@ -1,0 +1,335 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"page_find_or_create_a_tag": "Найти или создать метку…",
+	"page_change_color": "Сменить цвет",
+	"page_click_to_toggle_double_click": "Щелчок — включить или выключить · двойной щелчок — переименовать",
+	"page_wk": "/нед",
+	"page_posts_a_week": "Постов в неделю",
+	"page_delete_tag": "Удалить метку",
+	"page_find_a_card": "Найти карточку…",
+	"page_find_a_card_2": "Найти карточку",
+	"page_card_template": "Шаблон карточки",
+	"page_every_card_shows_these_fields": "У каждой карточки есть эти поля.",
+	"page_field_name": "Название поля",
+	"page_delete_field": "Удалить поле",
+	"page_card": "Карточка",
+	"page_close": "Закрыть",
+	"page_untitled_card": "Карточка без названия",
+	"page_notes": "Заметки",
+	"page_move_to": "Перенести в",
+	"page_columns": "Колонки",
+	"page_open_the_card_for_notes": "Открыть карточку для заметок и не только (⌘↩)",
+	"page_column_name": "Название колонки",
+	"page_delete_column": "Удалить колонку",
+	"page_new_card": "+ Новая карточка",
+	"page_text": "Текст",
+	"page_heading_1": "Заголовок 1",
+	"page_heading_2": "Заголовок 2",
+	"page_bulleted_list": "Маркированный список",
+	"page_numbered_list": "Нумерованный список",
+	"page_to_do": "Дело",
+	"page_toggle_list": "Сворачиваемый список",
+	"page_goal": "Цель",
+	"page_align_left": "По левому краю",
+	"page_align_center": "По центру",
+	"page_align_right": "По правому краю",
+	"page_formatting": "Форматирование",
+	"page_paragraph_style": "Стиль абзаца",
+	"page_code": "Код",
+	"page_link_k": "Ссылка (⌘K)",
+	"page_text_colour": "Цвет текста",
+	"page_insert_a_photo": "Вставить фото",
+	"page_insert_a_table": "Вставить таблицу",
+	"page_insert_a_divider_or_type": "Вставить разделитель (или введите ---)",
+	"page_paste_or_type_a_link": "Вставьте или введите ссылку",
+	"page_a": "A",
+	"page_photo": "Фото",
+	"page_table": "Таблица",
+	"page_divider": "Разделитель",
+	"page_calendar": "Календарь",
+	"page_remove": "Убрать",
+	"page_task_name": "Название задачи",
+	"page_change_dates": "Изменить даты",
+	"page_today": "Сегодня",
+	"page_no_tasks_yet_add_one": "Задач пока нет. Добавьте задачу и перетащите её полосу, чтобы запланировать.",
+	"page_add_a_takeaway": "+ Добавить вывод",
+	"page_start": "Начало",
+	"page_end": "Конец",
+	"page_done": "Готово",
+	"page_change_date": "Изменить дату",
+	"page_delete_entry": "Удалить запись",
+	"page_entry_template": "Шаблон записи",
+	"page_every_new_entry_starts_as": "Каждая новая запись начинается с копии этих блоков.",
+	"page_no_entries_yet_hit_new": "Записей пока нет — нажмите «Новая запись», чтобы написать сегодняшнюю.",
+	"page_page_name": "Название страницы",
+	"page_to_dos_on_the_week": "Дела на неделе с целью — из всех дел недели",
+	"page_add_cover": "Добавить обложку",
+	"page_new_entry": "Новая запись",
+	"page_delete_page": "Удалить страницу",
+	"page_tomorrow": "Завтра",
+	"page_next_day_with_room": "Ближайший свободный день",
+	"page_pick_a_date": "Выбрать дату…",
+	"page_another_date": "Другая дата",
+	"page_platforms": "Площадки",
+	"page_platform": "+ Площадка",
+	"page_open_to_think_it_through": "Откройте, чтобы продумать (⌘↩) · перетащите карточку на день или между колонками",
+	"page_yes_mark_as_posted": "Да, отметить опубликованным",
+	"page_yes_it_went_out": "Да, опубликовано",
+	"page_no_move_it": "Нет, перенести",
+	"page_no_move_it_to_another": "Нет, перенести на другой день или обратно в колонку",
+	"page_posts_still_unconfirmed": "Посты без подтверждения",
+	"page_did_these_go_out": "Эти посты вышли?",
+	"page_still_a_draft_when_its": "Так и остался черновиком, когда прошёл его день",
+	"page_copy_the_post_and_its": "Скопировать пост и заметки текстом",
+	"page_days_this_week": "Дни этой недели",
+	"page_back_to_the_lanes_as": "Обратно в колонки — идеей или черновиком",
+	"page_post": "+ Пост",
+	"page_ideas_or_drafts": "Идеи или черновики",
+	"page_previous_week": "Предыдущая неделя",
+	"page_next_week": "Следующая неделя",
+	"page_how_much_of_the_calendar": "Сколько календаря показывать",
+	"page_back_to_drafts": "Обратно в черновики",
+	"page_back_to_ideas": "Обратно в идеи",
+	"page_take_off_the_calendar": "Убрать из календаря",
+	"page_this_week": "Эта неделя",
+	"page_idea": "Идея",
+	"page_draft": "Черновик",
+	"page_scheduled": "Запланирован",
+	"page_week": "Неделя",
+	"page_month": "Месяц",
+	"page_no_cards_match": "Подходящих карточек нет.",
+	"page_no_other_cards_on_this": "На этой доске пока нет других карточек.",
+	"page_date": "Дата",
+	"page_person": "Человек",
+	"page_tags": "Метки",
+	"page_estimate": "Оценка",
+	"page_depends_on": "Зависит от",
+	"page_add_a_line": "+ Добавить строку",
+	"page_anything_else_notes_links_a": "Всё остальное: заметки, ссылки, чек-лист…",
+	"page_hide_card_template": "Скрыть шаблон карточки",
+	"page_edit_card_template": "Изменить шаблон карточки",
+	"page_new_column": "Новая колонка",
+	"page_image": "Картинка",
+	"page_bold_b": "Жирный (⌘B)",
+	"page_italic_i": "Курсив (⌘I)",
+	"page_underline_u": "Подчёркнутый (⌘U)",
+	"page_strikethrough": "Зачёркнутый",
+	"page_this_page_has_its_calendar": "У этой страницы уже есть календарь; пункты с датами видны в нём",
+	"page_insert_a_calendar_or_type": "Вставить календарь (или введите /calendar)",
+	"page_update": "Обновить",
+	"page_link": "Ссылка",
+	"page_plan_for": "План для",
+	"page_workback_of": "Обратный план для",
+	"page_delete_this_entry": "Удалить эту запись?",
+	"page_hide_entry_template": "Скрыть шаблон записи",
+	"page_edit_entry_template": "Изменить шаблон записи",
+	"page_page": "Страница",
+	"page_journal": "Журнал",
+	"page_board": "Доска",
+	"page_gantt": "Гант",
+	"page_social": "Соцсети",
+	"page_goals": "Цели",
+	"page_items_elsewhere_link_to_the": "Пункты на других страницах привязываются к блокам «Цель» на этой странице",
+	"page_let_items_link_to_the": "Разрешить пунктам привязываться к блокам «Цель» на этой странице, вместе с другими страницами целей",
+	"page_stop_using_for_goals": "Больше не использовать для целей",
+	"page_use_for_goals": "Использовать для целей",
+	"page_change_status": "Сменить статус",
+	"page_idea_or_draft": "Идея или черновик",
+	"page_pencilled_onto_which_has_passed": "Намечено на {fmtLong}, и этот день прошёл: пост вышел?",
+	"page_pencilled_onto": "Намечено на {fmtLong}",
+	"page_still_a_draft_and_its": "Всё ещё черновик, а его день прошёл",
+	"page_scheduled_and_its_day_has": "Запланирован, а его день прошёл",
+	"page_draft_did_it_go_out": "Черновик · пост вышел?",
+	"page_did_it_go_out": "Пост вышел?",
+	"page_untitled_post": "Пост без названия",
+	"page_yes_mark_it_as_posted": "Да, отметить опубликованным",
+	"page_yes_mark_both_as_posted": "Да, отметить оба опубликованными",
+	"page_yes_mark_all_as_posted": "Да, отметить все опубликованными",
+	"page_copied": "Скопировано",
+	"page_copy": "Копировать",
+	"page_post_2": "Пост",
+	"page_think_it_through_the_angle": "Продумайте: угол, зацепку, черновик, ссылки…",
+	"page_put_on": "Поставить на",
+	"page_ideas": "Идеи",
+	"page_drafts": "Черновики",
+	"page_add_an_idea": "+ Добавить идею",
+	"page_add_a_draft": "+ Добавить черновик",
+	"page_per_week": "В неделю",
+	"page_stage_idea": "Идея",
+	"page_stage_draft": "Черновик",
+	"page_stage_scheduled": "Запланирован",
+	"page_stage_posted": "Опубликован",
+	"page_open_named": "Открыть «{name}»",
+	"page_untitled_idea": "Идея без названия",
+	"page_notes_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} заметка",
+				"countPlural=few": "{count} заметки",
+				"countPlural=many": "{count} заметок",
+				"countPlural=other": "{count} заметки"
+			}
+		}
+	],
+	"page_to_confirm": "подтвердить: {count}",
+	"page_pencilled": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} намечен на день",
+				"countPlural=few": "{count} намечены на дни",
+				"countPlural=many": "{count} намечено на дни",
+				"countPlural=other": "{count} намечено на дни"
+			}
+		}
+	],
+	"page_tally": "{platform}: запланировано или опубликовано на этой неделе — {count}",
+	"page_tally_target": "{platform}: запланировано или опубликовано на этой неделе — {count}, цель — {target}",
+	"page_tally_of": " из {target}",
+	"page_lane_ideas": "Идеи",
+	"page_lane_drafts": "Черновики",
+	"page_task_dates": "Даты: {name}",
+	"page_task_fallback": "задача",
+	"page_task_after": "После: {tasks}",
+	"page_days_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} день",
+				"countPlural=few": "{count} дня",
+				"countPlural=many": "{count} дней",
+				"countPlural=other": "{count} дня"
+			}
+		}
+	],
+	"page_delete_task": "Удалить «{name}»",
+	"page_plan_from": "с {date}",
+	"page_plan_due": "до {date}",
+	"page_board_deleted": "доски, которой уже нет",
+	"page_working_days": "рабочие дни",
+	"page_add_task": "+ Добавить задачу",
+	"page_notes_takeaways": "Заметки и выводы",
+	"page_overdue": " · просрочено",
+	"page_due_today": " · сегодня",
+	"page_tag_target": "{tag}: постов в неделю",
+	"page_delete_tag_confirm": "Удалить метку «{tag}» со всей доски?",
+	"page_tag_create": "Создать «{name}»",
+	"page_estimate_placeholder": "{field} (дни)",
+	"page_delete_column_confirm": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Удалить «{name}» вместе с {count} карточкой?",
+				"countPlural=few": "Удалить «{name}» вместе с {count} карточками?",
+				"countPlural=many": "Удалить «{name}» вместе с {count} карточками?",
+				"countPlural=other": "Удалить «{name}» вместе с {count} карточками?"
+			}
+		}
+	],
+	"page_add_column": "+ Добавить колонку",
+	"page_social_ideas": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} идея",
+				"countPlural=few": "{count} идеи",
+				"countPlural=many": "{count} идей",
+				"countPlural=other": "{count} идеи"
+			}
+		}
+	],
+	"page_social_drafts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} черновик",
+				"countPlural=few": "{count} черновика",
+				"countPlural=many": "{count} черновиков",
+				"countPlural=other": "{count} черновика"
+			}
+		}
+	],
+	"page_social_posts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} пост",
+				"countPlural=few": "{count} поста",
+				"countPlural=many": "{count} постов",
+				"countPlural=other": "{count} поста"
+			}
+		}
+	],
+	"page_goal_alignment": "Эта неделя · {linked} из {total} пунктов привязаны к цели",
+	"page_table_size": "{columns} столбцов на {rows} строк",
+	"page_draft_2": "черновик",
+	"page_delete_with_entries": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Удалить «{name}» и {count} запись?",
+				"countPlural=few": "Удалить «{name}» и {count} записи?",
+				"countPlural=many": "Удалить «{name}» и {count} записей?",
+				"countPlural=other": "Удалить «{name}» и {count} записи?"
+			}
+		}
+	],
+	"page_delete_with_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Удалить «{name}» и {count} карточку?",
+				"countPlural=few": "Удалить «{name}» и {count} карточки?",
+				"countPlural=many": "Удалить «{name}» и {count} карточек?",
+				"countPlural=other": "Удалить «{name}» и {count} карточки?"
+			}
+		}
+	],
+	"page_delete_with_tasks": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Удалить «{name}» и {count} задачу?",
+				"countPlural=few": "Удалить «{name}» и {count} задачи?",
+				"countPlural=many": "Удалить «{name}» и {count} задач?",
+				"countPlural=other": "Удалить «{name}» и {count} задачи?"
+			}
+		}
+	],
+	"page_delete_with_posts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Удалить «{name}» и {count} пост?",
+				"countPlural=few": "Удалить «{name}» и {count} поста?",
+				"countPlural=many": "Удалить «{name}» и {count} постов?",
+				"countPlural=other": "Удалить «{name}» и {count} поста?"
+			}
+		}
+	],
+	"page_delete_with_items": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Удалить «{name}» и {count} пункт?",
+				"countPlural=few": "Удалить «{name}» и {count} пункта?",
+				"countPlural=many": "Удалить «{name}» и {count} пунктов?",
+				"countPlural=other": "Удалить «{name}» и {count} пункта?"
+			}
+		}
+	],
+	"page_open_count": "открыто: {count}"
+}

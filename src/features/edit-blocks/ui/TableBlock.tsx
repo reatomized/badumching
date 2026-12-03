@@ -4,6 +4,7 @@ import type { JSX } from '@reatom/jsx'
 import { atom, computed, peek, type Computed, wrap } from '@reatom/core'
 
 import { focusAtom, store, type Loc, parseClipboard } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { placeCaret } from '#shared/lib'
 import { follow, keyed } from '#shared/ui'
 
@@ -132,18 +133,18 @@ export function TableBlock({
 				if (!a || readOnly) return null
 				return (
 					<div class="table-tools" on:mousedown={(e) => e.preventDefault()}>
-						<button on:click={() => insertRow(a.r)}>+ Row</button>
-						<button on:click={() => insertCol(a.c)}>+ Column</button>
-						<button on:click={() => deleteRow(a.r)}>− Row</button>
-						<button on:click={() => deleteCol(a.c)}>− Column</button>
+						<button on:click={() => insertRow(a.r)}>{m.blocks_row()}</button>
+						<button on:click={() => insertCol(a.c)}>{m.blocks_column()}</button>
+						<button on:click={() => deleteRow(a.r)}>{m.blocks_delete_row()}</button>
+						<button on:click={() => deleteCol(a.c)}>{m.blocks_delete_column()}</button>
 						<button
 							class={() => (block().header ? 'on' : '')}
 							on:click={() => store.updateBlock(loc, id, { header: !peek(block).header }, parentId)}
 						>
-							Header row
+							{m.blocks_header_row()}
 						</button>
 						<button class="danger" on:click={removeTable}>
-							Delete table
+							{m.blocks_delete_table()}
 						</button>
 					</div>
 				)

@@ -20,6 +20,8 @@ import {
 	weekStart,
 } from '#entities/planner'
 import { AddBlock, blockRows } from '#features/edit-blocks'
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { isEnter } from '#shared/lib'
 import { goView } from '#shared/router'
 import { all, follow, listen, each, keyed, when } from '#shared/ui'
@@ -30,7 +32,7 @@ const DAY = 86_400_000
 const NO_TASKS: GanttTask[] = []
 
 const fmt = (t: number) =>
-	new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+	new Date(t).toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' })
 
 /** Bar padding around a name that rides inside it, and the gap to text placed beside a bar. */
 const BAR_PAD = 9
@@ -107,7 +109,7 @@ function DatePopover({
 		<div
 			class={'date-pop' + (align === 'left' ? ' align-left' : '')}
 			role="dialog"
-			aria-label={() => `Dates for ${task().name || 'task'}`}
+			aria-label={() => m.page_task_dates({ name: task().name || m.page_task_fallback() })}
 			ref={() =>
 				all(
 					listen(document, 'mousedown', (e) => {
@@ -120,7 +122,7 @@ function DatePopover({
 			}
 		>
 			<label>
-				Start
+				{m.page_start()}
 				<input
 					type="date"
 					ref={(el: HTMLInputElement) => queueMicrotask(() => el.focus())}
@@ -131,7 +133,7 @@ function DatePopover({
 				/>
 			</label>
 			<label>
-				End
+				{m.page_end()}
 				<input
 					type="date"
 					prop:value={() => task().end}
@@ -141,12 +143,14 @@ function DatePopover({
 				/>
 			</label>
 			{() =>
-				waitsFor().length > 0 ? <p class="date-pop-after">After {waitsFor().join(', ')}</p> : null
+				waitsFor().length > 0 ? (
+					<p class="date-pop-after">{m.page_task_after({ tasks: waitsFor().join(', ') })}</p>
+				) : null
 			}
 			<div class="date-pop-foot">
-				<span class="date-pop-len">{() => `${length()} ${length() === 1 ? 'day' : 'days'}`}</span>
+				<span class="date-pop-len">{() => m.page_days_count({ count: length() })}</span>
 				<button class="primary-btn small" on:click={onClose}>
-					Done
+					{m.page_done()}
 				</button>
 			</div>
 		</div>
@@ -254,9 +258,9 @@ function GanttRow({ listId, task, index, chart, trackW, waitsFor }: RowProps) {
 		const barR = barL + barW
 		const len = Math.round((e - s) / DAY) + 1
 		const datesText = `${fmt(s)} – ${fmt(e)}`
-		const nameW = textWidth(name || 'Task name', 12.5, 500) + 2
+		const nameW = textWidth(name || m.page_task_name(), 12.5, 500) + 2
 		const datesW = textWidth(datesText, compact ? 10.5 : 11.5)
-		const lenW = textWidth(`${len}d`, 11)
+		const lenW = textWidth(m.week_time_days({ days: len }), 11)
 		const edge = w - (compact ? 4 : 12)
 		const showLen = !compact && len >= 5 && barW >= nameW + BAR_PAD * 2 + lenW + GAP_OUT
 		const inside = barW >= nameW + BAR_PAD * 2 + (showLen ? lenW + GAP_OUT : 0)
@@ -335,7 +339,11 @@ function GanttRow({ listId, task, index, chart, trackW, waitsFor }: RowProps) {
 				>
 					<i class="gantt-handle left" on:pointerdown={beginDrag('start')} />
 					<i class="gantt-handle right" on:pointerdown={beginDrag('end')} />
-					{() => (layout().showLen ? <span class="gantt-len">{layout().len}d</span> : null)}
+					{() =>
+						layout().showLen ? (
+							<span class="gantt-len">{m.week_time_days({ days: layout().len })}</span>
+						) : null
+					}
 				</span>
 				<span class="gantt-today" style={() => ({ left: `${pct(chart().todayTime)}%` })} />
 			</div>
@@ -348,8 +356,8 @@ function GanttRow({ listId, task, index, chart, trackW, waitsFor }: RowProps) {
 				}
 				style={() => ({ left: `${layout().nameLeft}px`, width: `${layout().nameWidth}px` })}
 				prop:value={() => task().name}
-				placeholder="Task name"
-				aria-label="Task name"
+				placeholder={m.page_task_name()}
+				aria-label={m.page_task_name()}
 				on:input={(ev) => store.updateTask(listId, id, { name: ev.currentTarget.value })}
 				on:keydown={(ev) => isEnter(ev) && ev.currentTarget.blur()}
 				{...dragProps}
@@ -365,7 +373,7 @@ function GanttRow({ listId, task, index, chart, trackW, waitsFor }: RowProps) {
 						datesButton = el
 					}}
 					class={() => 'gantt-dates' + (drag() ? ' live' : '')}
-					title="Change dates"
+					title={m.page_change_dates()}
 					aria-expanded={editing}
 					on:click={() => editing.set(!editing())}
 				>
@@ -383,7 +391,7 @@ function GanttRow({ listId, task, index, chart, trackW, waitsFor }: RowProps) {
 			</span>
 			<button
 				class="remove gantt-remove"
-				aria-label={() => `Delete ${task().name || 'task'}`}
+				aria-label={() => m.page_delete_task({ name: task().name || m.page_task_fallback() })}
 				on:click={() => store.deleteTask(listId, id)}
 			>
 				×
@@ -455,7 +463,7 @@ function DependencyLines({
 }
 
 const fmtDay = (iso: string) =>
-	parseISODate(iso).toLocaleDateString(undefined, {
+	parseISODate(iso).toLocaleDateString(getLocale(), {
 		weekday: 'short',
 		month: 'short',
 		day: 'numeric',
@@ -503,13 +511,13 @@ export function GanttBody({ list }: { list: Computed<List> }) {
 				const b = board()
 				// What the plan was anchored to: the start it runs forward from, or the due date it works back from.
 				const anchor = wb.start
-					? `from ${fmtDay(wb.start)}`
+					? m.page_plan_from({ date: fmtDay(wb.start) })
 					: wb.due
-						? `due ${fmtDay(wb.due)}`
+						? m.page_plan_due({ date: fmtDay(wb.due) })
 						: null
 				return (
 					<p class="gantt-caption">
-						{wb.start ? 'Plan for' : 'Workback of'}{' '}
+						{wb.start ? m.page_plan_for() : m.page_workback_of()}{' '}
 						{b ? (
 							<button
 								class="gantt-caption-link"
@@ -518,10 +526,11 @@ export function GanttBody({ list }: { list: Computed<List> }) {
 								{b.name}
 							</button>
 						) : (
-							'a board since deleted'
+							m.page_board_deleted()
 						)}
 						{anchor ? ` · ${anchor}` : ''}
-						{' · '}working days
+						{' · '}
+						{m.page_working_days()}
 					</p>
 				)
 			}}
@@ -588,10 +597,10 @@ export function GanttBody({ list }: { list: Computed<List> }) {
 										{newMonth ? (
 											<span class="gantt-month" style={{ left: `${at(t)}%` }}>
 												<span class="long">
-													{d.toLocaleDateString(undefined, { month: 'long' })}
+													{d.toLocaleDateString(getLocale(), { month: 'long' })}
 												</span>
 												<span class="short">
-													{d.toLocaleDateString(undefined, { month: 'short' })}
+													{d.toLocaleDateString(getLocale(), { month: 'short' })}
 												</span>
 											</span>
 										) : null}
@@ -611,14 +620,12 @@ export function GanttBody({ list }: { list: Computed<List> }) {
 					<span
 						class="gantt-today head"
 						style={() => ({ left: `${pct(chart().todayTime)}%` })}
-						title="Today"
+						title={m.page_today()}
 						aria-hidden="true"
 					/>
 				</div>
 				{() =>
-					tasks().length === 0 ? (
-						<p class="gantt-empty">No tasks yet. Add one, then drag its bar to schedule it.</p>
-					) : null
+					tasks().length === 0 ? <p class="gantt-empty">{m.page_no_tasks_yet_add_one()}</p> : null
 				}
 				{each(
 					tasks,
@@ -645,7 +652,7 @@ export function GanttBody({ list }: { list: Computed<List> }) {
 						store.addTask(listId)
 					}}
 				>
-					+ Add task
+					{m.page_add_task()}
 				</button>
 			</div>
 		</>
@@ -657,9 +664,9 @@ export function GanttNotes({ list }: { list: Computed<List> }) {
 	const loc: Loc = { kind: 'list', listId: peek(list).id }
 	return (
 		<section class="gantt-notes">
-			<h3 class="gantt-notes-title">Notes &amp; takeaways</h3>
+			<h3 class="gantt-notes-title">{m.page_notes_takeaways()}</h3>
 			<ul class="todos">{blockRows(() => list().items, { loc }, 'gantt.notes')}</ul>
-			<AddBlock loc={loc} defaultType="bullet" placeholder="+ Add a takeaway" />
+			<AddBlock loc={loc} defaultType="bullet" placeholder={m.page_add_a_takeaway()} />
 		</section>
 	)
 }

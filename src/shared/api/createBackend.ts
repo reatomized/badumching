@@ -7,6 +7,8 @@ import { reatomBetterAuthProvider } from '@reatomized/convex/better-auth'
 import { createAuthClient } from 'better-auth/client'
 import { emailOTPClient, oneTimeTokenClient } from 'better-auth/client/plugins'
 
+import { m } from '#paraglide/messages.js'
+
 const STORAGE_PREFIX = 'badumching.auth'
 
 type Result = { error: { message?: string | undefined } | null }
@@ -43,15 +45,15 @@ export function createBackend(url: string, siteUrl: string): Backend {
 			sendCode: (email) =>
 				authClient.emailOtp
 					.sendVerificationOtp({ email, type: 'sign-in' })
-					.then(check('The sign-in email could not be sent')),
+					.then(check(m.account_error_send())),
 			verifyCode: (email, otp) =>
-				authClient.signIn.emailOtp({ email, otp }).then(check('That code did not work')),
+				authClient.signIn.emailOtp({ email, otp }).then(check(m.account_error_code())),
 			verifyHandoff: async (token) => {
-				check('That handoff did not work')(await authClient.oneTimeToken.verify({ token }))
+				check(m.account_error_handoff())(await authClient.oneTimeToken.verify({ token }))
 				void authClient.updateSession()
 			},
 			createHandoff: async () => (await authClient.oneTimeToken.generate()).data?.token ?? null,
-			signOut: () => authClient.signOut().then(check('Signing out failed')),
+			signOut: () => authClient.signOut().then(check(m.account_error_sign_out())),
 			forget: () => {
 				for (const key of Object.keys(localStorage))
 					if (key.startsWith(STORAGE_PREFIX)) localStorage.removeItem(key)

@@ -1,6 +1,7 @@
 import type { CoverCredit } from '#entities/planner'
 
 import { store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 
 export interface UnsplashPhoto {
 	id: string
@@ -35,7 +36,7 @@ export async function searchUnsplash(key: string, query: string): Promise<Unspla
 	)
 	if (!res.ok) {
 		throw new Error(
-			res.status === 401 ? 'that Unsplash key was rejected' : `Unsplash error ${res.status}`,
+			res.status === 401 ? m.cover_key_rejected() : m.cover_unsplash_error({ status: res.status }),
 		)
 	}
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -67,7 +68,7 @@ export async function applyDefaultPageCover(listId: string, name: string): Promi
 	if (!key) return
 	try {
 		const photo =
-			(await randomUnsplash(key, name)) ?? (await randomUnsplash(key, 'abstract gradient texture'))
+			(await randomUnsplash(key, name)) ?? (await randomUnsplash(key, m.cover_default_search()))
 		if (!photo) return
 		// The page may have been deleted while we fetched.
 		if (!store.data.lists.some((l) => l.id === listId)) return

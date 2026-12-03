@@ -3,6 +3,7 @@ import type { Meeting } from '#entities/planner'
 import { action, wrap } from '@reatom/core'
 
 import { store, parseISODate, toISODate } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 
 import { calendarStatusAtom, isHeldTime } from './calendar'
 
@@ -81,7 +82,7 @@ const HHMM = /^\d{1,2}:\d{2}$/
 export const importScreenshotMeetings = action(async (file: File): Promise<void> => {
 	const key = store.data.settings.anthropicKey
 	if (!key) return
-	calendarStatusAtom.set('reading screenshot…')
+	calendarStatusAtom.set('reading')
 	try {
 		const { default: Anthropic } = await wrap(import('@anthropic-ai/sdk'))
 		// The user's own key, kept locally; calls go straight from their browser.
@@ -110,7 +111,7 @@ export const importScreenshotMeetings = action(async (file: File): Promise<void>
 		)
 
 		if (response.stop_reason === 'refusal') {
-			calendarStatusAtom.set('couldn’t read that screenshot')
+			calendarStatusAtom.set(m.meetings_screenshot_unreadable())
 			return
 		}
 		const text = response.content
@@ -173,17 +174,17 @@ export const importScreenshotMeetings = action(async (file: File): Promise<void>
 		const added = store.addMeetings(meetings)
 		calendarStatusAtom.set(
 			meetings.length === 0
-				? 'no meetings found in that screenshot'
+				? m.meetings_screenshot_none()
 				: added === 0
-					? 'up to date'
-					: `${added} meeting${added === 1 ? '' : 's'} imported`,
+					? m.meetings_up_to_date()
+					: m.meetings_imported({ count: added }),
 		)
 	} catch (e) {
-		const msg = (e as Error).message ?? 'something went wrong'
+		const msg = (e as Error).message ?? m.meetings_something_wrong()
 		calendarStatusAtom.set(
 			/401|invalid.*key|authentication/i.test(msg)
-				? 'that API key was rejected — check it in Import screenshot'
-				: `couldn’t import: ${msg}`,
+				? m.meetings_screenshot_key_rejected()
+				: m.meetings_failed({ message: msg }),
 		)
 	}
 }, 'importScreenshotMeetings')

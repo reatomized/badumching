@@ -22,6 +22,8 @@ import type {
 
 import { action, atom, peek, withChangeHook, wrap, type Action } from '@reatom/core'
 
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { textLength } from '#shared/lib'
 import { noticeAtom, notify } from '#shared/model'
 
@@ -100,32 +102,40 @@ export function newBlock(type: BlockType = 'todo', text = ''): Block {
 
 /** A board's starter content: a few cards with estimates and one dependency, so a workback has something to plan. */
 function seedBoard(): Partial<List> {
-	const estimate = { id: uid(), name: 'Estimate', type: 'estimate' as CardFieldType }
-	const depends = { id: uid(), name: 'Depends on', type: 'depends' as CardFieldType }
-	const sketch = { ...newBlock('text', 'Sketch the idea'), fields: { [estimate.id]: '2' } }
-	const refs = { ...newBlock('text', 'Collect references'), fields: { [estimate.id]: '1' } }
+	const estimate = {
+		id: uid(),
+		name: m.planner_field_estimate(),
+		type: 'estimate' as CardFieldType,
+	}
+	const depends = { id: uid(), name: m.planner_field_depends(), type: 'depends' as CardFieldType }
+	const sketch = { ...newBlock('text', m.planner_card_sketch()), fields: { [estimate.id]: '2' } }
+	const refs = { ...newBlock('text', m.planner_card_references()), fields: { [estimate.id]: '1' } }
 	const build = {
-		...newBlock('text', 'Build the prototype'),
+		...newBlock('text', m.planner_card_prototype()),
 		fields: { [estimate.id]: '5', [depends.id]: sketch.id },
 	}
 	return {
 		columns: [
-			{ id: uid(), name: 'To do', blocks: [sketch, refs] },
-			{ id: uid(), name: 'In progress', blocks: [build] },
-			{ id: uid(), name: 'Done', blocks: [newBlock('text', 'Kick-off notes')] },
+			{ id: uid(), name: m.planner_column_todo(), blocks: [sketch, refs] },
+			{ id: uid(), name: m.planner_column_in_progress(), blocks: [build] },
+			{
+				id: uid(),
+				name: m.planner_column_done(),
+				blocks: [newBlock('text', m.planner_card_kickoff())],
+			},
 		],
 		cardFields: [
-			{ id: uid(), name: 'Assignee', type: 'person' },
-			{ id: uid(), name: 'Due', type: 'date' },
+			{ id: uid(), name: m.planner_field_assignee(), type: 'person' },
+			{ id: uid(), name: m.planner_field_due(), type: 'date' },
 			estimate,
 			depends,
-			{ id: uid(), name: 'Tags', type: 'tags' },
-			{ id: uid(), name: 'Description', type: 'text' },
+			{ id: uid(), name: m.planner_field_tags(), type: 'tags' },
+			{ id: uid(), name: m.planner_field_description(), type: 'text' },
 		],
 		// A couple of reference tags to work from.
 		tags: [
-			{ id: uid(), name: 'Home', color: '#30a46c' },
-			{ id: uid(), name: 'Work', color: '#5b5bd6' },
+			{ id: uid(), name: m.planner_tag_home(), color: '#30a46c' },
+			{ id: uid(), name: m.planner_tag_work(), color: '#5b5bd6' },
 		],
 	}
 }
@@ -141,18 +151,18 @@ function seedSocial(today: string): Partial<List> {
 		tags: [x, linkedin, substack],
 		items: [
 			{
-				...newBlock('bullet', 'Something you figured out this week'),
+				...newBlock('bullet', m.planner_idea_figured_out()),
 				fields: { [PLATFORMS_FIELD]: x.id },
 			},
 			{
-				...newBlock('bullet', 'A question people keep asking you'),
+				...newBlock('bullet', m.planner_idea_question()),
 				fields: { [PLATFORMS_FIELD]: linkedin.id },
 			},
 		],
 		schedule: {
 			[today]: [
 				{
-					...newBlock('bullet', 'First post planned from here'),
+					...newBlock('bullet', m.planner_post_first()),
 					fields: { [PLATFORMS_FIELD]: x.id, [STATUS_FIELD]: 'scheduled' },
 				},
 			],
@@ -187,10 +197,34 @@ function newList(name: string, kind: PageKind = 'doc'): List {
 					: kind === 'gantt'
 						? {
 								tasks: [
-									{ id: uid(), name: 'Research', start: inDays(0), end: inDays(6), hue: 0 },
-									{ id: uid(), name: 'Design', start: inDays(4), end: inDays(11), hue: 1 },
-									{ id: uid(), name: 'Build', start: inDays(10), end: inDays(24), hue: 2 },
-									{ id: uid(), name: 'Launch', start: inDays(24), end: inDays(27), hue: 3 },
+									{
+										id: uid(),
+										name: m.planner_task_research(),
+										start: inDays(0),
+										end: inDays(6),
+										hue: 0,
+									},
+									{
+										id: uid(),
+										name: m.planner_task_design(),
+										start: inDays(4),
+										end: inDays(11),
+										hue: 1,
+									},
+									{
+										id: uid(),
+										name: m.planner_task_build(),
+										start: inDays(10),
+										end: inDays(24),
+										hue: 2,
+									},
+									{
+										id: uid(),
+										name: m.planner_task_launch(),
+										start: inDays(24),
+										end: inDays(27),
+										hue: 3,
+									},
 								],
 							}
 						: {}
@@ -203,10 +237,10 @@ export function defaultData(): AppData {
 		week: emptyWeek(weekStart()),
 		archive: [],
 		lists: [
-			newList('Icebox', 'doc'),
-			newList('Board', 'board'),
-			newList('Gratitude Journal', 'journal'),
-			newList('Gantt', 'gantt'),
+			newList(m.planner_page_icebox(), 'doc'),
+			newList(m.planner_page_board(), 'board'),
+			newList(m.planner_page_journal(), 'journal'),
+			newList(m.planner_page_gantt(), 'gantt'),
 		],
 		folders: [],
 		routines: [],
@@ -602,7 +636,7 @@ interface StoreMethods {
 	startNextWeek(): boolean
 }
 
-const FULL = 'This browser’s storage is full, so that change was not saved. Remove a photo or two.'
+const FULL = m.planner_storage_full()
 
 /** The planner document. Every change is saved on this device; sync takes it from there. */
 export const dataAtom = atom<AppData>(defaultData, 'data').extend(
@@ -1084,7 +1118,7 @@ const methods: StoreMethods = {
 				blocks.flatMap((b) => (ids.has(b.id) ? (b.children ?? []) : [b])),
 			),
 		)
-		notify(refs.length === 1 ? 'Deleted 1 item' : `Deleted ${refs.length} items`)
+		notify(m.planner_deleted_items({ count: refs.length }))
 	},
 
 	setFieldsMany: (refs, fields) =>
@@ -1155,7 +1189,8 @@ const methods: StoreMethods = {
 			blocks.flatMap((b) => (b.id === id ? (b.children ?? []) : [b])),
 		)
 		// Backspacing away an empty line is editing, not losing anything; only offer Undo for real content.
-		if (gone && (gone.text.trim() || gone.children?.length)) notify('Deleted 1 item')
+		if (gone && (gone.text.trim() || gone.children?.length))
+			notify(m.planner_deleted_items({ count: 1 }))
 	},
 
 	indentBlock: (loc, id, parentId) =>
@@ -1294,7 +1329,7 @@ const methods: StoreMethods = {
 			folders: d.folders.filter((f) => f.id !== id),
 			lists: d.lists.map((l) => (l.folderId === id ? { ...l, folderId: undefined } : l)),
 		}))
-		notify(name ? `Deleted folder “${name}”` : 'Deleted folder')
+		notify(name ? m.planner_deleted_folder_named({ name }) : m.planner_deleted_folder())
 	},
 
 	movePageToFolder: (listId, folderId) =>
@@ -1433,12 +1468,12 @@ const methods: StoreMethods = {
 
 	addCardField: (listId, type) => {
 		const defaults: Record<CardFieldType, string> = {
-			text: 'Text',
-			date: 'Date',
-			person: 'Person',
-			tags: 'Tags',
-			estimate: 'Estimate',
-			depends: 'Depends on',
+			text: m.planner_field_text(),
+			date: m.planner_field_date(),
+			person: m.planner_field_person(),
+			tags: m.planner_field_tags(),
+			estimate: m.planner_field_estimate(),
+			depends: m.planner_field_depends(),
 		}
 		update((d) => ({
 			...d,
@@ -1491,7 +1526,7 @@ const methods: StoreMethods = {
 				l.id === listId ? { ...l, columns: (l.columns ?? []).filter((c) => c.id !== columnId) } : l,
 			),
 		}))
-		notify(name ? `Deleted column “${name}”` : 'Deleted column')
+		notify(name ? m.planner_deleted_column_named({ name }) : m.planner_deleted_column())
 	},
 
 	addTask: (listId) => {
@@ -1554,7 +1589,7 @@ const methods: StoreMethods = {
 				l.id === listId ? { ...l, tasks: (l.tasks ?? []).filter((t) => t.id !== taskId) } : l,
 			),
 		}))
-		notify(name ? `Deleted “${name}”` : 'Deleted task')
+		notify(name ? m.planner_deleted_named({ name }) : m.planner_deleted_task())
 	},
 
 	setTasks: (listId, tasks, workback) =>
@@ -1591,7 +1626,7 @@ const methods: StoreMethods = {
 					: l,
 			),
 		}))
-		if (!cover) notify('Removed cover')
+		if (!cover) notify(m.planner_removed_cover())
 	},
 
 	setPageCoverPos: (listId, coverPos) =>
@@ -1637,7 +1672,7 @@ const methods: StoreMethods = {
 				l.id === listId ? { ...l, entries: (l.entries ?? []).filter((e) => e.id !== entryId) } : l,
 			),
 		}))
-		notify('Deleted entry')
+		notify(m.planner_deleted_entry())
 	},
 
 	renameList: (id, name) =>
@@ -1649,7 +1684,7 @@ const methods: StoreMethods = {
 	deleteList: (id) => {
 		const name = dataAtom().lists.find((l) => l.id === id)?.name
 		update((d) => ({ ...d, lists: d.lists.filter((l) => l.id !== id) }))
-		notify(name ? `Deleted “${name}”` : 'Deleted page')
+		notify(name ? m.planner_deleted_named({ name }) : m.planner_deleted_page())
 	},
 
 	setAccent: (accent) => update((d) => ({ ...d, settings: { ...d.settings, accent } }), 'accent'),
@@ -1740,7 +1775,7 @@ const methods: StoreMethods = {
 				const minutes = meetingMinutes(m)
 				const time = m.allDay
 					? ''
-					: m.start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+					: m.start.toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' })
 				// Events sit at the top of the day, above the to-dos, in import order.
 				const place = (event: Block) => {
 					const list = days[key]

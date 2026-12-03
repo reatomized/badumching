@@ -9,6 +9,7 @@ import {
 	type celebrationFor,
 	formatWeekRange,
 } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { all, listen, keyed } from '#shared/ui'
 
 type Celebration = NonNullable<ReturnType<typeof celebrationFor>>
@@ -39,9 +40,9 @@ export function WeekCelebration() {
 	const sound = atom(preference('sound'), 'celebration.sound')
 	const haptics = atom(preference('haptics'), 'celebration.haptics')
 	let stopFeedback: () => void = () => {}
-	const play = (m: Celebration) => {
+	const play = (celebration: Celebration) => {
 		stopFeedback()
-		stopFeedback = playCelebration(m.theme, sound(), haptics() && !reducedMotion())
+		stopFeedback = playCelebration(celebration.theme, sound(), haptics() && !reducedMotion())
 	}
 	const dismiss = () => {
 		stopFeedback()
@@ -63,9 +64,9 @@ export function WeekCelebration() {
 			{keyed(
 				() => (moment() ? `${replay()}:${reducedMotion()}` : null),
 				(key) => {
-					const m = moment()
-					if (!key || !m) return null
-					const theme = THEMES[m.theme]!
+					const shown = moment()
+					if (!key || !shown) return null
+					const theme = THEMES[shown.theme]!
 					return (
 						<div
 							class="week-celebration"
@@ -87,7 +88,7 @@ export function WeekCelebration() {
 											.then(({ createCelebration }) => {
 												if (disposed) return
 												try {
-													destroy = createCelebration(canvas, m.theme, m.seed)
+													destroy = createCelebration(canvas, shown.theme, shown.seed)
 												} catch {
 													/* Keep the card on devices without WebGL. */
 												}
@@ -100,10 +101,10 @@ export function WeekCelebration() {
 									}
 								}}
 							/>
-							<section class="celebration-card" aria-label="Week completed">
+							<section class="celebration-card" aria-label={m.celebration_week_completed()}>
 								<button
 									class="celebration-close"
-									aria-label="Dismiss celebration"
+									aria-label={m.celebration_dismiss_celebration()}
 									on:click={dismiss}
 								>
 									×
@@ -112,23 +113,23 @@ export function WeekCelebration() {
 									✧
 								</div>
 								<div role="status" aria-live="polite">
-									<p class="celebration-kicker">Look at what you made happen</p>
+									<p class="celebration-kicker">{m.celebration_look_at_what_you_made()}</p>
 									<h2>
-										<span>{m.done}</span> things done.
+										<span>{shown.done}</span> {m.celebration_things_done()}
 									</h2>
-									<p class="celebration-message">A week of little steps. A lot to be proud of.</p>
+									<p class="celebration-message">{m.celebration_a_week_of_little_steps()}</p>
 									<p class="celebration-date">
-										{formatWeekRange(m.start)} · {theme.name}
+										{formatWeekRange(shown.start)} · {theme.name}
 									</p>
 								</div>
 								<div class="celebration-actions">
 									<button
 										on:click={() => {
-											play(m)
+											play(shown)
 											replay.set((n) => n + 1)
 										}}
 									>
-										Another little hooray ↗
+										{m.celebration_another_little_hooray()}
 									</button>
 									<button
 										aria-pressed={sound}
@@ -138,7 +139,7 @@ export function WeekCelebration() {
 											savePreference('sound', sound())
 										}}
 									>
-										{() => `Sound ${sound() ? 'on' : 'off'}`}
+										{() => (sound() ? m.celebration_sound_on() : m.celebration_sound_off())}
 									</button>
 									{'vibrate' in navigator ? (
 										<button
@@ -149,7 +150,7 @@ export function WeekCelebration() {
 												savePreference('haptics', haptics())
 											}}
 										>
-											{() => `Haptics ${haptics() ? 'on' : 'off'}`}
+											{() => (haptics() ? m.celebration_haptics_on() : m.celebration_haptics_off())}
 										</button>
 									) : null}
 								</div>

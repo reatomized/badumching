@@ -1,6 +1,7 @@
 import { atom } from '@reatom/core'
 
 import { dataAtom, store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { Modal } from '#shared/ui'
 
 /** Voice & chat setup: the model behind it is Gemini, so its key goes here and stays on this device. */
@@ -9,34 +10,31 @@ export function AssistantSettings({ onClose }: { onClose: () => void }) {
 	const keyInput = atom(geminiKey ?? '', 'assistantSettings.key')
 
 	return (
-		<Modal label="Voice and chat settings" onClose={onClose}>
+		<Modal label={m.assistant_settings_voice_and_chat_settings()} onClose={onClose}>
 			<div class="modal">
-				<h2>Voice &amp; chat</h2>
-				<p class="modal-sub">
-					Talk or type to your planner. It hears, speaks and acts through the same tools the page
-					offers agents.
-				</p>
+				<h2>{m.assistant_settings_voice_chat()}</h2>
+				<p class="modal-sub">{m.assistant_settings_talk_or_type_to_your()}</p>
 
 				<div class="field">
-					<label>Gemini API key</label>
+					<label>{m.assistant_settings_gemini_api_key()}</label>
 					<input
 						class="text-field"
 						type="password"
 						model:value={keyInput}
-						placeholder="AIzaSy..."
+						placeholder={m.assistant_settings_aizasy()}
 						autofocus
 					/>
 					<p class="field-help">
-						Get a key from{' '}
+						{m.assistant_settings_get_a_key_from()}{' '}
 						<a
 							href="https://aistudio.google.com/apikey"
 							target="_blank"
 							rel="noopener noreferrer"
 							style={{ color: 'var(--accent)', 'text-decoration': 'underline' }}
 						>
-							Google AI Studio
+							{m.assistant_settings_google_ai_studio()}
 						</a>
-						. It is stored in this browser only and never uploaded to the cloud database.
+						{m.assistant_settings_it_is_stored_in_this()}
 					</p>
 				</div>
 
@@ -49,11 +47,11 @@ export function AssistantSettings({ onClose }: { onClose: () => void }) {
 								onClose()
 							}}
 						>
-							Disconnect
+							{m.assistant_settings_disconnect()}
 						</button>
 					) : null}
 					<button class="ghost-btn" on:click={onClose}>
-						Cancel
+						{m.assistant_settings_cancel()}
 					</button>
 					<button
 						class="primary-btn"
@@ -63,7 +61,7 @@ export function AssistantSettings({ onClose }: { onClose: () => void }) {
 							onClose()
 						}}
 					>
-						Save key
+						{m.assistant_settings_save_key()}
 					</button>
 				</div>
 			</div>

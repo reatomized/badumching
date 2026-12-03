@@ -147,7 +147,7 @@ export function mineIdeas(
 				(parseISODate(todayISO).getTime() - parseISODate(entry.date).getTime()) / 86_400_000,
 			)
 			const recency = daysAgo <= 7 ? 2 : daysAgo <= 14 ? 1 : 0
-			const when = parseISODate(entry.date).toLocaleDateString(undefined, {
+			const when = parseISODate(entry.date).toLocaleDateString('en', {
 				month: 'short',
 				day: 'numeric',
 			})

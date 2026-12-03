@@ -2,6 +2,7 @@ import type { View } from '#shared/router'
 
 import { peek } from '@reatom/core'
 
+import { m } from '#paraglide/messages.js'
 import { goView, viewAtom } from '#shared/router'
 import { listen } from '#shared/ui'
 import { TOOL_SPECS } from '#widgets/assistant'
@@ -15,88 +16,86 @@ interface Group {
 
 const GROUPS: Group[] = [
 	{
-		title: 'The week',
+		title: m.guide_the_week(),
 		tools: ['get_items', 'add_items', 'complete_item', 'edit_item', 'move_item', 'delete_item'],
 		prompts: [
-			'What’s on my week?',
-			'Add “call the dentist” to Tuesday, half an hour.',
-			'Move the RFC draft to Thursday.',
-			'Check off the stand-up notes.',
-			'What’s still open on Friday, and how long will it take?',
-			'Drop a calendar into the Trip page.',
-			'Put “book the hotel” on the Trip page for October 20.',
+			m.guide_whats_on_my_week(),
+			m.guide_add_call_the_dentist_to(),
+			m.guide_move_the_rfc_draft_to(),
+			m.guide_check_off_the_stand_up(),
+			m.guide_whats_still_open_on_friday(),
+			m.guide_drop_a_calendar_into_the(),
+			m.guide_put_book_the_hotel_on(),
 		],
 	},
 	{
-		title: 'Goals',
+		title: m.guide_goals(),
 		tools: ['get_goals', 'set_goal'],
 		prompts: [
-			'How is the week going against my goals?',
-			'Add “write the conflict tests” under the sync goal.',
-			'Put “outline the post” on Wednesday for the writing goal, one hour.',
-			'Take the dentist off its goal.',
-			'Which goals have nothing this week?',
+			m.guide_how_is_the_week_going(),
+			m.guide_add_write_the_conflict_tests(),
+			m.guide_put_outline_the_post_on(),
+			m.guide_take_the_dentist_off_its(),
+			m.guide_which_goals_have_nothing_this(),
 		],
 	},
 	{
-		title: 'Boards',
+		title: m.guide_boards(),
 		tools: ['set_card_field', 'add_column'],
 		prompts: [
-			'Add a card “hire a designer” to the board, in To do.',
-			'Set the estimate on “build the prototype” to five days.',
-			'Add a column called Blocked.',
+			m.guide_add_a_card_hire_a(),
+			m.guide_set_the_estimate_on_build(),
+			m.guide_add_a_column_called_blocked(),
 		],
 	},
 	{
-		title: 'Journals',
+		title: m.guide_journals(),
 		tools: ['add_journal_entry'],
-		prompts: [
-			'Start today’s gratitude entry.',
-			'Add “the rain finally stopped” to today’s journal.',
-		],
+		prompts: [m.guide_start_todays_gratitude_entry(), m.guide_add_the_rain_finally_stopped()],
 	},
 	{
-		title: 'Social',
+		title: m.guide_social(),
 		tools: ['add_post', 'edit_post', 'confirm_posts', 'set_target'],
 		prompts: [
-			'What’s on the social calendar?',
-			'Add an idea: a thread on React keys, for X.',
-			'Pencil the WebMCP draft onto next Tuesday.',
-			'Schedule the newsletter for Friday on Substack.',
-			'Everything went out this week except Wednesday’s.',
-			'That Tuesday draft did go out; mark it posted.',
-			'Move Wednesday’s post to the next day with room.',
-			'Aim for three X posts a week.',
+			m.guide_whats_on_the_social_calendar(),
+			m.guide_add_an_idea_a_thread(),
+			m.guide_pencil_the_webmcp_draft_onto(),
+			m.guide_schedule_the_newsletter_for_friday(),
+			m.guide_everything_went_out_this_week(),
+			m.guide_that_tuesday_draft_did_go(),
+			m.guide_move_wednesdays_post_to_the(),
+			m.guide_aim_for_three_x_posts(),
 		],
 	},
 	{
-		title: 'Timelines',
+		title: m.guide_timelines(),
 		tools: ['add_task', 'edit_task', 'delete_task'],
+		prompts: [m.guide_add_design_review_to_the(), m.guide_push_the_launch_task_out()],
+	},
+	{
+		title: m.guide_pages(),
+		tools: ['create_page', 'delete_page', 'open_view'],
+		prompts: [m.guide_make_a_page_called_reading(), m.guide_open_the_icebox()],
+	},
+	{
+		title: m.guide_the_monday_review(),
+		tools: ['get_review', 'finish_review', 'start_next_week'],
 		prompts: [
-			'Add “design review” to the Gantt from the 14th to the 18th.',
-			'Push the launch task out a week.',
+			m.guide_how_did_last_week_go(),
+			m.guide_finish_the_review(),
+			m.guide_start_next_week_early(),
 		],
 	},
 	{
-		title: 'Pages',
-		tools: ['create_page', 'delete_page', 'open_view'],
-		prompts: ['Make a page called Reading.', 'Open the Icebox.'],
-	},
-	{
-		title: 'The Monday review',
-		tools: ['get_review', 'finish_review', 'start_next_week'],
-		prompts: ['How did last week go?', 'Finish the review.', 'Start next week early.'],
-	},
-	{
-		title: 'Settings',
+		title: m.guide_settings(),
 		tools: ['get_settings', 'set_appearance', 'set_preferences', 'open_settings'],
 		prompts: [
-			'What are my settings?',
-			'Switch to dark mode.',
-			'Make the accent amber.',
-			'Hide meeting times.',
-			'Show goals as dots.',
-			'Open calendar sync.',
+			m.guide_what_are_my_settings(),
+			m.guide_switch_to_dark_mode(),
+			m.guide_make_the_accent_amber(),
+			m.guide_hide_meeting_times(),
+			m.guide_show_goals_as_dots(),
+			m.guide_open_calendar_sync(),
 		],
 	},
 ]
@@ -108,167 +107,156 @@ interface Special extends Group {
 
 const SPECIAL: Special[] = [
 	{
-		title: 'Starving goals',
-		blurb:
-			'Adds up the estimates behind the to-dos you finished, goal by goal, and says where the time went, what wasn’t on any goal, and which goals got nothing planned at all, with when each was last touched. The Monday review says the same about last week.',
+		title: m.guide_starving_goals(),
+		blurb: m.guide_adds_up_the_estimates_behind(),
 		tools: ['goal_balance', 'get_review'],
 		prompts: [
-			'Which goals got nothing this week?',
-			'Where did my finished time go this week?',
-			'How did last week split across my goals?',
+			m.guide_which_goals_got_nothing_this(),
+			m.guide_where_did_my_finished_time(),
+			m.guide_how_did_last_week_split(),
 		],
 	},
 	{
-		title: 'Plan a goal',
-		blurb:
-			'Reads one goal in full: what this week holds for it, what is waiting under it, what past weeks did for it, and how many free hours each weekday has. From that the agent proposes a few next actions with a day and an estimate, shows you the list, and adds them, linked to the goal, only once you say yes.',
+		title: m.guide_plan_a_goal(),
+		blurb: m.guide_reads_one_goal_in_full(),
 		tools: ['goal_context', 'plan_goal'],
 		prompts: [
-			'What should I do for the migration this week?',
-			'Suggest three next steps for hiring and put them on days with room.',
-			'What’s next for the writing goal? Leave them under the goal for now.',
+			m.guide_what_should_i_do_for(),
+			m.guide_suggest_three_next_steps_for(),
+			m.guide_whats_next_for_the_writing(),
 		],
 	},
 	{
-		title: 'Stale-item triage',
-		blurb:
-			'Lists the open to-dos that have rolled over week after week, longest first, with where each sits, its estimate and goal, and how much room today has. The agent then walks you through them one at a time: do it today, pick a day, park it in the Icebox, or drop it, and changes nothing until you answer.',
+		title: m.guide_stale_item_triage(),
+		blurb: m.guide_lists_the_open_to_dos(),
 		tools: ['get_stale', 'move_item', 'complete_item', 'delete_item'],
 		prompts: [
-			'Walk me through the stuff I keep pushing.',
-			'What have I carried for more than two weeks?',
-			'Let’s clear the things I keep pushing, one at a time.',
+			m.guide_walk_me_through_the_stuff(),
+			m.guide_what_have_i_carried_for(),
+			m.guide_lets_clear_the_things_i(),
 		],
 	},
 	{
-		title: 'Brain dump',
-		blurb:
-			'Say a whole list in one breath. The agent gives each item a day, a page or Notes, an estimate or a goal where it can tell, and adds them all in one go. Anything you didn’t give a day lands on a random weekday still ahead this week, spread out so no one day gets the pile. If any item doesn’t make sense, nothing is added and it asks about that one.',
+		title: m.guide_brain_dump(),
+		blurb: m.guide_say_a_whole_list_in(),
 		tools: ['add_items'],
 		prompts: [
-			'Sort this into my week: dentist on Tuesday, call Sam, finish the deck by Thursday, book the flights, write up the retro.',
-			'Put these in the Icebox: a dark mode for the widget, the onboarding rewrite, a pricing page.',
-			'Add three things to Friday: clear the inbox, half an hour; expenses; plan next week.',
-			'Brain dump, put them anywhere this week: renew the passport, email the landlord, outline the talk, fix the bike.',
+			m.guide_sort_this_into_my_week(),
+			m.guide_put_these_in_the_icebox(),
+			m.guide_add_three_things_to_friday(),
+			m.guide_brain_dump_put_them_anywhere(),
 		],
 	},
 	{
-		title: 'Routines',
-		blurb:
-			'A to-do that comes back on a schedule: every weekday, or the days you pick, the weekend counting as one. It carries an estimate that counts toward each day’s hours and a goal if it serves one. It lands on this week’s days at once and on every week after. Any day’s to-do can be turned into one from its handle menu (Repeat…), and stopping a routine keeps the copies you already ticked off.',
+		title: m.guide_routines(),
+		blurb: m.guide_a_to_do_that_comes(),
 		tools: ['add_routine', 'edit_routine', 'remove_routine', 'get_routines'],
 		prompts: [
-			'Every weekday, twenty minutes of inbox.',
-			'Make the stand-up notes repeat every weekday.',
-			'Make the gym repeat on Monday, Wednesday and Friday.',
-			'The inbox routine is thirty minutes now, and it’s for the hiring goal.',
-			'Stop the inbox routine.',
+			m.guide_every_weekday_twenty_minutes_of(),
+			m.guide_make_the_stand_up_notes(),
+			m.guide_make_the_gym_repeat_on(),
+			m.guide_the_inbox_routine_is_thirty(),
+			m.guide_stop_the_inbox_routine(),
 		],
 	},
 	{
-		title: 'Meeting prep',
-		blurb:
-			'Gives each imported meeting a short “Prep: …” to-do with an estimate, on the day before or the same day, linked to the meeting’s goal if it has one. Meetings that already have prep or have passed are skipped. Only this week is on the board, so for next week ask again on Monday once its meetings are in.',
+		title: m.guide_meeting_prep(),
+		blurb: m.guide_gives_each_imported_meeting_a(),
 		tools: ['prep_meetings'],
 		prompts: [
-			'Make sure I have time to prep for my meetings this week, the day before.',
-			'Add half an hour of prep for the roadmap review, same day.',
-			'Prep for Thursday’s meetings.',
+			m.guide_make_sure_i_have_time(),
+			m.guide_add_half_an_hour_of(),
+			m.guide_prep_for_thursdays_meetings(),
 		],
 	},
 	{
-		title: 'Look back',
-		blurb:
-			'Searches this week, every archived week and the pages at once, by words, by goal, by done or open, and by date range, newest first. The top hit is the last time something was touched; a goal plus “done” plus a month is what you finished for it.',
+		title: m.guide_look_back(),
+		blurb: m.guide_searches_this_week_every_archived(),
 		tools: ['search'],
 		prompts: [
-			'When did I last touch the migration?',
-			'What did I finish for hiring in August?',
-			'Find everything about the offsite.',
+			m.guide_when_did_i_last_touch(),
+			m.guide_what_did_i_finish_for(),
+			m.guide_find_everything_about_the_offsite(),
 		],
 	},
 	{
-		title: 'Wrap up the day',
-		blurb:
-			'One call closes the day: it checks off what you say got done, moves the rest of the day’s open to-dos to tomorrow (or to Notes on a Friday), leaves meetings and repeating to-dos alone, and opens today’s journal entry with a line if you gave one. It reads the plan back first, and one “put that back” undoes all of it.',
+		title: m.guide_wrap_up_the_day(),
+		blurb: m.guide_one_call_closes_the_day(),
 		tools: ['close_day'],
 		prompts: [
-			'Wrap up my day: I did the deck and the dentist, the rest can go to tomorrow.',
-			'Close out Friday and move what’s left to Notes.',
-			'End the day and open my journal: “grateful for the quiet afternoon”.',
+			m.guide_wrap_up_my_day_i(),
+			m.guide_close_out_friday_and_move(),
+			m.guide_end_the_day_and_open(),
 		],
 	},
 	{
-		title: 'Weekend head start',
-		blurb:
-			'On a Saturday or Sunday the week can be closed early instead of waiting for Monday: it goes to the archive, next week takes the board, and the review floats up with everything unfinished waiting in Notes, so the triage and the plan for next week happen over the weekend. The Start next week button on the week does the same thing, and either way one Undo puts the week back.',
+		title: m.guide_weekend_head_start(),
+		blurb: m.guide_on_a_saturday_or_sunday(),
 		tools: ['start_next_week', 'get_review', 'finish_review'],
 		prompts: [
-			'It’s Sunday: start next week and walk me through what’s left.',
-			'Close out the week now and show me what rolled over.',
-			'Start next week early, then put the stale stuff on days with room.',
+			m.guide_its_sunday_start_next_week(),
+			m.guide_close_out_the_week_now(),
+			m.guide_start_next_week_early_then(),
 		],
 	},
 	{
-		title: 'Put that back',
-		blurb:
-			'Undoes the last change the agent made, whole: an add, a batch, a move, a plan. If you have changed things by hand since, it stops and asks, because undoing would take those changes too. Say it again to go back one more, or ask for the change to be redone.',
+		title: m.guide_put_that_back(),
+		blurb: m.guide_undoes_the_last_change_the(),
 		tools: ['undo_last', 'redo_last'],
-		prompts: ['No, put that back.', 'Undo what you just did.', 'Actually, do it again.'],
+		prompts: [
+			m.guide_no_put_that_back(),
+			m.guide_undo_what_you_just_did(),
+			m.guide_actually_do_it_again(),
+		],
 	},
 	{
-		title: 'Workback',
-		blurb:
-			'Plans a board backwards from a date onto a timeline. Every card becomes a task sized by its estimate in working days, placed so whatever it depends on finishes first, with the last tasks ending on the due date. Cards in a Done column are left out, and asking again for the same board rebuilds the page.',
+		title: m.guide_workback(),
+		blurb: m.guide_plans_a_board_backwards_from(),
 		tools: ['create_workback'],
 		prompts: [
-			'Work back from October 15 for the board.',
-			'The launch moved to November 1: work the board back again.',
-			'Plan the hiring board back from the end of the quarter and call it “Hiring plan”.',
+			m.guide_work_back_from_october_15(),
+			m.guide_the_launch_moved_to_november(),
+			m.guide_plan_the_hiring_board_back(),
 		],
 	},
 	{
-		title: 'Plan forward',
-		blurb:
-			'Plans a board forwards from a start date onto a timeline, today unless you say otherwise. The cards that wait for nothing start first, side by side; every other card starts the working day after the last thing it depends on ends. The reply names what to start with and the day it all finishes, and with a due date says whether the plan fits. Cards in a Done column are left out, and asking again for the same board rebuilds the page.',
+		title: m.guide_plan_forward(),
+		blurb: m.guide_plans_a_board_forwards_from(),
 		tools: ['plan_forward'],
 		prompts: [
-			'Plan the board forward from Monday. What should I start with?',
-			'Start the launch board today. Does it fit before November 15?',
-			'Plan the hiring board from October 20 and call it “Hiring plan”.',
+			m.guide_plan_the_board_forward_from(),
+			m.guide_start_the_launch_board_today(),
+			m.guide_plan_the_hiring_board_from(),
 		],
 	},
 	{
-		title: 'Kickoff',
-		blurb:
-			'Sets up a launch, a talk or any dated project in one go: a board of cards with estimates and what each waits for, a goal for the week’s items to point at, a timeline worked back from the day, and the campaign posts around it when you have a social media page. Give it the pieces of work, or take the starter set and edit. It describes everything first and makes nothing until you say yes; one undo takes it all back.',
+		title: m.guide_kickoff(),
+		blurb: m.guide_sets_up_a_launch_a(),
 		tools: ['kickoff'],
 		prompts: [
-			'Set up a launch for the WebMCP talk on November 12.',
-			'Kick off the Q4 release for October 30, with posts on X and LinkedIn.',
-			'Set up “Docs revamp” for November 20: outline 2d, draft 5d after outline, review 2d after draft, publish 1d after review.',
+			m.guide_set_up_a_launch_for(),
+			m.guide_kick_off_the_q4_release(),
+			m.guide_set_up_docs_revamp_for(),
 		],
 	},
 	{
-		title: 'Mine the week',
-		blurb:
-			'Reads what the planner already knows, the to-dos you finished this week and in the weeks before, your journal lines and the goals that moved, and proposes things to post about, weightiest first, each with a platform. The ones you pick are filed into Ideas on the social page with a note pointing back at where they came from.',
+		title: m.guide_mine_the_week(),
+		blurb: m.guide_reads_what_the_planner_already(),
 		tools: ['mine_ideas', 'add_post'],
 		prompts: [
-			'What could I post about?',
-			'Mine the last six weeks for post ideas.',
-			'File the first three, the merge one for Substack.',
+			m.guide_what_could_i_post_about(),
+			m.guide_mine_the_last_six_weeks(),
+			m.guide_file_the_first_three_the(),
 		],
 	},
 	{
-		title: 'Plan a campaign',
-		blurb:
-			'Lays the posts around a talk or a launch onto the social calendar: an announcement two weeks out, a teaser a week out, a post on the day, a recap two days after, and a write-up a week after on the newsletter. Each lands as a draft with a note on its role, on working days, and the plan is read back before anything is added.',
+		title: m.guide_plan_a_campaign(),
+		blurb: m.guide_lays_the_posts_around_a(),
 		tools: ['plan_campaign', 'edit_item', 'edit_post'],
 		prompts: [
-			'Plan posts around the WebMCP talk on October 12.',
-			'Campaign for the launch on the 3rd, X and LinkedIn only, skip the teaser.',
-			'Write the announcement for the talk, then mark it scheduled.',
+			m.guide_plan_posts_around_the_webmcp(),
+			m.guide_campaign_for_the_launch_on(),
+			m.guide_write_the_announcement_for_the(),
 		],
 	},
 ]
@@ -323,15 +311,15 @@ export function GuideView() {
 		<div class="view list-view guide" ref={onEscape}>
 			<header class="view-head">
 				<div class="view-heading">
-					<span class="eyebrow">Guide</span>
-					<h1 class="view-title">How this works</h1>
-					<p class="guide-sub">Goals, and what you can ask for.</p>
+					<span class="eyebrow">{m.guide_guide()}</span>
+					<h1 class="view-title">{m.guide_how_this_works()}</h1>
+					<p class="guide-sub">{m.guide_goals_and_what_you_can()}</p>
 				</div>
 				<div class="view-tools">
 					<button
 						class="more-btn guide-close"
-						aria-label="Close the guide"
-						title="Close (Esc)"
+						aria-label={m.guide_close_the_guide()}
+						title={m.guide_close_esc()}
 						on:click={dismiss}
 					>
 						<svg:svg
@@ -350,63 +338,44 @@ export function GuideView() {
 				</div>
 			</header>
 
-			<nav class="guide-nav" aria-label="Sections">
-				<a href="#guide-goals">How goals work</a>
-				<a href="#guide-prompts">Prompts available</a>
-				<a href="#guide-special">Special prompts</a>
+			<nav class="guide-nav" aria-label={m.guide_sections()}>
+				<a href="#guide-goals">{m.guide_how_goals_work()}</a>
+				<a href="#guide-prompts">{m.guide_prompts_available()}</a>
+				<a href="#guide-special">{m.guide_special_prompts()}</a>
 			</nav>
 
 			<section id="guide-goals" class="day-card big-list guide-section">
-				<h2 class="guide-h">How goals work</h2>
-				<p>
-					Goals are optional. Most items never need one, and a week with nothing on a goal looks
-					exactly as it always has.
-				</p>
+				<h2 class="guide-h">{m.guide_how_goals_work()}</h2>
+				<p>{m.guide_goals_are_optional_most_items()}</p>
 				<ul class="guide-list">
 					<li>
-						<b>Pick a goals page.</b> Open any page and press <b>Use for goals</b> in its header.
-						Its Goal blocks become goals; headings, bullets and notes stay alongside them. Mark as
-						many pages as you like, and the goals on all of them can be linked to. A page that holds
-						a Goal block is a goals page on its own, marked or not, so a link to a goal never goes
-						quiet; <b>Stop using for goals</b> turns a page with no goals left on it back into an
-						ordinary one.
+						<b>{m.guide_pick_a_goals_page()}</b> {m.guide_open_any_page_and_press()}{' '}
+						<b>{m.guide_use_for_goals()}</b> {m.guide_in_its_header_its_goal()}{' '}
+						<b>{m.guide_stop_using_for_goals()}</b> {m.guide_turns_a_page_with_no()}
 					</li>
 					<li>
-						<b>Make a goal.</b> Type <kbd>/goal</kbd> on that page, or pick Goal from the toolbar’s
-						style menu. A goal shows a colour dot (the handle menu’s Colour row changes it), a
-						readout of this week’s time and items, this week’s items with their day, and its own
-						list underneath.
+						<b>{m.guide_make_a_goal()}</b> {m.guide_type()} <kbd>{m.guide_goal()}</kbd>{' '}
+						{m.guide_on_that_page_or_pick()}
 					</li>
 					<li>
-						<b>A goal’s own list.</b> “Add under this goal” keeps the item on the goals page, linked
-						to the goal. Nothing reaches the week on its own: drag it to a day, use the handle’s
-						Move to, or ask for it. It keeps its link when it moves.
+						<b>{m.guide_a_goals_own_list()}</b> {m.guide_add_under_this_goal_keeps()}
 					</li>
 					<li>
-						<b>Link anything.</b> Type <kbd>#</kbd> in any item and start the goal’s name; Enter
-						links it and removes what you typed. The handle menu has a Goal section with No goal,
-						and clicking a label opens that same menu.
+						<b>{m.guide_link_anything()}</b> {m.guide_type()} <kbd>#</kbd>{' '}
+						{m.guide_in_any_item_and_start()}
 					</li>
 					<li>
-						<b>Labels.</b> Settings › Goal labels: Tag, Plain, Dot, or None to keep the links
-						without showing them. Unlinked items look the same whichever you pick.
+						<b>{m.guide_labels()}</b> {m.guide_settings_goal_labels_tag_plain()}
 					</li>
 					<li>
-						<b>What counts.</b> Readouts count items on Monday to Friday and the weekend. Notes is
-						the unplanned pile, so it stays out. Links survive the Monday rollover and sync like
-						everything else.
+						<b>{m.guide_what_counts()}</b> {m.guide_readouts_count_items_on_monday()}
 					</li>
 				</ul>
 			</section>
 
 			<section id="guide-prompts" class="day-card big-list guide-section">
-				<h2 class="guide-h">Prompts available</h2>
-				<p>
-					These work through an agent that can see the page: a browser’s built-in assistant or an
-					extension that speaks WebMCP, typed or by voice. The planner describes its tools to the
-					agent; the agent does the asking. Say things the way you would to a person, and name items
-					and pages the way you call them.
-				</p>
+				<h2 class="guide-h">{m.guide_prompts_available()}</h2>
+				<p>{m.guide_these_work_through_an_agent()}</p>
 				<div class="guide-groups">
 					{GROUPS.map((g) => (
 						<div class="guide-group">
@@ -417,7 +386,7 @@ export function GuideView() {
 					))}
 					{others.length > 0 ? (
 						<div class="guide-group">
-							<h3>Also</h3>
+							<h3>{m.guide_also()}</h3>
 							<ul class="guide-prompts plain">
 								{others.map((t) => (
 									<li>{t.description}</li>
@@ -430,11 +399,8 @@ export function GuideView() {
 			</section>
 
 			<section id="guide-special" class="day-card big-list guide-section">
-				<h2 class="guide-h">Special prompts</h2>
-				<p>
-					Asks that make a plan rather than a single change. Each says what it will do before you
-					use it.
-				</p>
+				<h2 class="guide-h">{m.guide_special_prompts()}</h2>
+				<p>{m.guide_asks_that_make_a_plan()}</p>
 				<div class="guide-specials">
 					{SPECIAL.map((s) => (
 						<div class="guide-group guide-special">

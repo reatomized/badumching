@@ -1,8 +1,9 @@
 import { store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { editableText, type Source } from '#shared/ui'
 
-const PLACEHOLDER = 'Set an intention for the week…'
+const PLACEHOLDER = m.week_set_an_intention_for_the()
 
 /** One editable line under the week title: what this week is for. Plain text, saved as you type. */
 export function Intention({
@@ -21,7 +22,7 @@ export function Intention({
 			class="week-intention"
 			contenteditable="true"
 			role="textbox"
-			aria-label="Intention for the week"
+			aria-label={m.week_intention_for_the_week()}
 			data-placeholder={PLACEHOLDER}
 			spellcheck={true}
 			on:input={(e) => store.setIntention(e.currentTarget.textContent ?? '')}

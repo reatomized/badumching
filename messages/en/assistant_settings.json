@@ -1,0 +1,14 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"assistant_settings_voice_and_chat_settings": "Voice and chat settings",
+	"assistant_settings_gemini_api_key": "Gemini API key",
+	"assistant_settings_aizasy": "AIzaSy...",
+	"assistant_settings_google_ai_studio": "Google AI Studio",
+	"assistant_settings_disconnect": "Disconnect",
+	"assistant_settings_cancel": "Cancel",
+	"assistant_settings_save_key": "Save key",
+	"assistant_settings_voice_chat": "Voice & chat",
+	"assistant_settings_talk_or_type_to_your": "Talk or type to your planner. It hears, speaks and acts through the same tools the page offers agents.",
+	"assistant_settings_get_a_key_from": "Get a key from",
+	"assistant_settings_it_is_stored_in_this": ". It is stored in this browser only and never uploaded to the cloud database."
+}

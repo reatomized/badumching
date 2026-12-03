@@ -67,6 +67,8 @@ planner, an empty fake deployment and cleared browser storage. The app runs unde
 so code that touches an atom outside its frame fails the story with "missing async stack": wrap
 the callback or promise with `wrap`.
 
+- Stories run in English: the cleared storage holds no language choice, and the test browser's
+  language is English. Name elements by their English text.
 - `parameters.planner` rewrites the starting planner: `(data) => ({ ...data, ... })`.
 - `parameters.initialPath` starts the router at an address, such as `page/<id>`.
 - Stories start signed out (`parameters.convex.auth: 'unauthenticated'`). Sign in through the UI

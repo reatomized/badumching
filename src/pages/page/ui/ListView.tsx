@@ -11,6 +11,7 @@ import {
 	pageCounts,
 } from '#entities/planner'
 import { Cover } from '#features/cover'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { goView } from '#shared/router'
 import { keyed, when } from '#shared/ui'
@@ -23,19 +24,22 @@ import { JournalBody } from './JournalView'
 import { SocialBody } from './SocialView'
 
 const KIND_LABEL: Record<PageKind, string> = {
-	list: 'Page',
-	doc: 'Page',
-	journal: 'Journal',
-	board: 'Board',
-	gantt: 'Gantt',
-	social: 'Social',
+	list: m.page_page(),
+	doc: m.page_page(),
+	journal: m.page_journal(),
+	board: m.page_board(),
+	gantt: m.page_gantt(),
+	social: m.page_social(),
 }
 
 /** "5 ideas · 3 drafts · 18 posts": ideas and drafts wherever they sit, posts meant to go out. */
 function socialMeta(list: List): string {
 	const { ideas, drafts, posts } = pageCounts(list)
-	const n = (count: number, one: string) => `${count} ${count === 1 ? one : one + 's'}`
-	return `${n(ideas, 'idea')} · ${n(drafts, 'draft')} · ${n(posts, 'post')}`
+	return [
+		m.page_social_ideas({ count: ideas }),
+		m.page_social_drafts({ count: drafts }),
+		m.page_social_posts({ count: posts }),
+	].join(' · ')
 }
 
 function ListView({ listId }: { listId: string }) {
@@ -84,11 +88,11 @@ function ListView({ listId }: { listId: string }) {
 			)}
 			<header class="view-head">
 				<div class="view-heading">
-					<span class="eyebrow">{() => (isGoals() ? 'Goals' : KIND_LABEL[kind])}</span>
+					<span class="eyebrow">{() => (isGoals() ? m.page_goals() : KIND_LABEL[kind])}</span>
 					<input
 						class="view-title title-input"
 						prop:value={() => list().name}
-						aria-label="Page name"
+						aria-label={m.page_page_name()}
 						on:input={(e) => store.renameList(listId, e.currentTarget.value)}
 						on:keydown={(e) => isEnter(e) && e.currentTarget.blur()}
 					/>
@@ -98,8 +102,8 @@ function ListView({ listId }: { listId: string }) {
 						const aligned = isGoals() ? weekAlignment(dataAtom().week) : null
 						if (aligned && aligned.total > 0) {
 							return (
-								<span class="view-meta" title="To-dos on the week with a goal, over all of them">
-									This week · {aligned.linked} of {aligned.total} items on a goal
+								<span class="view-meta" title={m.page_to_dos_on_the_week()}>
+									{m.page_goal_alignment({ linked: aligned.linked, total: aligned.total })}
 								</span>
 							)
 						}
@@ -108,7 +112,7 @@ function ListView({ listId }: { listId: string }) {
 							(b) => b.type === 'todo' && !b.done,
 						).length
 						return kind !== 'journal' && kind !== 'gantt' && open > 0 ? (
-							<span class="view-meta">{open} open</span>
+							<span class="view-meta">{m.page_open_count({ count: open })}</span>
 						) : null
 					}}
 					{() =>
@@ -116,13 +120,11 @@ function ListView({ listId }: { listId: string }) {
 							<button
 								class="ghost-btn subtle"
 								title={
-									isGoals()
-										? 'Items elsewhere link to the Goal blocks on this page'
-										: 'Let items link to the Goal blocks on this page, alongside any other goals page'
+									isGoals() ? m.page_items_elsewhere_link_to_the() : m.page_let_items_link_to_the()
 								}
 								on:click={() => store.setGoalsPage(listId, !isGoals())}
 							>
-								{isGoals() ? 'Stop using for goals' : 'Use for goals'}
+								{isGoals() ? m.page_stop_using_for_goals() : m.page_use_for_goals()}
 							</button>
 						) : null
 					}
@@ -132,39 +134,46 @@ function ListView({ listId }: { listId: string }) {
 								class="ghost-btn subtle"
 								on:click={() => store.setPageCoverHidden(listId, false)}
 							>
-								Add cover
+								{m.page_add_cover()}
 							</button>
 						) : null
 					}
 					{kind === 'journal' ? (
 						<button class="primary-btn small" on:click={() => store.addJournalEntry(listId)}>
-							New entry
+							{m.page_new_entry()}
 						</button>
 					) : null}
 					<button
 						class="ghost-btn subtle"
 						on:click={() => {
 							const l = list()
-							const [count, what] =
+							const name = l.name
+							const question =
 								kind === 'journal'
-									? [(l.entries ?? []).length, 'entries']
+									? m.page_delete_with_entries({ name, count: (l.entries ?? []).length })
 									: kind === 'board'
-										? [(l.columns ?? []).reduce((n, c) => n + c.blocks.length, 0), 'cards']
+										? m.page_delete_with_cards({
+												name,
+												count: (l.columns ?? []).reduce((n, c) => n + c.blocks.length, 0),
+											})
 										: kind === 'gantt'
-											? [(l.tasks ?? []).length, 'tasks']
+											? m.page_delete_with_tasks({ name, count: (l.tasks ?? []).length })
 											: kind === 'social'
-												? [
-														Object.values(l.schedule ?? {}).reduce((n, b) => n + b.length, 0),
-														'posts',
-													]
-												: [l.items.length + dated().length, 'items']
-							if (confirm(`Delete “${l.name}” and its ${count} ${what}?`)) {
+												? m.page_delete_with_posts({
+														name,
+														count: Object.values(l.schedule ?? {}).reduce(
+															(n, b) => n + b.length,
+															0,
+														),
+													})
+												: m.page_delete_with_items({ name, count: l.items.length + dated().length })
+							if (confirm(question)) {
 								goView({ name: 'week' })
 								store.deleteList(listId)
 							}
 						}}
 					>
-						Delete page
+						{m.page_delete_page()}
 					</button>
 				</div>
 			</header>

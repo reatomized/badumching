@@ -2,11 +2,13 @@ import type { Week } from '#entities/planner'
 import type { Source } from '#shared/ui'
 
 import { WEEKDAYS, dayDate, toISODate, dataAtom, DEFAULT_DAY_HOURS } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { keyed } from '#shared/ui'
 
 import { TodoSection } from './TodoSection'
 
-const month = (d: Date) => d.toLocaleDateString(undefined, { month: 'short' })
+const month = (d: Date) => d.toLocaleDateString(getLocale(), { month: 'short' })
 
 /** The Mon–Fri / Weekend / Notes grid. `live` wires up editing; false renders an archived week. */
 export function WeekGrid({ week, live }: { week: Source<Week>; live: boolean }) {
@@ -45,7 +47,7 @@ export function WeekGrid({ week, live }: { week: Source<Week>; live: boolean }) 
 							<TodoSection
 								name="day.weekend"
 								className={() => 'weekend' + (weekendIsToday ? ' today' : '')}
-								title="Weekend"
+								title={m.week_weekend()}
 								date={{ month: weekendMonth, day: `${sat.getDate()}–${sun.getDate()}` }}
 								blocks={() => read().days.weekend}
 								loc={live ? { kind: 'day', day: 'weekend' } : undefined}
@@ -54,9 +56,9 @@ export function WeekGrid({ week, live }: { week: Source<Week>; live: boolean }) 
 							<TodoSection
 								name="day.notes"
 								className={() => 'notes'}
-								title="Notes"
-								meta="icebox · meta · triage"
-								hint={live ? 'Unfinished items from last week land here each Monday.' : undefined}
+								title={m.week_notes()}
+								meta={m.week_notes_meta()}
+								hint={live ? m.week_unfinished_items_from_last_week() : undefined}
 								blocks={() => read().days.notes}
 								loc={live ? { kind: 'day', day: 'notes' } : undefined}
 							/>

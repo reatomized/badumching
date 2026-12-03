@@ -2,6 +2,8 @@ import type { View } from '#shared/router'
 import type { Loc } from './store'
 import type { AppData, Block, DayKey, List, Week } from './types'
 
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { plainText } from '#shared/lib'
 
 import { DAY_KEYS } from './types'
@@ -55,22 +57,22 @@ interface Group {
 }
 
 const DAY_LABEL: Record<DayKey, string> = {
-	mon: 'Monday',
-	tue: 'Tuesday',
-	wed: 'Wednesday',
-	thu: 'Thursday',
-	fri: 'Friday',
-	weekend: 'Weekend',
-	notes: 'Notes',
+	mon: m.week_day_monday(),
+	tue: m.week_day_tuesday(),
+	wed: m.week_day_wednesday(),
+	thu: m.week_day_thursday(),
+	fri: m.week_day_friday(),
+	weekend: m.palette_day_weekend(),
+	notes: m.palette_day_notes(),
 }
 
 const KIND_LABEL: Record<NonNullable<List['kind']>, string> = {
-	list: 'Page',
-	doc: 'Page',
-	journal: 'Journal',
-	board: 'Board',
-	gantt: 'Gantt',
-	social: 'Social',
+	list: m.palette_kind_page(),
+	doc: m.palette_kind_page(),
+	journal: m.palette_kind_journal(),
+	board: m.palette_kind_board(),
+	gantt: m.palette_kind_gantt(),
+	social: m.palette_kind_social(),
 }
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/
@@ -78,7 +80,7 @@ const ISO = /^\d{4}-\d{2}-\d{2}$/
 function shortDate(iso: string): string {
 	const d = parseISODate(iso)
 	const thisYear = d.getFullYear() === new Date().getFullYear()
-	return d.toLocaleDateString(undefined, {
+	return d.toLocaleDateString(getLocale(), {
 		month: 'short',
 		day: 'numeric',
 		...(thisYear ? {} : { year: 'numeric' }),
@@ -122,7 +124,7 @@ export function buildIndex(data: AppData): Entry[] {
 			out.push({
 				id: `b:${b.id}`,
 				kind: 'block',
-				title: title || '(untitled card)',
+				title: title || m.palette_untitled_card(),
 				icon: iconFor(b),
 				done: b.type === 'todo' ? b.done : undefined,
 				blockId: b.id,
@@ -138,9 +140,9 @@ export function buildIndex(data: AppData): Entry[] {
 		id: 'cmd:week',
 		kind: 'command',
 		command: 'week',
-		title: 'Go to this week',
+		title: m.palette_go_to_this_week(),
 		where: '',
-		section: 'Commands',
+		section: m.palette_section_commands(),
 		weight: 95,
 		icon: 'cmd',
 	})
@@ -149,9 +151,9 @@ export function buildIndex(data: AppData): Entry[] {
 			id: 'cmd:review',
 			kind: 'command',
 			command: 'review',
-			title: 'Review last week',
+			title: m.palette_review_last_week(),
 			where: '',
-			section: 'Commands',
+			section: m.palette_section_commands(),
 			weight: 94,
 			icon: 'cmd',
 		})
@@ -161,9 +163,9 @@ export function buildIndex(data: AppData): Entry[] {
 			id: 'cmd:light',
 			kind: 'command',
 			command: 'theme:light',
-			title: 'Theme: light',
+			title: m.palette_theme_light(),
 			where: '',
-			section: 'Commands',
+			section: m.palette_section_commands(),
 			weight: 90,
 			icon: 'cmd',
 		},
@@ -171,9 +173,9 @@ export function buildIndex(data: AppData): Entry[] {
 			id: 'cmd:dark',
 			kind: 'command',
 			command: 'theme:dark',
-			title: 'Theme: dark',
+			title: m.palette_theme_dark(),
 			where: '',
-			section: 'Commands',
+			section: m.palette_section_commands(),
 			weight: 90,
 			icon: 'cmd',
 		},
@@ -181,9 +183,9 @@ export function buildIndex(data: AppData): Entry[] {
 			id: 'cmd:auto',
 			kind: 'command',
 			command: 'theme:system',
-			title: 'Theme: match the system',
+			title: m.palette_theme_system(),
 			where: '',
-			section: 'Commands',
+			section: m.palette_section_commands(),
 			weight: 89,
 			icon: 'cmd',
 		},
@@ -197,7 +199,7 @@ export function buildIndex(data: AppData): Entry[] {
 			kind: 'page',
 			title: l.name,
 			where: folder ? `${KIND_LABEL[kind]} · ${folder}` : KIND_LABEL[kind],
-			section: 'Pages',
+			section: m.palette_section_pages(),
 			weight: 85,
 			icon: kind === 'doc' || kind === 'list' ? 'page' : kind,
 			view: { name: 'list', listId: l.id },
@@ -208,9 +210,9 @@ export function buildIndex(data: AppData): Entry[] {
 		out.push({
 			id: `w:${w.id}`,
 			kind: 'week',
-			title: `Week of ${formatWeekShort(w.start)}`,
+			title: m.week_title({ date: formatWeekShort(w.start) }),
 			where: formatWeekRange(w.start),
-			section: 'Past weeks',
+			section: m.palette_section_past_weeks(),
 			weight: 70 - i,
 			icon: 'week',
 			view: { name: 'archive', weekId: w.id },
@@ -222,8 +224,8 @@ export function buildIndex(data: AppData): Entry[] {
 		addBlocks(
 			data.week.days[day],
 			() => ({
-				where: `${DAY_LABEL[day]} · this week`,
-				section: 'This week',
+				where: m.palette_day_this_week({ day: DAY_LABEL[day] }),
+				section: m.palette_section_this_week(),
 				weight: 100,
 				view: { name: 'week' },
 			}),
@@ -298,11 +300,11 @@ export function buildIndex(data: AppData): Entry[] {
 
 	// Archived weeks, newest first.
 	data.archive.forEach((w: Week, i) => {
-		const label = `Week of ${formatWeekShort(w.start)}`
+		const label = m.week_title({ date: formatWeekShort(w.start) })
 		for (const day of DAY_KEYS) {
 			addBlocks(w.days[day], () => ({
 				where: `${DAY_LABEL[day]} · ${label}`,
-				section: 'Past weeks',
+				section: m.palette_section_past_weeks(),
 				weight: 60 - i,
 				view: { name: 'archive', weekId: w.id },
 			}))
@@ -335,9 +337,9 @@ export function search(entries: Entry[], query: string, pageNames: string[]): Gr
 				id: 'cmd:create',
 				kind: 'command',
 				command: 'create-page',
-				title: `Create page “${query.trim()}”`,
-				where: 'New page',
-				section: 'Commands',
+				title: m.palette_create_page({ name: query.trim() }),
+				where: m.palette_new_page(),
+				section: m.palette_section_commands(),
 				weight: 0,
 				icon: 'cmd',
 			})

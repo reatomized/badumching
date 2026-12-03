@@ -1,6 +1,8 @@
 import type { Loc } from './store'
 import type { Block, BoardTag, List } from './types'
 
+import { m } from '#paraglide/messages.js'
+
 import { dayDate, toISODate, weekStart } from './week'
 import { isWorkingDay, nextWorkingDay, prevWorkingDay } from './workback'
 
@@ -18,10 +20,10 @@ export const STATUS_FIELD = 'status'
 export type Stage = 'idea' | 'draft' | 'scheduled' | 'posted'
 export const STAGES: readonly Stage[] = ['idea', 'draft', 'scheduled', 'posted']
 export const STAGE_LABEL: Record<Stage, string> = {
-	idea: 'Idea',
-	draft: 'Draft',
-	scheduled: 'Scheduled',
-	posted: 'Posted',
+	idea: m.page_stage_idea(),
+	draft: m.page_stage_draft(),
+	scheduled: m.page_stage_scheduled(),
+	posted: m.page_stage_posted(),
 }
 
 /**

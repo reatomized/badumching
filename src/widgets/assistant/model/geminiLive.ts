@@ -104,7 +104,7 @@ function functionDeclarations() {
 function systemInstruction(): string {
 	const { data } = store
 	const now = new Date()
-	const today = now.toLocaleDateString(undefined, {
+	const today = now.toLocaleDateString('en', {
 		weekday: 'long',
 		month: 'long',
 		day: 'numeric',

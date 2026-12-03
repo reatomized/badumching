@@ -16,6 +16,7 @@ import {
 	deepEqual,
 	mergeDocs,
 } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { backendAtom } from '#shared/api'
 
 /**
@@ -265,11 +266,7 @@ function fail(message: string) {
 
 /** A step that couldn't reach the cloud: say so, and try again after a growing pause. */
 function failLater(message: string) {
-	fail(
-		!navigator.onLine
-			? 'Offline. Changes stay on this device until the connection is back.'
-			: message,
-	)
+	fail(!navigator.onLine ? m.account_offline() : message)
 	clearTimeout(retryTimer)
 	retryTimer = window.setTimeout(
 		wrap(() => void run(() => doPush())),
@@ -386,9 +383,7 @@ async function hosted(data: AppData): Promise<{ data: AppData; problem: string |
 	}
 }
 
-const coverNote = (problem: string | null) =>
-	problem &&
-	`Synced, but a picture is still embedded in the document. ${problem}. It will upload with the next change.`
+const coverNote = (problem: string | null) => problem && m.account_picture_embedded({ problem })
 
 /** Store `data` if the cloud still holds `base`; `first` stores the account's first document. */
 async function save(data: AppData, first: boolean): Promise<boolean> {
@@ -411,9 +406,7 @@ async function doPush(round = 0): Promise<void> {
 	if (base === null) return
 	if (stamp(local()) === stamp(base)) return settle()
 	if (contentCount(local()) === 0 && contentCount(base) > 0) {
-		return fail(
-			'Not replacing your synced planner with an empty one. Restore a backup, or add something first.',
-		)
+		return fail(m.account_not_replacing())
 	}
 	setSync({ status: 'syncing' })
 	const { data, problem } = await wrap(hosted(local()))
@@ -427,7 +420,7 @@ async function doPush(round = 0): Promise<void> {
 	if (!remote) return doInsert(data)
 	reconcile(remote)
 	if (!hasLocalChanges()) return settle(coverNote(problem))
-	if (round >= MAX_ROUNDS) return failLater('Another device kept saving; trying again shortly.')
+	if (round >= MAX_ROUNDS) return failLater(m.account_device_kept_saving())
 	return doPush(round + 1)
 }
 

@@ -1,6 +1,7 @@
 import { atom, wrap } from '@reatom/core'
 
 import { dataAtom, store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { Modal, keyed } from '#shared/ui'
 
@@ -34,33 +35,29 @@ export function UnsplashPicker({ initialQuery = '', onPick, onClose }: Props) {
 	}
 
 	return (
-		<Modal label="Cover from Unsplash" onClose={onClose}>
+		<Modal label={m.cover_cover_from_unsplash()} onClose={onClose}>
 			<div class="modal unsplash-modal">
-				<h2>Cover from Unsplash</h2>
+				<h2>{m.cover_cover_from_unsplash()}</h2>
 				{keyed(
 					() => !!dataAtom().settings.unsplashKey,
 					(hasKey) => {
 						if (!hasKey) {
 							return (
 								<>
-									<p class="modal-sub">
-										Search Unsplash’s photo library for covers. It needs a free access key — create
-										an app at unsplash.com/developers and paste its Access Key here (stored only on
-										this device).
-									</p>
+									<p class="modal-sub">{m.cover_search_unsplashs_photo_library_for()}</p>
 									<div class="field">
-										<label>Unsplash access key</label>
+										<label>{m.cover_unsplash_access_key()}</label>
 										<input
 											class="text-field"
 											type="password"
 											autofocus
-											placeholder="Access Key"
+											placeholder={m.cover_access_key()}
 											model:value={keyDraft}
 										/>
 									</div>
 									<div class="modal-actions">
 										<button class="ghost-btn" on:click={onClose}>
-											Cancel
+											{m.cover_cancel()}
 										</button>
 										<button
 											class="primary-btn"
@@ -70,7 +67,7 @@ export function UnsplashPicker({ initialQuery = '', onPick, onClose }: Props) {
 												keyDraft.set('')
 											}}
 										>
-											Save key
+											{m.cover_save_key()}
 										</button>
 									</div>
 								</>
@@ -83,25 +80,32 @@ export function UnsplashPicker({ initialQuery = '', onPick, onClose }: Props) {
 								<input
 									class="text-field"
 									autofocus
-									placeholder="Search photos… (e.g. mountains, gradient, ocean)"
+									placeholder={m.cover_search_photos_e_g_mountains()}
 									model:value={query}
 									on:keydown={(e) => isEnter(e) && void run(query())}
 								/>
 								{() => (state() === 'error' ? <p class="field-help us-error">{error()}</p> : null)}
-								{() => (state() === 'loading' ? <p class="field-help">Searching…</p> : null)}
+								{() =>
+									state() === 'loading' ? <p class="field-help">{m.cover_searching()}</p> : null
+								}
 								{() => {
 									if (state() !== 'idle') return null
 									const all = photos()
-									if (!all.length) return <p class="field-help">Type a search and hit Enter.</p>
+									if (!all.length)
+										return <p class="field-help">{m.cover_type_a_search_and_hit()}</p>
 									return (
 										<div class="us-grid">
 											{all.map((p) => (
 												<button
 													class="us-thumb"
-													title={`Photo by ${p.credit.name}`}
+													title={m.cover_photo_by({ name: p.credit.name })}
 													on:click={() => onPick(p)}
 												>
-													<img src={p.thumb} alt={`Photo by ${p.credit.name}`} loading="lazy" />
+													<img
+														src={p.thumb}
+														alt={m.cover_photo_by({ name: p.credit.name })}
+														loading="lazy"
+													/>
 												</button>
 											))}
 										</div>
@@ -115,10 +119,10 @@ export function UnsplashPicker({ initialQuery = '', onPick, onClose }: Props) {
 											photos.set([])
 										}}
 									>
-										Forget key
+										{m.cover_forget_key()}
 									</button>
 									<button class="ghost-btn" on:click={onClose}>
-										Close
+										{m.cover_close()}
 									</button>
 								</div>
 							</>

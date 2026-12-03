@@ -8,19 +8,25 @@ assistant, and sync across devices. [PRODUCT.md](PRODUCT.md) describes the produ
 [DESIGN.md](DESIGN.md) the look.
 
 This is a port of [sdras/badumching](https://github.com/sdras/badumching) (Apache-2.0) to
-[Reatom](https://github.com/reatom/reatom) and [Convex](https://convex.dev):
+[Reatom](https://github.com/reatom/reatom) and [Convex](https://convex.dev), laid out like the
+[karkas](https://github.com/apphane-dev/karkas) template:
 
-- State lives in Reatom atoms and actions (`src/lib/store.ts`); the planner is one document, and
-  every change is an undoable store action.
+- `src/` follows [Feature-Sliced Design](https://feature-sliced.design), checked by
+  [steiger](https://github.com/feature-sliced/steiger): the planner document and its actions are
+  the `entities/planner` slice, and every change is an undoable store action.
 - The UI is [`@reatom/jsx`](https://www.reatom.dev/reference/jsx): native DOM nodes, no virtual
-  DOM. Lists render through `each` (`src/ui/each.ts`), keyed by id, so typing in one block updates
-  that block only.
-- Views are routes (`src/lib/routes.ts`): `/`, `/page/:id`, `/archive/:id` and `/guide`.
+  DOM. Lists render through `each` (`#shared/ui`), keyed by id, so typing in one block updates
+  that block only. Reatom runs with `clearStack()`, so every async step carries its frame.
+- Views are routes (`src/shared/router.ts`): `/`, `/page/:id`, `/archive/:id` and `/guide`.
 - Sync talks to Convex through [`@reatomized/convex`](https://github.com/reatomized/convex). Each
   account keeps one planner document in the `planners` table; a save lands only over the copy the
-  device last saw, and otherwise the two copies are merged block by block (`src/lib/merge.ts`).
+  device last saw, and otherwise the two copies are merged block by block.
 - Sign-in is [Better Auth](https://better-auth.com) on Convex with a six-digit code by email. The
   email also carries a link that signs in on its own.
+- The interface speaks English and Russian ([Paraglide](https://inlang.com/m/gerre34r/library-inlang-paraglideJs));
+  Settings › Appearance switches it.
+- Storybook stories are the browser tests: [kahraman](https://github.com/apphane-dev/kahraman)
+  actors drive the app by role and accessible name against a fake Convex deployment.
 
 Everything works signed out: the planner lives in this browser's storage, and sync starts once
 you sign in.
@@ -46,14 +52,20 @@ mise run mailbox you@example.com
 
 ## Tasks
 
-| Task                 | What it does                                                 |
-| -------------------- | ------------------------------------------------------------ |
-| `mise run dev`       | Convex and Vite, after `convex:setup`                        |
-| `mise run test`      | Unit tests and Convex function tests (Vitest, convex-test)   |
-| `mise run e2e`       | Playwright tests against the real backend, desktop and phone |
-| `mise run typecheck` | `tsc -b` over the app, the Convex functions and the tests    |
-| `mise run lint`      | oxlint                                                       |
-| `mise run build`     | Type-check and build to `dist/`                              |
+Tasks live in `.config/mise/conf.d/`; `mise tasks` lists them all.
+
+| Task                 | What it does                                                          |
+| -------------------- | --------------------------------------------------------------------- |
+| `mise run dev`       | Convex and Vite, after `convex:setup`                                 |
+| `mise run storybook` | Storybook at <http://localhost:6006>                                  |
+| `mise run test:run`  | Unit, Convex function and story tests (Vitest, convex-test, Chromium) |
+| `mise run typecheck` | TypeScript 7 over the app, Storybook, tooling and Convex functions    |
+| `mise run lint`      | oxlint through vite-plus                                              |
+| `mise run validate`  | Format, fix lint, then tests, types, steiger and Fallow               |
+| `mise run ci`        | Every check without fixes, and both builds                            |
+| `mise run build`     | The web app to `.var/dist/webapp` and Storybook                       |
+
+hk installs Git hooks on `mise run prepare` and runs the fast checks on each commit.
 
 ## Deploy
 
@@ -61,15 +73,16 @@ mise run mailbox you@example.com
    with `nub exec convex deploy`.
 2. On the deployment, set:
 
-   | Variable             | Value                                                  |
-   | -------------------- | ------------------------------------------------------ |
-   | `SITE_URL`           | Where the app is served, such as `https://example.com` |
-   | `BETTER_AUTH_SECRET` | A random secret: `openssl rand -base64 32`             |
-   | `RESEND_API_KEY`     | A [Resend](https://resend.com) key for sign-in emails  |
-   | `EMAIL_FROM`         | The sender, such as `badumching <hi@example.com>`      |
+   | Variable                     | Value                                                     |
+   | ---------------------------- | --------------------------------------------------------- |
+   | `SITE_URL`                   | Where the app is served, such as `https://example.com`    |
+   | `BETTER_AUTH_SECRET`         | A random secret: `openssl rand -base64 32`                |
+   | `RESEND_API_KEY`             | A [Resend](https://resend.com) key for sign-in emails     |
+   | `EMAIL_FROM`                 | The sender, such as `badumching <hi@example.com>`         |
+   | `ADDITIONAL_TRUSTED_ORIGINS` | Other origins serving the app, comma-separated (optional) |
 
 3. Build with `VITE_CONVEX_URL` (the `.convex.cloud` URL) and `VITE_CONVEX_SITE_URL` (the
-   `.convex.site` URL) set, and serve `dist/` with every path falling back to `index.html`.
+   `.convex.site` URL) set, and serve `.var/dist/webapp` with every path falling back to `index.html`.
 
 API keys pasted into Settings (Anthropic, Unsplash, Gemini) stay in the browser and are never
 synced.

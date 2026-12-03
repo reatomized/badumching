@@ -3,8 +3,9 @@ import type { Meeting } from '#entities/planner'
 import { action, atom, wrap } from '@reatom/core'
 
 import { store, parseISODate } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 
-/** Session-only import state: 'importing', 'needs-auth', a result message, or null. */
+/** Session-only import state: 'importing', 'reading' (a screenshot), 'needs-auth', a result message, or null. */
 export const calendarStatusAtom = atom<string | null>(null, 'calendarStatus')
 
 /** Thrown when we need the user to click through a sign-in popup. */
@@ -118,7 +119,7 @@ async function fetchGoogleWeek(token: string, weekStartISO: string): Promise<Mee
 			const allDay = !e.start?.dateTime
 			return {
 				id: String(e.id),
-				title: e.summary ?? '(no title)',
+				title: e.summary ?? m.meetings_no_title(),
 				start: allDay ? parseISODate(e.start.date) : new Date(e.start.dateTime),
 				end: allDay || !e.end?.dateTime ? undefined : new Date(e.end.dateTime),
 				allDay,
@@ -176,7 +177,7 @@ async function fetchOutlookWeek(token: string, weekStartISO: string): Promise<Me
 		.filter((e) => !isHeldTime(String(e.subject ?? '')))
 		.map((e) => ({
 			id: String(e.id),
-			title: e.subject ?? '(no title)',
+			title: e.subject ?? m.meetings_no_title(),
 			allDay: Boolean(e.isAllDay),
 			// With the Prefer header, dateTime arrives in the local timezone.
 			start: new Date(e.start.dateTime + (e.start.timeZone === 'UTC' ? 'Z' : '')),
@@ -211,11 +212,11 @@ export const importWeekMeetings = action(async (interactive: boolean): Promise<v
 				: await wrap(fetchOutlookWeek(token, week))
 		const added = store.addMeetings(meetings)
 		calendarStatusAtom.set(
-			added === 0 ? 'up to date' : `${added} meeting${added === 1 ? '' : 's'} imported`,
+			added === 0 ? m.meetings_up_to_date() : m.meetings_imported({ count: added }),
 		)
 	} catch (e) {
 		calendarStatusAtom.set(
-			e instanceof AuthError ? 'needs-auth' : `couldn’t import: ${(e as Error).message}`,
+			e instanceof AuthError ? 'needs-auth' : m.meetings_failed({ message: (e as Error).message }),
 		)
 	}
 }, 'importWeekMeetings')

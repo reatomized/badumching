@@ -1,5 +1,7 @@
 import type { Block, Meeting } from './types'
 
+import { m } from '#paraglide/messages.js'
+
 /**
  * Capacity: how much of a day is spoken for. Meetings bring their length from the calendar;
  * to-dos carry an optional estimate. Pure helpers, shared by the week view and the WebMCP tools.
@@ -34,10 +36,12 @@ const check = (n: number) => (n > 0 ? n : null)
 
 /** 45 → "45m", 60 → "1h", 90 → "1h30". */
 export function formatMinutes(min: number): string {
-	const h = Math.floor(min / 60)
-	const m = Math.round(min % 60)
-	if (h === 0) return `${m}m`
-	return m ? `${h}h${String(m).padStart(2, '0')}` : `${h}h`
+	const hours = Math.floor(min / 60)
+	const minutes = Math.round(min % 60)
+	if (hours === 0) return m.week_time_minutes({ minutes })
+	return minutes
+		? m.week_time_hours_minutes({ hours, minutes: String(minutes).padStart(2, '0') })
+		: m.week_time_hours({ hours })
 }
 
 const TRAILING =

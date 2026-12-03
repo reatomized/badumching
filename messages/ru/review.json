@@ -1,0 +1,77 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"review_untitled_to_do": "Дело без названия",
+	"review_schedule_for": "Запланировать на",
+	"review_pages": "Страницы",
+	"review_weekly_review": "Итоги недели",
+	"review_nothing_to_review_yet": "Подводить итоги пока нечего",
+	"review_the_first_review_opens_once": "Первые итоги откроются, когда неделя уйдёт в архив.",
+	"review_reviewed": "Итоги подведены",
+	"review_how_last_week_went": "Как прошла прошлая неделя",
+	"review_done": "Сделано",
+	"review_carried": "Перенесено",
+	"review_finished": "Готово",
+	"review_by_day": "По дням",
+	"review_to_triage": "Разобрать",
+	"review_keep_everything_in_notes_and": "Оставить всё в Заметках и завершить итоги",
+	"review_nothing_waiting_in_notes_clean": "В Заметках ничего не ждёт. Чистый лист.",
+	"review_anything_you_dont_place_stays": "Всё, что вы не разложите, останется в Заметках.",
+	"review_done_last_week": "Сделано на прошлой неделе",
+	"review_nothing_was_checked_off_last": "На прошлой неделе ничего не отмечено.",
+	"review_send_to": "Отправить в…",
+	"review_drop": "Убрать",
+	"review_close": "Закрыть",
+	"review_later": "Позже",
+	"review_finish_review": "Завершить итоги",
+	"review_carry_all_over": "Перенести всё",
+	"review_monday": "Понедельник",
+	"review_tuesday": "Вторник",
+	"review_wednesday": "Среда",
+	"review_thursday": "Четверг",
+	"review_friday": "Пятница",
+	"review_weekend": "Выходные",
+	"review_notes": "Заметки",
+	"review_mon": "Пн",
+	"review_tue": "Вт",
+	"review_wed": "Ср",
+	"review_thu": "Чт",
+	"review_fri": "Пт",
+	"review_wknd": "Вых",
+	"review_moved_to": "Перенесено: {label}",
+	"review_rolled_over_once": "Переносилось один раз",
+	"review_rolled_over_weeks_running": "Переносится уже {weeks} нед. подряд",
+	"review_schedule_for_2": "Запланировать на {DAY_LABELk}",
+	"review_checked_off": "Отмечено",
+	"review_1_item_carried_over_in": "1 пункт перенесён в Заметки",
+	"review_most_done": "Больше всего сделано",
+	"review_weeks_short": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} нед.",
+				"countPlural=few": "{count} нед.",
+				"countPlural=many": "{count} нед.",
+				"countPlural=other": "{count} нед."
+			}
+		}
+	],
+	"review_carried_over": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} пункт перенесён в Заметки",
+				"countPlural=few": "{count} пункта перенесены в Заметки",
+				"countPlural=many": "{count} пунктов перенесены в Заметки",
+				"countPlural=other": "{count} пункта перенесены в Заметки"
+			}
+		}
+	],
+	"review_eyebrow": "Итоги недели · Неделя {number} · {range}",
+	"review_nothing_waiting": "ничего не ждёт",
+	"review_in_notes": "в Заметках: {count}",
+	"review_nothing_checked": "ничего не отмечено",
+	"review_of": "из",
+	"review_checked_off_count": "отмечено: {count}"
+}

@@ -1,5 +1,8 @@
 import type { AppData, Block, DayKey, Routine, RoutineDay, Week } from './types'
 
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
+
 import { DAY_KEYS, WEEKDAYS } from './types'
 
 const uid = () => crypto.randomUUID()
@@ -66,13 +69,20 @@ export function routineDays(r: Routine): RoutineDay[] {
 /** How a routine repeats, for a badge or a reply: "every weekday", "every Wednesday", "on Mon, Wed, weekend", "every day". */
 export function repeatLabel(r: Routine): string {
 	const days = routineDays(r)
-	if (!days.length) return 'never'
-	if (days.length === ROUTINE_DAYS.length) return 'every day'
-	if (days.length === WEEKDAY_KEYS.length && !days.includes('weekend')) return 'every weekday'
+	if (!days.length) return m.week_repeat_never()
+	if (days.length === ROUTINE_DAYS.length) return m.week_repeat_every_day()
+	if (days.length === WEEKDAY_KEYS.length && !days.includes('weekend'))
+		return m.week_repeat_every_weekday()
 	const name = (d: RoutineDay) =>
-		d === 'weekend' ? 'weekend' : WEEKDAYS.find((w) => w.key === d)!.label
-	if (days.length === 1) return `every ${name(days[0]!)}`
-	return `on ${days.map((d) => (d === 'weekend' ? 'weekend' : name(d).slice(0, 3))).join(', ')}`
+		d === 'weekend' ? m.week_repeat_weekend() : WEEKDAYS.find((w) => w.key === d)!.label
+	if (days.length === 1) return m.week_repeat_every({ day: name(days[0]!) })
+	return m.week_repeat_on({
+		days: days
+			.map((d) =>
+				d === 'weekend' ? m.week_repeat_weekend() : WEEKDAYS.find((w) => w.key === d)!.short,
+			)
+			.join(', '),
+	})
 }
 
 /** A fresh instance of a routine for one day; with a seed (the week and day), the same one on every device. */
@@ -129,11 +139,11 @@ export function dayDate(start: string, offset: number): Date {
 }
 
 export function formatWeekTitle(start: string): string {
-	return parseISODate(start).toLocaleDateString(undefined, { month: 'long', day: 'numeric' })
+	return parseISODate(start).toLocaleDateString(getLocale(), { month: 'long', day: 'numeric' })
 }
 
 export function formatWeekShort(start: string): string {
-	return parseISODate(start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+	return parseISODate(start).toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' })
 }
 
 /** Upgrade data saved before blocks existed: bare items become to-dos. */
@@ -313,7 +323,7 @@ export function weekNumber(start: string): number {
 
 /** "Aug 31 – Sep 6" */
 export function formatWeekRange(start: string): string {
-	const fmt = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+	const fmt = (d: Date) => d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' })
 	return `${fmt(parseISODate(start))} – ${fmt(dayDate(start, 6))}`
 }
 

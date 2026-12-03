@@ -3,17 +3,18 @@ import type { Block, DayKey } from '#entities/planner'
 import { atom, computed, type Computed } from '@reatom/core'
 
 import { dataAtom, focusAtom, store, type Loc, goalHue, weekLinks } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { goView } from '#shared/router'
 
 const DAY_SHORT: Record<DayKey, string> = {
-	mon: 'Mon',
-	tue: 'Tue',
-	wed: 'Wed',
-	thu: 'Thu',
-	fri: 'Fri',
-	weekend: 'Wknd',
-	notes: 'Notes',
+	mon: m.blocks_mon(),
+	tue: m.blocks_tue(),
+	wed: m.blocks_wed(),
+	thu: m.blocks_thu(),
+	fri: m.blocks_fri(),
+	weekend: m.blocks_wknd(),
+	notes: m.blocks_notes(),
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -29,16 +30,16 @@ export function GoalBody({ block }: { block: Computed<Block> }) {
 		<div class="goal-body" css:goal={() => goalHue(block())}>
 			{() => {
 				const all = links()
-				if (!all.length) return <p class="goal-empty">Nothing on the week yet.</p>
+				if (!all.length) return <p class="goal-empty">{m.blocks_nothing_on_the_week_yet()}</p>
 				return (
-					<ul class="goal-links" aria-label="On the week">
+					<ul class="goal-links" aria-label={m.blocks_on_the_week()}>
 						{all.map((l) => (
 							<li class={'goal-link' + (l.block.done ? ' done' : '')}>
 								<span class="goal-link-day">{DAY_SHORT[l.day]}</span>
 								{l.block.type === 'todo' ? (
 									<button
 										class="check"
-										aria-label={l.block.done ? 'Mark not done' : 'Mark done'}
+										aria-label={l.block.done ? m.blocks_mark_not_done() : m.blocks_mark_done()}
 										on:click={() =>
 											store.updateBlock(
 												{ kind: 'day', day: l.day },
@@ -69,7 +70,7 @@ export function GoalBody({ block }: { block: Computed<Block> }) {
 								) : null}
 								<span
 									class="goal-link-text"
-									title="Open on the week"
+									title={m.blocks_open_on_the_week()}
 									prop:innerHTML={l.block.text}
 									on:click={() => {
 										goView({ name: 'week' })
@@ -94,7 +95,7 @@ export function GoalAdd({ block, loc }: { block: Computed<Block>; loc: Loc }) {
 	return (
 		<input
 			class="add-input goal-add"
-			placeholder="+ Add under this goal"
+			placeholder={m.blocks_add_under_this_goal()}
 			model:value={draft}
 			on:keydown={(e) => {
 				if (!isEnter(e) || !draft().trim()) return

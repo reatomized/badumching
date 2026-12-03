@@ -1,5 +1,7 @@
 import { atom, wrap } from '@reatom/core'
 
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { isEnter } from '#shared/lib'
 import { notify } from '#shared/model'
 import { Modal, keyed, when } from '#shared/ui'
@@ -21,7 +23,7 @@ import {
 /** "Oct 17, 09:42": when the build running here was made. */
 export const buildLabel = (): string => {
 	try {
-		return new Date(__BUILD__).toLocaleString(undefined, {
+		return new Date(__BUILD__).toLocaleString(getLocale(), {
 			month: 'short',
 			day: 'numeric',
 			hour: '2-digit',
@@ -35,10 +37,12 @@ export const buildLabel = (): string => {
 function since(ms: number | null): string {
 	if (!ms) return ''
 	const s = Math.round((Date.now() - ms) / 1000)
-	if (s < 10) return 'just now'
-	if (s < 60) return `${s}s ago`
-	const m = Math.round(s / 60)
-	return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`
+	if (s < 10) return m.account_just_now()
+	if (s < 60) return m.account_seconds_ago({ count: s })
+	const minutes = Math.round(s / 60)
+	return minutes < 60
+		? m.account_minutes_ago({ count: minutes })
+		: m.account_hours_ago({ count: Math.round(minutes / 60) })
 }
 
 /** The address a code went to, kept a quarter of an hour so coming back from Mail lands on the code step, not the start. */
@@ -134,7 +138,7 @@ export function SignInForm({
 		try {
 			await wrap(signInWithEmailToken(address().trim(), v))
 			forgetPending()
-			notify(`Signed in as ${address().trim()}`)
+			notify(m.account_signed_in_as({ email: address().trim() }))
 			onDone()
 		} catch (e) {
 			verifyError.set(message(e))
@@ -172,14 +176,14 @@ export function SignInForm({
 					s === 'email' ? (
 						<div class="signin-form">
 							<div class="field">
-								<label>Email</label>
+								<label>{m.account_email()}</label>
 								<input
 									class="text-field"
 									type="email"
-									aria-label="Email"
+									aria-label={m.account_email()}
 									autofocus
 									autocomplete="email"
-									placeholder="you@example.com"
+									placeholder={m.account_you_example_com()}
 									model:value={address}
 									on:keydown={(e) => {
 										if (isEnter(e) && address().trim()) void send()
@@ -187,30 +191,32 @@ export function SignInForm({
 								/>
 								<p class="field-help">
 									{compact
-										? 'A six-digit code by email, no password.'
-										: `You’ll get a six-digit code by email, no password.${standalone ? ' In the app the code is the way in; a link would open the browser instead.' : ''} Whatever is on this device now becomes the synced copy if the account is new.`}
+										? m.account_a_six_digit_code_by()
+										: standalone
+											? m.account_code_help_app()
+											: m.account_code_help()}
 								</p>
 								{() => (sendError() ? <p class="field-help error">{sendError()}</p> : null)}
 							</div>
 							<div class={actions}>
 								<button class="ghost-btn" on:click={onCancel}>
-									Cancel
+									{m.account_cancel()}
 								</button>
 								<button
 									class="primary-btn"
 									disabled={() => !address().trim() || sending()}
 									on:click={() => void send()}
 								>
-									{() => (sending() ? 'Sending…' : 'Send code')}
+									{() => (sending() ? m.account_sending() : m.account_send_code())}
 								</button>
 							</div>
 						</div>
 					) : (
 						<div class="signin-form">
 							<div class="field">
-								<label>Enter the code</label>
+								<label>{m.account_enter_the_code()}</label>
 								<p class="field-help">
-									Sent to <strong>{() => address().trim()}</strong>.{' '}
+									{m.account_sent_to()} <strong>{() => address().trim()}</strong>.{' '}
 									<button
 										class="text-btn"
 										on:click={() => {
@@ -218,7 +224,7 @@ export function SignInForm({
 											step.set('email')
 										}}
 									>
-										Not you?
+										{m.account_not_you()}
 									</button>
 								</p>
 								<div class="code-row">
@@ -236,7 +242,7 @@ export function SignInForm({
 										spellcheck={false}
 										prop:value={code}
 										placeholder="000000"
-										aria-label="Six-digit code, or the pasted link"
+										aria-label={m.account_six_digit_code_or_the()}
 										disabled={verifying}
 										on:input={(e) => onCode(e.currentTarget.value)}
 										on:keydown={(e) => {
@@ -249,7 +255,7 @@ export function SignInForm({
 											on:click={() => void pasteCode()}
 											disabled={verifying}
 										>
-											Paste
+											{m.account_paste()}
 										</button>
 									) : null}
 								</div>
@@ -257,23 +263,23 @@ export function SignInForm({
 								<p class="field-help">
 									{() =>
 										verifying()
-											? 'Checking…'
+											? m.account_checking()
 											: compact
-												? 'It checks itself once it is in.'
-												: 'Checking the code happens as soon as it is in.'
+												? m.account_it_checks_itself_once_it()
+												: m.account_checking_the_code_happens_as()
 									}{' '}
 									{() =>
 										resent() ? (
-											'A fresh one is on its way.'
+											m.account_a_fresh_one_is_on()
 										) : (
 											<>
-												Nothing arrived?{' '}
+												{m.account_nothing_arrived()}{' '}
 												<button
 													class="text-btn"
 													disabled={sending}
 													on:click={() => void send(true)}
 												>
-													{() => (sending() ? 'Sending…' : 'Send another')}
+													{() => (sending() ? m.account_sending() : m.account_send_another())}
 												</button>
 											</>
 										)
@@ -281,24 +287,24 @@ export function SignInForm({
 								</p>
 								{compact ? null : (
 									<p class="field-help">
-										Email with a link instead of a code? Long-press it, choose{' '}
-										<strong>Copy Link</strong>, and paste it here.
+										{m.account_link_instead_before()} <strong>{m.account_copy_link()}</strong>
+										{m.account_link_instead_after()}
 										{standalone
-											? ' Tapping it opens the browser, which then offers a code to paste here instead.'
-											: ' Opening it signs you in here as well.'}
+											? m.account_tapping_it_opens_the_browser()
+											: m.account_opening_it_signs_you_in()}
 									</p>
 								)}
 							</div>
 							<div class={actions}>
 								<button class="ghost-btn" on:click={onCancel}>
-									{compact ? 'Cancel' : 'Close'}
+									{compact ? m.account_cancel() : m.account_close()}
 								</button>
 								<button
 									class="primary-btn"
 									disabled={() => !code().trim() || verifying()}
 									on:click={() => void verify(code())}
 								>
-									{() => (verifying() ? 'Signing in…' : 'Sign in')}
+									{() => (verifying() ? m.account_signing_in() : m.account_sign_in())}
 								</button>
 							</div>
 						</div>
@@ -315,7 +321,7 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 	const restored = atom<number | null>(null, 'account.restored')
 	const syncing = atom(false, 'account.syncing')
 	const phoneBrowser = !isStandalone() && onTouchScreen()
-	const where = isStandalone() ? 'the installed app' : 'the browser'
+	const where = isStandalone() ? m.account_where_app() : m.account_where_browser()
 	const status = () => syncAtom().status
 
 	const forceSync = async () => {
@@ -328,22 +334,20 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 	}
 
 	return (
-		<Modal label="Sync" onClose={onClose}>
+		<Modal label={m.account_sync()} onClose={onClose}>
 			<div class="modal">
-				<h2>Sync</h2>
-				<p class="modal-sub">
-					Sign in to keep this planner the same on every device. It lives in your own Convex
-					deployment.
-				</p>
+				<h2>{m.account_sync()}</h2>
+				<p class="modal-sub">{m.account_intro()}</p>
 
 				{when(
 					() => status() === 'unconfigured',
 					() => (
 						<div class="field">
-							<label>Not set up yet</label>
+							<label>{m.account_not_set_up_yet()}</label>
 							<p class="field-help">
-								Run <code>mise run dev</code>: it starts a Convex backend on this machine and writes
-								its address to <code>.env.local</code>. Restart the dev server afterwards.
+								{m.account_setup_run()} <code>{m.account_mise_run_dev()}</code>
+								{m.account_setup_starts()} <code>{m.account_env_local()}</code>
+								{m.account_setup_restart()}
 							</p>
 						</div>
 					),
@@ -362,7 +366,7 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 					() => status() !== 'unconfigured' && status() !== 'signed-out',
 					() => (
 						<div class="field">
-							<label>Signed in</label>
+							<label>{m.account_signed_in()}</label>
 							<p class="field-help">
 								<strong>{() => syncAtom().email}</strong>
 								<br />
@@ -371,17 +375,16 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 									return (
 										<>
 											{s === 'syncing'
-												? 'Syncing…'
+												? m.account_syncing()
 												: s === 'synced'
-													? `Synced ${since(syncedAt)}`
+													? m.account_synced({ since: since(syncedAt) })
 													: s === 'error'
-														? `Sync failed: ${error}`
+														? m.account_sync_failed({ error: error ?? '' })
 														: ''}
 											{pending && s !== 'syncing' ? (
 												<>
 													<br />
-													Changes made here are waiting to go up; they are kept on this device until
-													they do.
+													{m.account_pending()}
 												</>
 											) : null}
 										</>
@@ -390,13 +393,13 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 							</p>
 							{/* What this device knows about itself, for when two devices disagree. */}
 							<dl class="sync-details">
-								<dt>Live updates</dt>
-								<dd>{() => (syncAtom().live ? 'connected' : 'off, reconnecting')}</dd>
-								<dt>Waiting to go up</dt>
-								<dd>{() => (syncAtom().pending ? 'yes' : 'no')}</dd>
-								<dt>Running in</dt>
+								<dt>{m.account_live_updates()}</dt>
+								<dd>{() => (syncAtom().live ? m.account_live_on() : m.account_live_off())}</dd>
+								<dt>{m.account_waiting_to_go_up()}</dt>
+								<dd>{() => (syncAtom().pending ? m.account_yes() : m.account_no())}</dd>
+								<dt>{m.account_running_in()}</dt>
 								<dd>{where}</dd>
-								<dt>Build</dt>
+								<dt>{m.account_build()}</dt>
 								<dd>{buildLabel()}</dd>
 							</dl>
 							<button
@@ -404,14 +407,13 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 								disabled={() => syncing() || status() === 'syncing'}
 								on:click={() => void forceSync()}
 							>
-								{() => (syncing() || status() === 'syncing' ? 'Syncing…' : 'Sync now')}
+								{() =>
+									syncing() || status() === 'syncing' ? m.account_syncing() : m.account_sync_now()
+								}
 							</button>
 							{phoneBrowser ? (
 								<>
-									<p class="field-help">
-										Using badumching from your Home Screen? The app keeps its own sign-in, so hand
-										this one over to it.
-									</p>
+									<p class="field-help">{m.account_handoff_hint()}</p>
 									<button
 										class="ghost-btn"
 										on:click={() => {
@@ -419,7 +421,7 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 											onClose()
 										}}
 									>
-										Hand this sign-in to the app
+										{m.account_hand_this_sign_in_to()}
 									</button>
 								</>
 							) : null}
@@ -433,16 +435,14 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 					if (!all.length) return null
 					return (
 						<div class="field">
-							<label>Backups on this device</label>
-							<p class="field-help">
-								Kept automatically before another device’s changes are merged into what was here.
-								Restoring makes that copy the live one everywhere.
-							</p>
+							<label>{m.account_backups_on_this_device()}</label>
+							<p class="field-help">{m.account_backups_help()}</p>
 							<div class="backup-list">
 								{all.map((b) => (
 									<div class="backup-row">
 										<span>
-											{new Date(b.at).toLocaleString()} · {contentCount(b.data)} items
+											{new Date(b.at).toLocaleString(getLocale())} ·{' '}
+											{m.account_backup_items({ count: contentCount(b.data) })}
 										</span>
 										<button
 											class="ghost-btn"
@@ -452,7 +452,7 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 												backups.set(listBackups())
 											}}
 										>
-											{() => (restored() === b.at ? 'Restored' : 'Restore')}
+											{() => (restored() === b.at ? m.account_restored() : m.account_restore())}
 										</button>
 									</div>
 								))}
@@ -474,12 +474,12 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 											onClose()
 										}}
 									>
-										Sign out
+										{m.account_sign_out()}
 									</button>
 								) : null
 							}
 							<button class="ghost-btn" on:click={onClose}>
-								Close
+								{m.account_close()}
 							</button>
 						</div>
 					),

@@ -13,6 +13,8 @@ import {
 	monthOf,
 	shiftMonth,
 } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { keyed } from '#shared/ui'
 
 // A calendar block's days hold blocks, and BlockItem renders calendar blocks.
@@ -82,10 +84,10 @@ function DayCell({
 	return (
 		<div class={cls} data-date={date} {...dropProps}>
 			<div class="cal-day-head">
-				<span class="cal-day-name">{d.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+				<span class="cal-day-name">{d.toLocaleDateString(getLocale(), { weekday: 'short' })}</span>
 				<span class="cal-day-num">{d.getDate()}</span>
 				{d.getDate() === 1 ? (
-					<span class="cal-day-month">{d.toLocaleDateString(undefined, { month: 'short' })}</span>
+					<span class="cal-day-month">{d.toLocaleDateString(getLocale(), { month: 'short' })}</span>
 				) : null}
 			</div>
 			<div
@@ -102,7 +104,7 @@ function DayCell({
 				<ul class="todos cal-items">
 					{blockRows(items, { loc, grabAnywhere: true, className: 'cal-item' }, `cal.${date}.rows`)}
 				</ul>
-				<AddBlock loc={loc} placeholder="+ Add" />
+				<AddBlock loc={loc} placeholder={m.blocks_add()} />
 			</div>
 			<DropLine slot={slot} />
 		</div>
@@ -124,11 +126,7 @@ export function CalendarBlock({ loc }: { loc?: Loc | undefined }) {
 	const month = atom(monthOf(todayISO()), 'cal.month')
 
 	if (!listId || loc?.kind === 'schedule') {
-		return (
-			<div class="cal cal-note">
-				A calendar shows the dated items of the page it sits on; put it on a page, among its lines.
-			</div>
-		)
+		return <div class="cal cal-note">{m.blocks_calendar_needs_page()}</div>
 	}
 
 	const thisMonth = monthOf(todayISO())
@@ -138,11 +136,11 @@ export function CalendarBlock({ loc }: { loc?: Loc | undefined }) {
 	}, 'cal.count')
 
 	return (
-		<div class="cal" aria-label="Calendar">
+		<div class="cal" aria-label={m.blocks_calendar()}>
 			<div class="cal-bar">
 				<button
 					class="week-nav"
-					aria-label="Previous month"
+					aria-label={m.blocks_previous_month()}
 					on:click={() => month.set(shiftMonth(month(), -1))}
 				>
 					<IconChevron dir="left" />
@@ -150,7 +148,7 @@ export function CalendarBlock({ loc }: { loc?: Loc | undefined }) {
 				<span class="cal-month">{() => monthLabel(month())}</span>
 				<button
 					class="week-nav"
-					aria-label="Next month"
+					aria-label={m.blocks_next_month()}
 					on:click={() => month.set(shiftMonth(month(), 1))}
 				>
 					<IconChevron dir="right" />
@@ -158,16 +156,14 @@ export function CalendarBlock({ loc }: { loc?: Loc | undefined }) {
 				{() =>
 					month() !== thisMonth ? (
 						<button class="ghost-btn subtle cal-today" on:click={() => month.set(thisMonth)}>
-							Today
+							{m.blocks_today()}
 						</button>
 					) : null
 				}
 				{() => {
 					const n = count()
 					return n > 0 ? (
-						<span class="cal-count">
-							{n} {n === 1 ? 'item' : 'items'}
-						</span>
+						<span class="cal-count">{m.blocks_calendar_count({ count: n })}</span>
 					) : null
 				}}
 			</div>
@@ -181,7 +177,7 @@ export function CalendarBlock({ loc }: { loc?: Loc | undefined }) {
 							<div class="cal-dow" aria-hidden="true">
 								{rows[0]!.map((date) => (
 									<span>
-										{parseISODate(date).toLocaleDateString(undefined, { weekday: 'short' })}
+										{parseISODate(date).toLocaleDateString(getLocale(), { weekday: 'short' })}
 									</span>
 								))}
 							</div>
@@ -199,13 +195,10 @@ export function CalendarBlock({ loc }: { loc?: Loc | undefined }) {
 			)}
 			{() => {
 				const any = Object.keys(list()?.schedule ?? {}).length > 0
-				if (!any)
-					return (
-						<div class="cal-hint">
-							Click a day to add something, or drag lines from the page onto a day.
-						</div>
-					)
-				return count() === 0 ? <div class="cal-hint cal-quiet">Nothing this month.</div> : null
+				if (!any) return <div class="cal-hint">{m.blocks_click_a_day_to_add()}</div>
+				return count() === 0 ? (
+					<div class="cal-hint cal-quiet">{m.blocks_nothing_this_month()}</div>
+				) : null
 			}}
 		</div>
 	)

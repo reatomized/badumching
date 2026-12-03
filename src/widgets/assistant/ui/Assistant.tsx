@@ -4,6 +4,7 @@ import { atom, computed, peek } from '@reatom/core'
 
 import { dataAtom, historyAtom, store } from '#entities/planner'
 import { AssistantSettings } from '#features/configure-assistant'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { assistantOpenAtom } from '#shared/model'
 import { goView, viewAtom } from '#shared/router'
@@ -14,11 +15,11 @@ import { Orb, type OrbMode } from './Orb'
 
 /** Things to try, each one a tool the page offers. */
 const TRY = [
-	'What do we have on for today?',
-	'Let’s add prep time for my meetings each day this week',
-	'Which goals got nothing this week?',
-	'Close out my day',
-	'Create a workback from my board, two months from now',
+	m.assistant_what_do_we_have_on(),
+	m.assistant_lets_add_prep_time_for(),
+	m.assistant_which_goals_got_nothing_this(),
+	m.assistant_close_out_my_day(),
+	m.assistant_create_a_workback_from_my(),
 ]
 
 function Icon({
@@ -86,39 +87,39 @@ const emphasize = (line: string) =>
 		.split(/("[^"]+"|“[^”]+”)/)
 		.map((part, i) => (i % 2 ? <strong>{part.slice(1, -1)}</strong> : <span>{part}</span>))
 
-function Message({ m }: { m: ChatMessage }) {
-	if (m.role === 'system') return <p class="assistant-msg system">{m.text}</p>
-	if (m.role === 'tool') {
-		const [first = '', ...rest] = m.text.split('\n')
+function Message({ message }: { message: ChatMessage }) {
+	if (message.role === 'system') return <p class="assistant-msg system">{message.text}</p>
+	if (message.role === 'tool') {
+		const [first = '', ...rest] = message.text.split('\n')
 		// A receipt's Undo goes away once something else changed the document.
 		const undoable = () => {
 			historyAtom()
 			dataAtom()
 			return (
-				!!m.tool?.changed &&
-				store.historyHas(m.tool.history) &&
-				store.historySince(m.tool.history) === 0
+				!!message.tool?.changed &&
+				store.historyHas(message.tool.history) &&
+				store.historySince(message.tool.history) === 0
 			)
 		}
 		return (
 			<div
-				class={'assistant-receipt' + (m.tool?.error ? ' error' : '')}
-				title={rest.length ? m.text : undefined}
+				class={'assistant-receipt' + (message.tool?.error ? ' error' : '')}
+				title={rest.length ? message.text : undefined}
 			>
 				<Icon d={() => receiptGlyph(first)} size={14} weight={1.7} />
 				<span class="assistant-receipt-text">{emphasize(first)}</span>
 				{() =>
 					undoable() ? (
 						<button class="assistant-receipt-undo" on:click={() => store.undo()}>
-							Undo
+							{m.assistant_undo()}
 						</button>
 					) : null
 				}
 			</div>
 		)
 	}
-	if (m.role === 'user') return <div class="assistant-msg user">{m.text}</div>
-	return <p class="assistant-msg model">{m.text}</p>
+	if (message.role === 'user') return <div class="assistant-msg user">{message.text}</div>
+	return <p class="assistant-msg model">{message.text}</p>
 }
 
 /**
@@ -156,9 +157,9 @@ export function Assistant() {
 				status.set(s)
 				if (s === 'idle' || s === 'error') pending.set(false)
 			},
-			onMessage: (m) => {
-				messages.set((prev) => [...prev, m])
-				if (m.role === 'model' || m.role === 'system') pending.set(false)
+			onMessage: (message) => {
+				messages.set((prev) => [...prev, message])
+				if (message.role === 'model' || message.role === 'system') pending.set(false)
 			},
 			onModelDraft: (t) => {
 				modelDraft.set(t)
@@ -222,15 +223,15 @@ export function Assistant() {
 		'assistant.mode',
 	)
 	const statusLabel = () => {
-		const m = mode()
+		const current = mode()
 		const s = status()
-		if (!geminiKey()) return 'Not set up'
-		if (s === 'error') return 'Connection problem'
-		if (s === 'connecting') return 'Connecting…'
-		if (m === 'thinking') return 'Thinking'
-		if (m === 'speaking') return muted() ? 'Replying' : 'Speaking'
-		if (m === 'listening') return 'Listening'
-		return s === 'ready' ? 'Connected' : 'Ready'
+		if (!geminiKey()) return m.assistant_not_set_up()
+		if (s === 'error') return m.assistant_connection_problem()
+		if (s === 'connecting') return m.assistant_connecting()
+		if (current === 'thinking') return m.assistant_thinking()
+		if (current === 'speaking') return muted() ? m.assistant_replying() : m.assistant_speaking()
+		if (current === 'listening') return m.assistant_listening()
+		return s === 'ready' ? m.assistant_connected() : m.assistant_ready()
 	}
 	const empty = () => messages().length === 0 && !modelDraft() && !userDraft()
 	// What the orb moves to: the person while listening, the model while it speaks aloud; otherwise its own motion.
@@ -244,7 +245,7 @@ export function Assistant() {
 	const panel = () => (
 		<aside
 			class="assistant-panel"
-			aria-label="Voice and chat"
+			aria-label={m.assistant_voice_and_chat()}
 			ref={() => {
 				queueMicrotask(() => inputEl?.focus())
 				// Closing the panel stops the microphone; the session itself stays up for when it opens again.
@@ -269,32 +270,42 @@ export function Assistant() {
 						<button
 							class="ghost-btn subtle"
 							aria-pressed={muted}
-							title={() => (muted() ? 'Let it speak' : 'Keep it quiet; replies still show as text')}
+							title={() =>
+								muted() ? m.assistant_let_it_speak() : m.assistant_keep_it_quiet_replies_still()
+							}
 							on:click={toggleMute}
 						>
-							{() => (muted() ? 'Unmute' : 'Mute')}
+							{() => (muted() ? m.assistant_unmute() : m.assistant_mute())}
 						</button>
-						<button class="ghost-btn subtle" title="Close the session" on:click={endSession}>
-							End
+						<button
+							class="ghost-btn subtle"
+							title={m.assistant_close_the_session()}
+							on:click={endSession}
+						>
+							{m.assistant_end()}
 						</button>
 					</>
 				))}
 				<MoreMenu
-					label="Voice and chat options"
+					label={m.assistant_voice_and_chat_options()}
 					buttonClass={() => 'more-btn'}
 					items={(pick) => (
 						<>
 							<button role="menuitem" disabled={empty} on:click={pick(clearHistory)}>
-								Clear conversation history
+								{m.assistant_clear_conversation_history()}
 							</button>
 							<div class="menu-sep" role="separator" />
 							<button role="menuitem" on:click={pick(() => settingsOpen.set(true))}>
-								{() => (geminiKey() ? 'API key…' : 'Set up an API key…')}
+								{() => (geminiKey() ? m.assistant_api_key() : m.assistant_set_up_an_api_key())}
 							</button>
 						</>
 					)}
 				/>
-				<button class="more-btn" aria-label="Close" on:click={() => assistantOpenAtom.set(false)}>
+				<button
+					class="more-btn"
+					aria-label={m.assistant_close()}
+					on:click={() => assistantOpenAtom.set(false)}
+				>
 					<Icon d={CLOSE} size={14} weight={1.6} />
 				</button>
 			</header>
@@ -305,11 +316,11 @@ export function Assistant() {
 						<>
 							<div class="assistant-hero">
 								<Orb size={168} mode={mode} voice={voice} halo />
-								<h2>Say it or type it.</h2>
-								<p>It works the page the way you would.</p>
+								<h2>{m.assistant_say_it_or_type_it()}</h2>
+								<p>{m.assistant_it_works_the_page_the()}</p>
 							</div>
 							<div class="assistant-try">
-								<span class="assistant-try-label">Try</span>
+								<span class="assistant-try-label">{m.assistant_try()}</span>
 								{TRY.map((t) => (
 									<button class="assistant-try-row" on:click={() => ask(t)}>
 										<span>{t}</span>
@@ -317,7 +328,7 @@ export function Assistant() {
 									</button>
 								))}
 								<p class="assistant-try-hint">
-									See Settings ›{' '}
+									{m.assistant_see_settings()}{' '}
 									<button
 										class="assistant-try-link"
 										on:click={() => {
@@ -325,9 +336,9 @@ export function Assistant() {
 											goView({ name: 'guide', from: view.name === 'guide' ? view.from : view })
 										}}
 									>
-										How this works
+										{m.assistant_how_this_works()}
 									</button>{' '}
-									for more suggestions.
+									{m.assistant_more_suggestions()}
 								</p>
 							</div>
 						</>
@@ -343,8 +354,8 @@ export function Assistant() {
 						>
 							{each(
 								messages,
-								(m) => (
-									<Message m={peek(m)} />
+								(item) => (
+									<Message message={peek(item)} />
 								),
 								'assistant.log',
 							)}
@@ -380,8 +391,8 @@ export function Assistant() {
 									class="assistant-input"
 									type="text"
 									model:value={draft}
-									placeholder="Ask or say…"
-									aria-label="Ask or say something"
+									placeholder={m.assistant_ask_or_say()}
+									aria-label={m.assistant_ask_or_say_something()}
 									on:keydown={(e) => {
 										if (isEnter(e)) send()
 									}}
@@ -389,8 +400,8 @@ export function Assistant() {
 								<button
 									class={() => 'assistant-mic' + (micOn() ? ' on' : '')}
 									aria-pressed={micOn}
-									aria-label={() => (micOn() ? 'Stop listening' : 'Talk')}
-									title={() => (micOn() ? 'Stop listening' : 'Talk')}
+									aria-label={() => (micOn() ? m.assistant_stop_listening() : m.assistant_talk())}
+									title={() => (micOn() ? m.assistant_stop_listening() : m.assistant_talk())}
 									on:click={toggleMic}
 								>
 									{keyed(micOn, (on) =>
@@ -408,17 +419,17 @@ export function Assistant() {
 									class="primary-btn assistant-connect"
 									on:click={() => settingsOpen.set(true)}
 								>
-									Connect a voice model
+									{m.assistant_connect_a_voice_model()}
 								</button>
 								<p class="assistant-connect-hint">
-									Needs a Gemini API key.{' '}
+									{m.assistant_needs_key()}{' '}
 									<a
 										class="assistant-try-link"
 										href="https://aistudio.google.com/apikey"
 										target="_blank"
 										rel="noopener noreferrer"
 									>
-										Get one at Google AI Studio
+										{m.assistant_get_one_at_google_ai()}
 									</a>
 								</p>
 							</>
@@ -440,11 +451,11 @@ export function Assistant() {
 				) : (
 					<button
 						class="assistant-launcher"
-						title="Ask or say something (⌘J)"
+						title={m.assistant_ask_or_say_something_j()}
 						on:click={() => assistantOpenAtom.set(true)}
 					>
 						<Orb size={26} still />
-						<span>Ask or say…</span>
+						<span>{m.assistant_ask_or_say()}</span>
 						<kbd class="key" aria-hidden="true">
 							⌘J
 						</kbd>

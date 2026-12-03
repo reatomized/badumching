@@ -24,20 +24,22 @@ import { AssistantSettings } from '#features/configure-assistant'
 import { applyDefaultPageCover } from '#features/cover'
 import { todoDrop } from '#features/edit-blocks'
 import { CalendarSettings } from '#features/import-meetings'
+import { m } from '#paraglide/messages.js'
+import { getLocale, setLocale, type Locale } from '#paraglide/runtime.js'
 import { isEnter, ACCENTS, isHexColor } from '#shared/lib'
 import { paletteAtom, panelRequestAtom } from '#shared/model'
 import { type View, goView, viewAtom } from '#shared/router'
 import { Icon, type IconName, each, keyed, when, follow, listen } from '#shared/ui'
 
 const THEMES: { id: Theme; label: string }[] = [
-	{ id: 'light', label: 'Light' },
-	{ id: 'system', label: 'Auto' },
-	{ id: 'dark', label: 'Dark' },
+	{ id: 'light', label: m.sidebar_light() },
+	{ id: 'system', label: m.sidebar_auto() },
+	{ id: 'dark', label: m.sidebar_dark() },
 ]
 
 const LOOKS: { id: Look; label: string }[] = [
-	{ id: 'clean', label: 'Clean' },
-	{ id: 'modern', label: 'Modern' },
+	{ id: 'clean', label: m.sidebar_clean() },
+	{ id: 'modern', label: m.sidebar_modern() },
 ]
 
 /** The dot beside "Logged in": green while the account syncs, red when the last sync failed. */
@@ -162,7 +164,7 @@ function BrandMark({ height = 40 }: { height?: number }) {
 			width={Math.round((height * 50) / 27)}
 			height={height}
 			role="img"
-			aria-label="badumching"
+			aria-label={m.sidebar_badumching()}
 		>
 			<svg:defs>
 				{/* One soft wash, the way the today card is lit: darkest at the left where the first beat sits, easing to the plain accent by the crash and a touch lighter at its far tip. */}
@@ -333,20 +335,20 @@ function FolderRow({ folder }: { folder: () => Folder }) {
 							on:keydown={(e) => (isEnter(e) || e.key === 'Escape') && renaming.set(false)}
 						/>
 					) : (
-						<span class="nav-text" title="Double-click to rename">
+						<span class="nav-text" title={m.sidebar_double_click_to_rename()}>
 							{() => folder().name}
 						</span>
 					),
 				)}
 				<button
 					class="remove folder-remove"
-					aria-label="Delete folder"
+					aria-label={m.sidebar_delete_folder()}
 					on:click={(e) => {
 						e.stopPropagation()
 						const n = pages().length
 						if (
 							n === 0 ||
-							confirm(`Delete folder “${folder().name}”? Its ${n} pages move back out.`)
+							confirm(m.sidebar_delete_folder_confirm({ name: folder().name, count: n }))
 						)
 							store.deleteFolder(id)
 					}}
@@ -358,7 +360,11 @@ function FolderRow({ folder }: { folder: () => Folder }) {
 				open,
 				() => (
 					<div class="folder-items row-drop" {...dropProps}>
-						{() => (pages().length === 0 ? <div class="folder-empty">Drag pages here</div> : null)}
+						{() =>
+							pages().length === 0 ? (
+								<div class="folder-empty">{m.sidebar_drag_pages_here()}</div>
+							) : null
+						}
 						{each(
 							pages,
 							(_, pageId) => (
@@ -378,12 +384,27 @@ function FolderRow({ folder }: { folder: () => Folder }) {
 type PanelKind = PageKind | 'folder'
 
 const PANEL_KINDS: { id: PanelKind; icon: IconName; label: string; desc: string }[] = [
-	{ id: 'doc', icon: 'doc', label: 'Page', desc: 'Write freely: text, lists & to-dos' },
-	{ id: 'journal', icon: 'journal', label: 'Journal', desc: 'Dated entries from a template' },
-	{ id: 'board', icon: 'board', label: 'Board', desc: 'Kanban columns & cards' },
-	{ id: 'gantt', icon: 'gantt', label: 'Gantt', desc: 'Tasks on a timeline' },
-	{ id: 'social', icon: 'social', label: 'Social', desc: 'Ideas and drafts over the month ahead' },
-	{ id: 'folder', icon: 'folder', label: 'Folder', desc: 'Group pages in the sidebar' },
+	{ id: 'doc', icon: 'doc', label: m.sidebar_page(), desc: m.sidebar_write_freely_text_lists_to() },
+	{
+		id: 'journal',
+		icon: 'journal',
+		label: m.sidebar_journal(),
+		desc: m.sidebar_dated_entries_from_a_template(),
+	},
+	{ id: 'board', icon: 'board', label: m.sidebar_board(), desc: m.sidebar_kanban_columns_cards() },
+	{ id: 'gantt', icon: 'gantt', label: m.sidebar_gantt(), desc: m.sidebar_tasks_on_a_timeline() },
+	{
+		id: 'social',
+		icon: 'social',
+		label: m.sidebar_social(),
+		desc: m.sidebar_ideas_and_drafts_over_the(),
+	},
+	{
+		id: 'folder',
+		icon: 'folder',
+		label: m.sidebar_folder(),
+		desc: m.sidebar_group_pages_in_the_sidebar(),
+	},
 ]
 
 function NewPage() {
@@ -440,7 +461,7 @@ function NewPage() {
 				on:click={() => (open() ? close() : openPanel())}
 			>
 				<Icon name="plus" />
-				New page
+				{m.sidebar_new_page()}
 			</button>
 			{when(
 				open,
@@ -461,7 +482,7 @@ function NewPage() {
 							}
 						}}
 					>
-						<div class="panel-title">New page</div>
+						<div class="panel-title">{m.sidebar_new_page()}</div>
 						<div class="panel-kinds">
 							{PANEL_KINDS.map((k) => (
 								<button
@@ -476,21 +497,23 @@ function NewPage() {
 						</div>
 						{/* The template is picked first; the name closes it out, and typing works straight away. */}
 						<label class="panel-name">
-							<span class="panel-name-hint">…let's give it a name</span>
+							<span class="panel-name-hint">{m.sidebar_lets_give_it_a_name()}</span>
 							<input
 								class="text-field panel-name-input"
 								ref={(el: HTMLInputElement) => queueMicrotask(() => el.focus())}
-								placeholder={() => (kind() === 'folder' ? 'Folder name' : 'Page name')}
+								placeholder={() =>
+									kind() === 'folder' ? m.sidebar_folder_name() : m.sidebar_page_name()
+								}
 								model:value={name}
 								on:keydown={(e) => isEnter(e) && create()}
 							/>
 						</label>
 						<div class="panel-foot">
 							<button class="ghost-btn" on:click={close}>
-								Cancel
+								{m.sidebar_cancel()}
 							</button>
 							<button class="primary-btn small" disabled={() => !name().trim()} on:click={create}>
-								Create
+								{m.sidebar_create()}
 							</button>
 						</div>
 					</div>
@@ -593,7 +616,7 @@ export function Sidebar() {
 		<div
 			class={() => 'settings-drawer' + (settingsClosing() ? ' closing' : '')}
 			role="dialog"
-			aria-label="Settings"
+			aria-label={m.sidebar_settings()}
 			ref={() => {
 				const stopDown = listen(document, 'mousedown', (e) => {
 					if (!(e.target as HTMLElement).closest('.settings-drawer, .settings-btn, .modal-overlay'))
@@ -626,7 +649,7 @@ export function Sidebar() {
 						return (
 							<div class="settings-group">
 								<div class="settings-signin">
-									<div class="panel-title">Sign in</div>
+									<div class="panel-title">{m.sidebar_sign_in()}</div>
 									<SignInForm
 										compact
 										onDone={() => signInOpen.set(false)}
@@ -640,9 +663,9 @@ export function Sidebar() {
 						return (
 							<div class="settings-group">
 								<button class="primary-btn sign-in-btn" on:click={() => signInOpen.set(true)}>
-									Sign in
+									{m.sidebar_sign_in()}
 								</button>
-								<span class="account-note">Sync across your devices</span>
+								<span class="account-note">{m.sidebar_sync_across_your_devices()}</span>
 							</div>
 						)
 					}
@@ -650,11 +673,14 @@ export function Sidebar() {
 						<div class="settings-group">
 							<button
 								class="ghost-btn account-btn"
-								title={() => (syncAtom().email ? `Signed in as ${syncAtom().email}` : 'Signed in')}
+								title={() => {
+									const email = syncAtom().email
+									return email ? m.sidebar_signed_in_as({ email }) : m.sidebar_signed_in()
+								}}
 								on:click={() => syncOpen.set(true)}
 							>
 								<span class={() => 'cal-dot' + SYNC_DOT[syncAtom().status]} />
-								Logged in
+								{m.sidebar_logged_in()}
 							</button>
 						</div>
 					)
@@ -662,7 +688,7 @@ export function Sidebar() {
 				'sidebar.account',
 			)}
 			<div class="settings-group">
-				<div class="panel-title">Help</div>
+				<div class="panel-title">{m.sidebar_help()}</div>
 				<button
 					class="nav-item quiet cal-link"
 					on:click={() => {
@@ -673,12 +699,12 @@ export function Sidebar() {
 					}}
 				>
 					<Icon name="book" />
-					<span class="nav-text">How this works</span>
+					<span class="nav-text">{m.sidebar_how_this_works()}</span>
 				</button>
 			</div>
 			<div class="settings-group">
-				<div class="panel-title">Appearance</div>
-				<div class="swatches" role="group" aria-label="Accent color">
+				<div class="panel-title">{m.sidebar_appearance()}</div>
+				<div class="swatches" role="group" aria-label={m.sidebar_accent_color()}>
 					{ACCENTS.map((a) => (
 						<button
 							class={() => 'swatch' + (settings().accent === a.id ? ' active' : '')}
@@ -691,11 +717,11 @@ export function Sidebar() {
 					<span
 						class={() => 'swatch custom' + (customAccent() ? ' active' : '')}
 						style={() => ({ background: customAccent() ? settings().accent : undefined })}
-						title="Custom color"
+						title={m.sidebar_custom_color()}
 					>
 						<input
 							type="color"
-							aria-label="Custom accent color"
+							aria-label={m.sidebar_custom_accent_color()}
 							prop:value={() =>
 								customAccent()
 									? settings().accent
@@ -706,31 +732,41 @@ export function Sidebar() {
 					</span>
 				</div>
 				<Seg
-					label="Look"
+					label={m.sidebar_look()}
 					options={LOOKS.map((l) => ({ ...l, class: 'look-' + l.id }))}
 					value={() => settings().look ?? 'clean'}
 					onPick={store.setLook}
 				/>
 				<Seg
-					label="Theme"
+					label={m.sidebar_theme()}
 					options={THEMES}
 					value={() => settings().theme}
 					onPick={store.setTheme}
 				/>
+				{/* The language stays on this device; switching reloads the page in it. */}
+				<Seg
+					label={m.sidebar_language()}
+					options={[
+						{ id: 'en' as Locale, label: m.language_en() },
+						{ id: 'ru' as Locale, label: m.language_ru() },
+					]}
+					value={getLocale}
+					onPick={(locale) => void setLocale(locale)}
+				/>
 			</div>
 			<div class="settings-group">
-				<div class="panel-title">Goal labels</div>
+				<div class="panel-title">{m.sidebar_goal_labels()}</div>
 				<Seg
-					label="How items show their goal"
+					label={m.sidebar_how_items_show_their_goal()}
 					options={GOAL_MARKERS}
 					value={() => goalMarkerOf(settings().goalMarker)}
 					onPick={store.setGoalMarker}
 				/>
 			</div>
 			<div class="settings-group">
-				<div class="panel-title">Capacity</div>
+				<div class="panel-title">{m.sidebar_capacity()}</div>
 				<label class="cap-row">
-					<span>Hours of work in a weekday</span>
+					<span>{m.sidebar_hours_of_work_in_a()}</span>
 					<input
 						class="cap-input"
 						type="number"
@@ -746,57 +782,61 @@ export function Sidebar() {
 				</label>
 			</div>
 			<div class="settings-group">
-				<div class="panel-title">Checked off</div>
+				<div class="panel-title">{m.sidebar_checked_off()}</div>
 				<Seg
-					label="Where a to-do goes when it is checked off"
+					label={m.sidebar_where_a_to_do_goes()}
 					options={[
-						{ id: 'stay', label: 'Stays put' },
-						{ id: 'top', label: 'Rises to the top' },
+						{ id: 'stay', label: m.sidebar_stays_put() },
+						{ id: 'top', label: m.sidebar_rises_to_the_top() },
 					]}
 					value={() => (settings().doneToTop ? 'top' : 'stay')}
 					onPick={(v) => store.setDoneToTop(v === 'top')}
 				/>
 			</div>
 			<div class="settings-group">
-				<div class="panel-title">Meeting times</div>
+				<div class="panel-title">{m.sidebar_meeting_times()}</div>
 				<Seg
-					label="Whether imported meetings show their time"
+					label={m.sidebar_whether_imported_meetings_show_their()}
 					options={[
-						{ id: 'shown', label: 'Shown' },
-						{ id: 'hidden', label: 'Hidden' },
+						{ id: 'shown', label: m.sidebar_shown() },
+						{ id: 'hidden', label: m.sidebar_hidden() },
 					]}
 					value={() => (settings().hideMeetingTimes ? 'hidden' : 'shown')}
 					onPick={(v) => store.setHideMeetingTimes(v === 'hidden')}
 				/>
 			</div>
 			<div class="settings-group">
-				<div class="panel-title">Connections</div>
+				<div class="panel-title">{m.sidebar_connections()}</div>
 				<button class="nav-item quiet cal-link" on:click={() => calOpen.set(true)}>
 					<Icon name="sync" />
-					<span class="nav-text">Calendar sync</span>
+					<span class="nav-text">{m.sidebar_calendar_sync()}</span>
 					<span class="cal-provider">
 						<span class={() => 'cal-dot' + (settings().calendar ? ' on' : '')} />
 						{() => {
 							const c = settings().calendar
-							return c ? (c.provider === 'google' ? 'Google' : 'Outlook') : 'Off'
+							return c
+								? c.provider === 'google'
+									? m.sidebar_google()
+									: m.sidebar_outlook()
+								: m.sidebar_off()
 						}}
 					</span>
 				</button>
 				<button class="nav-item quiet cal-link" on:click={() => geminiOpen.set(true)}>
 					<Icon name="sparkles" />
-					<span class="nav-text">Voice &amp; chat</span>
+					<span class="nav-text">{m.sidebar_voice_chat()}</span>
 					<span class="cal-provider">
 						<span class={() => 'cal-dot' + (settings().geminiKey ? ' on' : '')} />
-						{() => (settings().geminiKey ? 'Gemini' : 'Off')}
+						{() => (settings().geminiKey ? m.sidebar_gemini() : m.sidebar_off())}
 					</span>
 				</button>
 			</div>
 			<div class="settings-group">
 				<button class="ghost-btn drawer-close" on:click={closeSettings}>
-					Close settings
+					{m.sidebar_close_settings()}
 				</button>
-				<span class="settings-build" title="When the build running here was made">
-					Build {buildLabel()}
+				<span class="settings-build" title={m.sidebar_when_the_build_running_here()}>
+					{m.sidebar_build({ build: buildLabel() })}
 				</span>
 			</div>
 		</div>
@@ -808,7 +848,7 @@ export function Sidebar() {
 				<BrandMark />
 				<button
 					class="menu-toggle"
-					aria-label={() => (menuOpen() ? 'Close menu' : 'Open menu')}
+					aria-label={() => (menuOpen() ? m.sidebar_close_menu() : m.sidebar_open_menu())}
 					aria-expanded={menuOpen}
 					on:click={() => menuOpen.set(!menuOpen())}
 				>
@@ -841,7 +881,7 @@ export function Sidebar() {
 					<nav class="nav">
 						<NavItem view={{ name: 'week' }} dropLoc={{ kind: 'day', day: 'notes' }}>
 							<Icon name="week" />
-							<span class="nav-text">This Week</span>
+							<span class="nav-text">{m.sidebar_this_week()}</span>
 						</NavItem>
 						<button
 							class="nav-item quiet search-btn"
@@ -852,7 +892,7 @@ export function Sidebar() {
 							}}
 						>
 							<Icon name="search" />
-							<span class="nav-text">Search</span>
+							<span class="nav-text">{m.sidebar_search()}</span>
 							<kbd class="nav-kbd" aria-hidden="true">
 								⌘K
 							</kbd>
@@ -869,7 +909,7 @@ export function Sidebar() {
 								if (id) store.moveSidebarItem(id, undefined, 0)
 							}}
 						>
-							Pages
+							{m.sidebar_pages()}
 						</div>
 						<div class="page-tree row-drop" {...treeDrop}>
 							{each(
@@ -896,7 +936,7 @@ export function Sidebar() {
 							<span class={() => 'caret' + (archiveOpen() ? ' open' : '')}>
 								<Icon name="chevron" className="" />
 							</span>
-							<span class="nav-text">Weekly Archive</span>
+							<span class="nav-text">{m.sidebar_weekly_archive()}</span>
 							{() =>
 								archive().length > 0 ? <span class="nav-count">{archive().length}</span> : null
 							}
@@ -907,7 +947,7 @@ export function Sidebar() {
 								<div class="folder-items">
 									{() =>
 										archive().length === 0 ? (
-											<div class="folder-empty">Nothing archived yet</div>
+											<div class="folder-empty">{m.sidebar_nothing_archived_yet()}</div>
 										) : null
 									}
 									{each(
@@ -915,7 +955,7 @@ export function Sidebar() {
 										(week, id) => (
 											<NavItem view={{ name: 'archive', weekId: id }}>
 												<span class="nav-text">
-													{() => `Week of ${formatWeekShort(week().start)}`}
+													{() => m.week_title({ date: formatWeekShort(week().start) })}
 												</span>
 											</NavItem>
 										),
@@ -937,7 +977,7 @@ export function Sidebar() {
 							on:click={toggleSettings}
 						>
 							<Icon name="gear" />
-							<span class="nav-text">Settings</span>
+							<span class="nav-text">{m.sidebar_settings()}</span>
 						</button>
 					</footer>
 					{when(settingsOpen, drawer, 'sidebar.drawer')}

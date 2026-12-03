@@ -1,0 +1,311 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"page_find_or_create_a_tag": "Find or create a tag…",
+	"page_change_color": "Change color",
+	"page_click_to_toggle_double_click": "Click to toggle · double-click to rename",
+	"page_wk": "/wk",
+	"page_posts_a_week": "Posts a week",
+	"page_delete_tag": "Delete tag",
+	"page_find_a_card": "Find a card…",
+	"page_find_a_card_2": "Find a card",
+	"page_card_template": "Card template",
+	"page_every_card_shows_these_fields": "Every card shows these fields.",
+	"page_field_name": "Field name",
+	"page_delete_field": "Delete field",
+	"page_card": "Card",
+	"page_close": "Close",
+	"page_untitled_card": "Untitled card",
+	"page_notes": "Notes",
+	"page_move_to": "Move to",
+	"page_columns": "Columns",
+	"page_open_the_card_for_notes": "Open the card for notes and more (⌘↩)",
+	"page_column_name": "Column name",
+	"page_delete_column": "Delete column",
+	"page_new_card": "+ New card",
+	"page_text": "Text",
+	"page_heading_1": "Heading 1",
+	"page_heading_2": "Heading 2",
+	"page_bulleted_list": "Bulleted list",
+	"page_numbered_list": "Numbered list",
+	"page_to_do": "To-do",
+	"page_toggle_list": "Toggle list",
+	"page_goal": "Goal",
+	"page_align_left": "Align left",
+	"page_align_center": "Align center",
+	"page_align_right": "Align right",
+	"page_formatting": "Formatting",
+	"page_paragraph_style": "Paragraph style",
+	"page_code": "Code",
+	"page_link_k": "Link (⌘K)",
+	"page_text_colour": "Text colour",
+	"page_insert_a_photo": "Insert a photo",
+	"page_insert_a_table": "Insert a table",
+	"page_insert_a_divider_or_type": "Insert a divider (or type ---)",
+	"page_paste_or_type_a_link": "Paste or type a link",
+	"page_a": "A",
+	"page_photo": "Photo",
+	"page_table": "Table",
+	"page_divider": "Divider",
+	"page_calendar": "Calendar",
+	"page_remove": "Remove",
+	"page_task_name": "Task name",
+	"page_change_dates": "Change dates",
+	"page_today": "Today",
+	"page_no_tasks_yet_add_one": "No tasks yet. Add one, then drag its bar to schedule it.",
+	"page_add_a_takeaway": "+ Add a takeaway",
+	"page_start": "Start",
+	"page_end": "End",
+	"page_done": "Done",
+	"page_change_date": "Change date",
+	"page_delete_entry": "Delete entry",
+	"page_entry_template": "Entry template",
+	"page_every_new_entry_starts_as": "Every new entry starts as a copy of these blocks.",
+	"page_no_entries_yet_hit_new": "No entries yet — hit “New entry” to write today’s.",
+	"page_page_name": "Page name",
+	"page_to_dos_on_the_week": "To-dos on the week with a goal, over all of them",
+	"page_add_cover": "Add cover",
+	"page_new_entry": "New entry",
+	"page_delete_page": "Delete page",
+	"page_tomorrow": "Tomorrow",
+	"page_next_day_with_room": "Next day with room",
+	"page_pick_a_date": "Pick a date…",
+	"page_another_date": "Another date",
+	"page_platforms": "Platforms",
+	"page_platform": "+ Platform",
+	"page_open_to_think_it_through": "Open to think it through (⌘↩) · drag the card to a day, or between the lanes",
+	"page_yes_mark_as_posted": "Yes, mark as posted",
+	"page_yes_it_went_out": "Yes, it went out",
+	"page_no_move_it": "No, move it",
+	"page_no_move_it_to_another": "No, move it to another day or back to a lane",
+	"page_posts_still_unconfirmed": "Posts still unconfirmed",
+	"page_did_these_go_out": "Did these go out?",
+	"page_still_a_draft_when_its": "Still a draft when its day passed",
+	"page_copy_the_post_and_its": "Copy the post and its notes as text",
+	"page_days_this_week": "Days this week",
+	"page_back_to_the_lanes_as": "Back to the lanes, as an idea or a draft",
+	"page_post": "+ Post",
+	"page_ideas_or_drafts": "Ideas or drafts",
+	"page_previous_week": "Previous week",
+	"page_next_week": "Next week",
+	"page_how_much_of_the_calendar": "How much of the calendar to show",
+	"page_back_to_drafts": "Back to Drafts",
+	"page_back_to_ideas": "Back to Ideas",
+	"page_take_off_the_calendar": "Take off the calendar",
+	"page_this_week": "This week",
+	"page_idea": "Idea",
+	"page_draft": "Draft",
+	"page_scheduled": "Scheduled",
+	"page_week": "Week",
+	"page_month": "Month",
+	"page_no_cards_match": "No cards match.",
+	"page_no_other_cards_on_this": "No other cards on this board yet.",
+	"page_date": "Date",
+	"page_person": "Person",
+	"page_tags": "Tags",
+	"page_estimate": "Estimate",
+	"page_depends_on": "Depends on",
+	"page_add_a_line": "+ Add a line",
+	"page_anything_else_notes_links_a": "Anything else: notes, links, a checklist…",
+	"page_hide_card_template": "Hide card template",
+	"page_edit_card_template": "Edit card template",
+	"page_new_column": "New column",
+	"page_image": "Image",
+	"page_bold_b": "Bold (⌘B)",
+	"page_italic_i": "Italic (⌘I)",
+	"page_underline_u": "Underline (⌘U)",
+	"page_strikethrough": "Strikethrough",
+	"page_this_page_has_its_calendar": "This page has its calendar; dated items show on it",
+	"page_insert_a_calendar_or_type": "Insert a calendar (or type /calendar)",
+	"page_update": "Update",
+	"page_link": "Link",
+	"page_plan_for": "Plan for",
+	"page_workback_of": "Workback of",
+	"page_delete_this_entry": "Delete this entry?",
+	"page_hide_entry_template": "Hide entry template",
+	"page_edit_entry_template": "Edit entry template",
+	"page_page": "Page",
+	"page_journal": "Journal",
+	"page_board": "Board",
+	"page_gantt": "Gantt",
+	"page_social": "Social",
+	"page_goals": "Goals",
+	"page_items_elsewhere_link_to_the": "Items elsewhere link to the Goal blocks on this page",
+	"page_let_items_link_to_the": "Let items link to the Goal blocks on this page, alongside any other goals page",
+	"page_stop_using_for_goals": "Stop using for goals",
+	"page_use_for_goals": "Use for goals",
+	"page_change_status": "Change status",
+	"page_idea_or_draft": "Idea or draft",
+	"page_pencilled_onto_which_has_passed": "Pencilled onto {fmtLong}, which has passed: did it go out?",
+	"page_pencilled_onto": "Pencilled onto {fmtLong}",
+	"page_still_a_draft_and_its": "Still a draft, and its day has passed",
+	"page_scheduled_and_its_day_has": "Scheduled, and its day has passed",
+	"page_draft_did_it_go_out": "Draft · did it go out?",
+	"page_did_it_go_out": "Did it go out?",
+	"page_untitled_post": "Untitled post",
+	"page_yes_mark_it_as_posted": "Yes, mark it as posted",
+	"page_yes_mark_both_as_posted": "Yes, mark both as posted",
+	"page_yes_mark_all_as_posted": "Yes, mark all as posted",
+	"page_copied": "Copied",
+	"page_copy": "Copy",
+	"page_post_2": "Post",
+	"page_think_it_through_the_angle": "Think it through: the angle, the hook, a draft, links…",
+	"page_put_on": "Put on",
+	"page_ideas": "Ideas",
+	"page_drafts": "Drafts",
+	"page_add_an_idea": "+ Add an idea",
+	"page_add_a_draft": "+ Add a draft",
+	"page_per_week": "Per week",
+	"page_stage_idea": "Idea",
+	"page_stage_draft": "Draft",
+	"page_stage_scheduled": "Scheduled",
+	"page_stage_posted": "Posted",
+	"page_open_named": "Open {name}",
+	"page_untitled_idea": "Untitled idea",
+	"page_notes_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} note",
+				"countPlural=other": "{count} notes"
+			}
+		}
+	],
+	"page_to_confirm": "{count} to confirm",
+	"page_pencilled": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} pencilled onto a day",
+				"countPlural=other": "{count} pencilled onto days"
+			}
+		}
+	],
+	"page_tally": "{platform}: {count} scheduled or posted this week",
+	"page_tally_target": "{platform}: {count} scheduled or posted this week, aiming for {target}",
+	"page_tally_of": " of {target}",
+	"page_lane_ideas": "Ideas",
+	"page_lane_drafts": "Drafts",
+	"page_task_dates": "Dates for {name}",
+	"page_task_fallback": "task",
+	"page_task_after": "After {tasks}",
+	"page_days_count": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} day",
+				"countPlural=other": "{count} days"
+			}
+		}
+	],
+	"page_delete_task": "Delete {name}",
+	"page_plan_from": "from {date}",
+	"page_plan_due": "due {date}",
+	"page_board_deleted": "a board since deleted",
+	"page_working_days": "working days",
+	"page_add_task": "+ Add task",
+	"page_notes_takeaways": "Notes & takeaways",
+	"page_overdue": " · overdue",
+	"page_due_today": " · today",
+	"page_tag_target": "{tag} posts a week",
+	"page_delete_tag_confirm": "Delete the “{tag}” tag everywhere on this board?",
+	"page_tag_create": "Create “{name}”",
+	"page_estimate_placeholder": "{field} (days)",
+	"page_delete_column_confirm": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete “{name}” and its card?",
+				"countPlural=other": "Delete “{name}” and its {count} cards?"
+			}
+		}
+	],
+	"page_add_column": "+ Add column",
+	"page_social_ideas": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} idea",
+				"countPlural=other": "{count} ideas"
+			}
+		}
+	],
+	"page_social_drafts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} draft",
+				"countPlural=other": "{count} drafts"
+			}
+		}
+	],
+	"page_social_posts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} post",
+				"countPlural=other": "{count} posts"
+			}
+		}
+	],
+	"page_goal_alignment": "This week · {linked} of {total} items on a goal",
+	"page_table_size": "{columns} columns by {rows} rows",
+	"page_draft_2": "draft",
+	"page_delete_with_entries": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete “{name}” and its {count} entry?",
+				"countPlural=other": "Delete “{name}” and its {count} entries?"
+			}
+		}
+	],
+	"page_delete_with_cards": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete “{name}” and its {count} card?",
+				"countPlural=other": "Delete “{name}” and its {count} cards?"
+			}
+		}
+	],
+	"page_delete_with_tasks": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete “{name}” and its {count} task?",
+				"countPlural=other": "Delete “{name}” and its {count} tasks?"
+			}
+		}
+	],
+	"page_delete_with_posts": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete “{name}” and its {count} post?",
+				"countPlural=other": "Delete “{name}” and its {count} posts?"
+			}
+		}
+	],
+	"page_delete_with_items": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Delete “{name}” and its {count} item?",
+				"countPlural=other": "Delete “{name}” and its {count} items?"
+			}
+		}
+	],
+	"page_open_count": "{count} open"
+}

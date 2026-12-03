@@ -1,3 +1,4 @@
+import { m } from '#paraglide/messages.js'
 /**
  * `rule` is a divider: a line across the page with no text of its own. `calendar` is a month
  * calendar dropped into a page: it holds no text either, and shows the page's dated items (its
@@ -107,12 +108,12 @@ export interface CalendarConfig {
 export const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'weekend', 'notes'] as const
 export type DayKey = (typeof DAY_KEYS)[number]
 
-export const WEEKDAYS: { key: DayKey; label: string; offset: number }[] = [
-	{ key: 'mon', label: 'Monday', offset: 0 },
-	{ key: 'tue', label: 'Tuesday', offset: 1 },
-	{ key: 'wed', label: 'Wednesday', offset: 2 },
-	{ key: 'thu', label: 'Thursday', offset: 3 },
-	{ key: 'fri', label: 'Friday', offset: 4 },
+export const WEEKDAYS: { key: DayKey; label: string; short: string; offset: number }[] = [
+	{ key: 'mon', label: m.week_day_monday(), short: m.week_short_monday(), offset: 0 },
+	{ key: 'tue', label: m.week_day_tuesday(), short: m.week_short_tuesday(), offset: 1 },
+	{ key: 'wed', label: m.week_day_wednesday(), short: m.week_short_wednesday(), offset: 2 },
+	{ key: 'thu', label: m.week_day_thursday(), short: m.week_short_thursday(), offset: 3 },
+	{ key: 'fri', label: m.week_day_friday(), short: m.week_short_friday(), offset: 4 },
 ]
 
 export interface Week {
@@ -211,10 +212,10 @@ export type Look = 'clean' | 'modern'
 export type GoalMarker = 'tag' | 'plain' | 'dot' | 'none'
 
 export const GOAL_MARKERS: { id: GoalMarker; label: string }[] = [
-	{ id: 'tag', label: 'Tag' },
-	{ id: 'plain', label: 'Plain' },
-	{ id: 'dot', label: 'Dot' },
-	{ id: 'none', label: 'None' },
+	{ id: 'tag', label: m.goals_marker_tag() },
+	{ id: 'plain', label: m.goals_marker_plain() },
+	{ id: 'dot', label: m.goals_marker_dot() },
+	{ id: 'none', label: m.goals_marker_none() },
 ]
 
 /** The saved marker, or the default for anything unset or retired (the old "eyebrow" style). */

@@ -1,0 +1,40 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"meetings_calendar_sync": "Синхронизация календаря",
+	"meetings_provider": "Сервис",
+	"meetings_oauth_client_id": "OAuth client ID",
+	"meetings_each_monday_this_weeks_meetings": "Каждый понедельник встречи этой недели попадают в дела своего дня.",
+	"meetings_google": "Google",
+	"meetings_outlook": "Outlook",
+	"meetings_disconnect": "Отключить",
+	"meetings_cancel": "Отмена",
+	"meetings_import_from_a_screenshot": "Импорт со скриншота",
+	"meetings_anthropic_api_key": "Ключ Anthropic API",
+	"meetings_sk_ant": "sk-ant-…",
+	"meetings_up_to_date": "всё актуально",
+	"meetings_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "импортирована {count} встреча",
+				"countPlural=few": "импортированы {count} встречи",
+				"countPlural=many": "импортировано {count} встреч",
+				"countPlural=other": "импортировано {count} встречи"
+			}
+		}
+	],
+	"meetings_failed": "не удалось импортировать: {message}",
+	"meetings_screenshot_unreadable": "не удалось прочитать скриншот",
+	"meetings_screenshot_none": "на скриншоте нет встреч",
+	"meetings_screenshot_key_rejected": "ключ API не принят — проверьте его в «Импорт со скриншота»",
+	"meetings_the_current_url_is": "Текущий адрес:",
+	"meetings_connect_import": "Подключить и импортировать",
+	"meetings_drop_in_a_screenshot_of": "Добавьте скриншот своего календаря, и Claude разложит встречи по дням недели. Нужен ваш собственный ключ Anthropic API — он хранится только на этом устройстве, а скриншот уходит только в Anthropic API. Каждый импорт стоит несколько центов.",
+	"meetings_create_one_at_console_anthropic": "Создайте ключ на console.anthropic.com → API keys. Чтобы стереть его, сохраните здесь пустой ключ.",
+	"meetings_save_choose_screenshot": "Сохранить и выбрать скриншот",
+	"meetings_help_google": "В Google Cloud Console создайте OAuth Client ID (тип «Web application»), добавьте адрес этого приложения как разрешённый JavaScript origin и включите Google Calendar API. Вставьте client ID сюда.",
+	"meetings_help_outlook": "В Azure Portal зарегистрируйте приложение, добавьте платформу Single-page application с адресом этого приложения как redirect URI и выдайте делегированное право Calendars.Read. Вставьте сюда Application (client) ID.",
+	"meetings_no_title": "(без названия)",
+	"meetings_something_wrong": "что-то пошло не так"
+}

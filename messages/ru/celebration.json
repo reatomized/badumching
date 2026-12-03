@@ -1,0 +1,13 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"celebration_week_completed": "Неделя завершена",
+	"celebration_dismiss_celebration": "Закрыть поздравление",
+	"celebration_look_at_what_you_made": "Посмотрите, что у вас получилось",
+	"celebration_a_week_of_little_steps": "Неделя маленьких шагов. Есть чем гордиться.",
+	"celebration_another_little_hooray": "Ещё одно маленькое ура ↗",
+	"celebration_things_done": "дел сделано.",
+	"celebration_sound_on": "Звук включён",
+	"celebration_sound_off": "Звук выключен",
+	"celebration_haptics_on": "Вибрация включена",
+	"celebration_haptics_off": "Вибрация выключена"
+}

@@ -1,5 +1,6 @@
 import { atom, computed, wrap } from '@reatom/core'
 
+import { m } from '#paraglide/messages.js'
 import { keyed, when } from '#shared/ui'
 
 import { dismissHandoff, handoffCode, releaseSession, syncAtom } from '../model/sync'
@@ -34,26 +35,26 @@ export function HandoffSheet() {
 						releaseSession()
 					}
 					return (
-						<div class="handoff" role="dialog" aria-label="Hand the sign-in to the app">
-							<h2 class="handoff-title">Signed in here, in the browser</h2>
+						<div class="handoff" role="dialog" aria-label={m.account_hand_the_sign_in_to()}>
+							<h2 class="handoff-title">{m.account_signed_in_here_in_the()}</h2>
 							{keyed(stage, (s) => {
 								if (s === 'ready') {
 									return (
 										<>
 											<p class="handoff-text">
-												If you use badumching from your Home Screen, hand this sign-in to it: copy
-												the code, open the app, tap <strong>Sign in</strong> and paste it there.
+												{m.account_if_you_use_badumching_from()}{' '}
+												<strong>{m.account_sign_in()}</strong> {m.account_and_paste_it_there()}
 											</p>
 											<div class="handoff-actions">
 												<button class="ghost-btn" on:click={dismissHandoff}>
-													Stay in the browser
+													{m.account_stay_in_the_browser()}
 												</button>
 												<button
 													class="primary-btn"
 													disabled={() => !code()}
 													on:click={() => void copy()}
 												>
-													Copy sign-in code
+													{m.account_copy_sign_in_code()}
 												</button>
 											</div>
 										</>
@@ -63,12 +64,13 @@ export function HandoffSheet() {
 									return (
 										<>
 											<p class="handoff-text">
-												Copied. Open the app from your Home Screen, tap <strong>Sign in</strong>,
-												and paste. This tab has let go of the sign-in so the app can keep it.
+												{m.account_copied_open_the_app_from()}{' '}
+												<strong>{m.account_sign_in()}</strong>
+												{m.account_and_paste_this_tab_has()}
 											</p>
 											<div class="handoff-actions">
 												<button class="ghost-btn" on:click={dismissHandoff}>
-													Done
+													{m.account_done()}
 												</button>
 											</div>
 										</>
@@ -77,8 +79,8 @@ export function HandoffSheet() {
 								return (
 									<>
 										<p class="handoff-text">
-											Copying was blocked here. Select the code, copy it yourself, then paste it
-											under <strong>Sign in</strong> in the app.
+											{m.account_copying_was_blocked_here_select()}{' '}
+											<strong>{m.account_sign_in()}</strong> {m.account_in_the_app()}
 										</p>
 										<input
 											class="text-field handoff-code"
@@ -88,7 +90,7 @@ export function HandoffSheet() {
 										/>
 										<div class="handoff-actions">
 											<button class="ghost-btn" on:click={dismissHandoff}>
-												Stay in the browser
+												{m.account_stay_in_the_browser()}
 											</button>
 											<button
 												class="primary-btn"
@@ -97,7 +99,7 @@ export function HandoffSheet() {
 													dismissHandoff()
 												}}
 											>
-												I’ve copied it
+												{m.account_ive_copied_it()}
 											</button>
 										</div>
 									</>

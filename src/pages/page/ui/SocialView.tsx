@@ -35,6 +35,8 @@ import {
 	DropLine,
 	todoDrop,
 } from '#features/edit-blocks'
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { multilineText, plainText } from '#shared/lib'
 import { dismissable, Modal, each, keyed, when } from '#shared/ui'
 
@@ -46,16 +48,16 @@ const NONE: Block[] = []
 /** The month ahead: this week and the four after it. */
 const WEEKS_AHEAD = 5
 
-const fmt = (d: Date) => d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+const fmt = (d: Date) => d.toLocaleDateString(getLocale(), { month: 'short', day: 'numeric' })
 /** "Wed, Sep 23": a day named well enough to pick from a list. */
 const fmtDay = (iso: string) =>
-	parseISODate(iso).toLocaleDateString(undefined, {
+	parseISODate(iso).toLocaleDateString(getLocale(), {
 		weekday: 'short',
 		month: 'short',
 		day: 'numeric',
 	})
 const fmtLong = (iso: string) =>
-	parseISODate(iso).toLocaleDateString(undefined, {
+	parseISODate(iso).toLocaleDateString(getLocale(), {
 		weekday: 'long',
 		month: 'short',
 		day: 'numeric',
@@ -148,13 +150,15 @@ function ReschedulePop({
 		onClose()
 	}
 	const options = [
-		{ label: 'Today', date: today },
-		{ label: 'Tomorrow', date: tomorrow },
-		...(room !== today && room !== tomorrow ? [{ label: 'Next day with room', date: room }] : []),
+		{ label: m.page_today(), date: today },
+		{ label: m.page_tomorrow(), date: tomorrow },
+		...(room !== today && room !== tomorrow
+			? [{ label: m.page_next_day_with_room(), date: room }]
+			: []),
 	]
 	return (
-		<div class="resched-pop" role="menu" aria-label="Move to">
-			<div class="pop-head">Move to</div>
+		<div class="resched-pop" role="menu" aria-label={m.page_move_to()}>
+			<div class="pop-head">{m.page_move_to()}</div>
 			{options.map((o) => (
 				<button class="pop-item" role="menuitem" on:click={() => moveTo(o.date)}>
 					<span>{o.label}</span>
@@ -162,21 +166,21 @@ function ReschedulePop({
 				</button>
 			))}
 			<label class="pop-item pop-date">
-				<span>Pick a date…</span>
+				<span>{m.page_pick_a_date()}</span>
 				<input
 					type="date"
 					class="idea-date"
-					aria-label="Another date"
+					aria-label={m.page_another_date()}
 					min={today}
 					on:change={(e) => e.currentTarget.value && moveTo(e.currentTarget.value)}
 				/>
 			</label>
 			<hr class="pop-rule" />
 			<button class="pop-item" role="menuitem" on:click={() => toLane('draft')}>
-				Back to Drafts
+				{m.page_back_to_drafts()}
 			</button>
 			<button class="pop-item" role="menuitem" on:click={() => toLane('idea')}>
-				Back to Ideas
+				{m.page_back_to_ideas()}
 			</button>
 		</div>
 	)
@@ -225,7 +229,11 @@ function PostMeta({
 	return (
 		<>
 			<div class="post-meta tags-field">
-				<button class="tags-value post-tags" title="Platforms" on:click={() => open.set(!open())}>
+				<button
+					class="tags-value post-tags"
+					title={m.page_platforms()}
+					on:click={() => open.set(!open())}
+				>
 					{() => {
 						const tags = list().tags ?? []
 						const chosen = ids()
@@ -238,7 +246,7 @@ function PostMeta({
 								</span>
 							))
 						) : (
-							<span class="cf-placeholder">+ Platform</span>
+							<span class="cf-placeholder">{m.page_platform()}</span>
 						)
 					}}
 				</button>
@@ -249,7 +257,7 @@ function PostMeta({
 					return (
 						<button
 							class={'post-status ' + s}
-							title={onCalendar ? 'Change status' : 'Idea or draft'}
+							title={onCalendar ? m.page_change_status() : m.page_idea_or_draft()}
 							on:click={() => setFields({ [STATUS_FIELD]: nextStage(stage, onCalendar) })}
 						>
 							<span class="post-status-dot" aria-hidden="true" />
@@ -262,8 +270,8 @@ function PostMeta({
 						class={() => 'post-day' + (state() === 'lapsed' ? ' past' : '')}
 						title={() =>
 							state() === 'lapsed'
-								? `Pencilled onto ${fmtLong(loc.date)}, which has passed: did it go out?`
-								: `Pencilled onto ${fmtLong(loc.date)}`
+								? m.page_pencilled_onto_which_has_passed({ fmtLong: fmtLong(loc.date) })
+								: m.page_pencilled_onto({ fmtLong: fmtLong(loc.date) })
 						}
 					>
 						<IconDay />
@@ -273,15 +281,15 @@ function PostMeta({
 				{onOpen ? (
 					<button
 						class={() => 'post-open' + (block().children?.length ? ' has-notes' : '')}
-						title="Open to think it through (⌘↩) · drag the card to a day, or between the lanes"
-						aria-label={() => `Open ${plainText(block().text) || 'Untitled idea'}`}
+						title={m.page_open_to_think_it_through()}
+						aria-label={() =>
+							m.page_open_named({ name: plainText(block().text) || m.page_untitled_idea() })
+						}
 						on:click={onOpen}
 					>
 						{() => {
 							const n = block().children?.length ?? 0
-							return n ? (
-								<span class="post-notes">{`${n} ${n === 1 ? 'note' : 'notes'}`}</span>
-							) : null
+							return n ? <span class="post-notes">{m.page_notes_count({ count: n })}</span> : null
 						}}
 						<IconOpen />
 					</button>
@@ -305,26 +313,28 @@ function PostMeta({
 									class={() => 'post-status ' + state()}
 									title={() =>
 										state() === 'lapsed'
-											? 'Still a draft, and its day has passed'
-											: 'Scheduled, and its day has passed'
+											? m.page_still_a_draft_and_its()
+											: m.page_scheduled_and_its_day_has()
 									}
 								>
 									<span class="post-status-dot" aria-hidden="true" />
-									{() => (state() === 'lapsed' ? 'Draft · did it go out?' : 'Did it go out?')}
+									{() =>
+										state() === 'lapsed' ? m.page_draft_did_it_go_out() : m.page_did_it_go_out()
+									}
 								</span>
 								<span class="post-acts">
 									<button
 										class="post-act ok"
-										aria-label="Yes, mark as posted"
-										title="Yes, it went out"
+										aria-label={m.page_yes_mark_as_posted()}
+										title={m.page_yes_it_went_out()}
 										on:click={() => setFields({ [STATUS_FIELD]: 'posted' })}
 									>
 										<IconCheck />
 									</button>
 									<button
 										class="post-act"
-										aria-label="No, move it"
-										title="No, move it to another day or back to a lane"
+										aria-label={m.page_no_move_it()}
+										title={m.page_no_move_it_to_another()}
 										aria-expanded={resched}
 										on:click={() => resched.set(!resched())}
 									>
@@ -360,26 +370,26 @@ function ConfirmPill({ list }: { list: Computed<List> }) {
 					<div class="confirm-wrap" ref={(el: HTMLElement) => dismissable(el, open)}>
 						<button class="confirm-pill" aria-expanded={open} on:click={() => open.set(!open())}>
 							<span class="status-ring" aria-hidden="true" />
-							{() => `${late().length} to confirm`}
+							{() => m.page_to_confirm({ count: late().length })}
 						</button>
 						{when(open, () => (
-							<div class="confirm-pop" role="dialog" aria-label="Posts still unconfirmed">
-								<div class="pop-head">Did these go out?</div>
+							<div class="confirm-pop" role="dialog" aria-label={m.page_posts_still_unconfirmed()}>
+								<div class="pop-head">{m.page_did_these_go_out()}</div>
 								{() => {
 									const today = todayISO()
 									return late().map((p) => (
 										<div class="confirm-row">
 											<span class="when">{fmtDay(p.date ?? '')}</span>
-											<span class="what">{plainText(p.block.text) || 'Untitled post'}</span>
+											<span class="what">{plainText(p.block.text) || m.page_untitled_post()}</span>
 											<span class="confirm-end">
 												{stateOf(p.block, p.date ?? today, today) === 'lapsed' ? (
-													<span class="confirm-note" title="Still a draft when its day passed">
-														draft
+													<span class="confirm-note" title={m.page_still_a_draft_when_its()}>
+														{m.page_draft_2()}
 													</span>
 												) : null}
 												<button
 													class="post-act ok"
-													aria-label="Yes, mark as posted"
+													aria-label={m.page_yes_mark_as_posted()}
 													on:click={() => confirm([{ id: p.block.id, loc: p.loc }])}
 												>
 													<IconCheck />
@@ -399,10 +409,10 @@ function ConfirmPill({ list }: { list: Computed<List> }) {
 									{() => {
 										const n = late().length
 										return n === 1
-											? 'Yes, mark it as posted'
+											? m.page_yes_mark_it_as_posted()
 											: n === 2
-												? 'Yes, mark both as posted'
-												: 'Yes, mark all as posted'
+												? m.page_yes_mark_both_as_posted()
+												: m.page_yes_mark_all_as_posted()
 									}}
 								</button>
 							</div>
@@ -427,7 +437,7 @@ function CopyPost({ block }: { block: Computed<Block> }) {
 	return (
 		<button
 			class="ghost-btn subtle idea-copy"
-			title="Copy the post and its notes as text"
+			title={m.page_copy_the_post_and_its()}
 			on:click={() => {
 				void navigator.clipboard.writeText(postText(block())).then(
 					wrap(() => {
@@ -440,7 +450,7 @@ function CopyPost({ block }: { block: Computed<Block> }) {
 				)
 			}}
 		>
-			{() => (copied() ? 'Copied' : 'Copy')}
+			{() => (copied() ? m.page_copied() : m.page_copy())}
 		</button>
 	)
 }
@@ -477,7 +487,7 @@ function IdeaModal({
 	return (
 		<Modal
 			className="modal-overlay idea-overlay"
-			label={peek(placed).date ? 'Post' : 'Idea'}
+			label={peek(placed).date ? m.page_post_2() : m.page_idea()}
 			onClose={onClose}
 			canDismiss={noPickerOpen}
 			press="mousedown"
@@ -514,7 +524,7 @@ function IdeaModal({
 									}
 								</span>
 								<CopyPost block={block} />
-								<button class="remove idea-close" aria-label="Close" on:click={onClose}>
+								<button class="remove idea-close" aria-label={m.page_close()} on:click={onClose}>
 									×
 								</button>
 							</header>
@@ -532,7 +542,7 @@ function IdeaModal({
 								/>
 								<PostMeta list={list} loc={loc} block={block} withStage />
 								<section class="idea-notes">
-									<h3 class="social-title">Notes</h3>
+									<h3 class="social-title">{m.page_notes()}</h3>
 									<ul class="todos">
 										{blockRows(children, { loc, parentId: id }, `idea#${id}.notes`)}
 									</ul>
@@ -542,15 +552,17 @@ function IdeaModal({
 										defaultType="text"
 										placeholder={
 											peek(children).length
-												? '+ Add a line'
-												: 'Think it through: the angle, the hook, a draft, links…'
+												? m.page_add_a_line()
+												: m.page_think_it_through_the_angle()
 										}
 									/>
 								</section>
 							</div>
 							<footer class="idea-foot">
-								<span class="idea-foot-label">{scheduledDate ? 'Move to' : 'Put on'}</span>
-								<div class="idea-days" role="group" aria-label="Days this week">
+								<span class="idea-foot-label">
+									{scheduledDate ? m.page_move_to() : m.page_put_on()}
+								</span>
+								<div class="idea-days" role="group" aria-label={m.page_days_this_week()}>
 									{days.map((d) => {
 										const iso = toISODate(d)
 										return (
@@ -563,7 +575,7 @@ function IdeaModal({
 												aria-pressed={iso === scheduledDate}
 												on:click={() => schedule(iso)}
 											>
-												{d.toLocaleDateString(undefined, { weekday: 'short' })}
+												{d.toLocaleDateString(getLocale(), { weekday: 'short' })}
 												<b>{d.getDate()}</b>
 											</button>
 										)
@@ -572,17 +584,17 @@ function IdeaModal({
 								<input
 									type="date"
 									class="idea-date"
-									aria-label="Another date"
+									aria-label={m.page_another_date()}
 									prop:value={scheduledDate ?? ''}
 									on:change={(e) => e.currentTarget.value && schedule(e.currentTarget.value)}
 								/>
 								{scheduledDate ? (
 									<button
 										class="ghost-btn subtle idea-unschedule"
-										title="Back to the lanes, as an idea or a draft"
+										title={m.page_back_to_the_lanes_as()}
 										on:click={unschedule}
 									>
-										Take off the calendar
+										{m.page_take_off_the_calendar()}
 									</button>
 								) : null}
 							</footer>
@@ -626,7 +638,7 @@ function Lane({
 		},
 		`lane.${stage}.drop`,
 	)
-	const title = stage === 'idea' ? 'Ideas' : 'Drafts'
+	const title = stage === 'idea' ? m.page_ideas() : m.page_drafts()
 	const keyedRows = computed(
 		() => rows().map((r) => ({ ...r, id: `${r.block.id}|${locKey(r.loc)}` })),
 		`lane.${stage}.keyed`,
@@ -644,7 +656,7 @@ function Lane({
 				{() => {
 					const placed = rows().filter((r) => r.date).length
 					return placed > 0 ? (
-						<span class="lane-hint">{`${placed} pencilled onto ${placed === 1 ? 'a day' : 'days'}`}</span>
+						<span class="lane-hint">{m.page_pencilled({ count: placed })}</span>
 					) : null
 				}}
 			</header>
@@ -680,7 +692,7 @@ function Lane({
 			<AddBlock
 				loc={loc}
 				defaultType="bullet"
-				placeholder={stage === 'idea' ? '+ Add an idea' : '+ Add a draft'}
+				placeholder={stage === 'idea' ? m.page_add_an_idea() : m.page_add_a_draft()}
 				extra={{ fields: { [STATUS_FIELD]: stage } }}
 			/>
 			<DropLine slot={slot} />
@@ -730,10 +742,14 @@ function DayCell({
 	return (
 		<div class={cls} data-date={date} {...dropProps}>
 			<div class="social-day-head">
-				<span class="social-day-name">{d.toLocaleDateString(undefined, { weekday: 'short' })}</span>
+				<span class="social-day-name">
+					{d.toLocaleDateString(getLocale(), { weekday: 'short' })}
+				</span>
 				<span class="social-day-num">{d.getDate()}</span>
 				{d.getDate() === 1 ? (
-					<span class="social-day-month">{d.toLocaleDateString(undefined, { month: 'long' })}</span>
+					<span class="social-day-month">
+						{d.toLocaleDateString(getLocale(), { month: 'long' })}
+					</span>
 				) : null}
 			</div>
 			<div
@@ -774,7 +790,7 @@ function DayCell({
 				<AddBlock
 					loc={loc}
 					defaultType="bullet"
-					placeholder="+ Post"
+					placeholder={m.page_post()}
 					extra={{ fields: { [STATUS_FIELD]: past ? 'posted' : 'scheduled' } }}
 				/>
 			</div>
@@ -813,11 +829,15 @@ function WeekRow({
 					weekTally(list(), start, today).map(({ tag, count, met }) => (
 						<span
 							class="social-tally"
-							title={`${tag.name}: ${count} scheduled or posted this week${tag.target ? `, aiming for ${tag.target}` : ''}`}
+							title={
+								tag.target
+									? m.page_tally_target({ platform: tag.name, count, target: tag.target })
+									: m.page_tally({ platform: tag.name, count })
+							}
 						>
 							<i class={met ? 'met' : undefined} style={{ color: tag.color }} aria-hidden="true" />
 							{tag.name} {count}
-							{tag.target ? ` of ${tag.target}` : ''}
+							{tag.target ? m.page_tally_of({ target: tag.target }) : ''}
 						</span>
 					))
 				}
@@ -855,24 +875,30 @@ export function SocialBody({ list }: { list: Computed<List> }) {
 
 	const shift = (n: number) => week.set(toISODate(dayDate(week(), n)))
 	const weekLabel = (start: string) =>
-		start === thisWeek ? 'This week' : start === nextWeek ? 'Next week' : rangeLabel(start, 7)
+		start === thisWeek
+			? m.page_this_week()
+			: start === nextWeek
+				? m.page_next_week()
+				: rangeLabel(start, 7)
 
 	return (
 		<div class="social" on:keydown={onKeyDown}>
-			<div class="social-lane-tabs" role="tablist" aria-label="Ideas or drafts">
+			<div class="social-lane-tabs" role="tablist" aria-label={m.page_ideas_or_drafts()}>
 				<button
 					role="tab"
 					aria-selected={() => laneTab() === 'idea'}
 					on:click={() => laneTab.set('idea')}
 				>
-					Ideas <span class="lane-count">{() => laneBlocks(list(), 'idea').length}</span>
+					{m.page_lane_ideas()}{' '}
+					<span class="lane-count">{() => laneBlocks(list(), 'idea').length}</span>
 				</button>
 				<button
 					role="tab"
 					aria-selected={() => laneTab() === 'draft'}
 					on:click={() => laneTab.set('draft')}
 				>
-					Drafts <span class="lane-count">{() => laneBlocks(list(), 'draft').length}</span>
+					{m.page_lane_drafts()}{' '}
+					<span class="lane-count">{() => laneBlocks(list(), 'draft').length}</span>
 				</button>
 			</div>
 			<div class="social-lanes">
@@ -890,19 +916,19 @@ export function SocialBody({ list }: { list: Computed<List> }) {
 				/>
 			</div>
 
-			<section class="social-cal" aria-label="Calendar">
+			<section class="social-cal" aria-label={m.page_calendar()}>
 				<div class="social-cal-bar">
-					<button class="week-nav" aria-label="Previous week" on:click={() => shift(-7)}>
+					<button class="week-nav" aria-label={m.page_previous_week()} on:click={() => shift(-7)}>
 						<IconChevron dir="left" />
 					</button>
 					<span class="social-range">{() => rangeLabel(week(), count() * 7)}</span>
-					<button class="week-nav" aria-label="Next week" on:click={() => shift(7)}>
+					<button class="week-nav" aria-label={m.page_next_week()} on:click={() => shift(7)}>
 						<IconChevron dir="right" />
 					</button>
 					{() =>
 						week() !== thisWeek ? (
 							<button class="ghost-btn subtle social-today" on:click={() => week.set(thisWeek)}>
-								This week
+								{m.page_this_week()}
 							</button>
 						) : null
 					}
@@ -910,40 +936,42 @@ export function SocialBody({ list }: { list: Computed<List> }) {
 					<span class="social-legend" aria-hidden="true">
 						<span>
 							<i class="idea" />
-							Idea
+							{m.page_idea()}
 						</span>
 						<span>
 							<i class="draft" />
-							Draft
+							{m.page_draft()}
 						</span>
 						<span>
 							<i class="scheduled" />
-							Scheduled
+							{m.page_scheduled()}
 						</span>
 					</span>
-					<div class="social-seg" role="group" aria-label="How much of the calendar to show">
+					<div class="social-seg" role="group" aria-label={m.page_how_much_of_the_calendar()}>
 						<button
 							aria-pressed={() => view() === 'week'}
 							on:click={() => store.setCalendarView(listId, 'week')}
 						>
-							Week
+							{m.page_week()}
 						</button>
 						<button
 							aria-pressed={() => view() === 'month'}
 							on:click={() => store.setCalendarView(listId, 'month')}
 						>
-							Month
+							{m.page_month()}
 						</button>
 					</div>
 				</div>
 				<div class="social-dow" aria-hidden="true">
 					{() =>
 						Array.from({ length: 7 }, (_, i) => (
-							<span>{dayDate(week(), i).toLocaleDateString(undefined, { weekday: 'short' })}</span>
+							<span>
+								{dayDate(week(), i).toLocaleDateString(getLocale(), { weekday: 'short' })}
+							</span>
 						))
 					}
 					<span class="gutter-label">
-						{() => ((list().tags ?? []).length > 0 ? 'Per week' : '')}
+						{() => ((list().tags ?? []).length > 0 ? m.page_per_week() : '')}
 					</span>
 				</div>
 				{keyed(

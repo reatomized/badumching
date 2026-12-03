@@ -1,6 +1,7 @@
 import { atom } from '@reatom/core'
 
 import { dataAtom, store } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { Modal, when } from '#shared/ui'
 
 import { calendarStatusAtom } from '../model/calendar'
@@ -20,7 +21,7 @@ export function ScreenshotImport({ handle }: { handle: Partial<ScreenshotHandle>
 	let fileInput: HTMLInputElement | undefined
 
 	handle.start = () => {
-		if (calendarStatusAtom() === 'reading screenshot…') return
+		if (calendarStatusAtom() === 'reading') return
 		if (dataAtom().settings.anthropicKey) fileInput?.click()
 		else askKey.set(true)
 	}
@@ -44,31 +45,24 @@ export function ScreenshotImport({ handle }: { handle: Partial<ScreenshotHandle>
 			{when(
 				askKey,
 				() => (
-					<Modal label="Import from a screenshot" onClose={() => askKey.set(false)}>
+					<Modal label={m.meetings_import_from_a_screenshot()} onClose={() => askKey.set(false)}>
 						<div class="modal">
-							<h2>Import from a screenshot</h2>
-							<p class="modal-sub">
-								Drop in a screenshot of your calendar and Claude reads the meetings into their
-								weekdays. It needs your own Anthropic API key — stored only on this device, and the
-								screenshot goes only to the Anthropic API. Each import costs a few cents.
-							</p>
+							<h2>{m.meetings_import_from_a_screenshot()}</h2>
+							<p class="modal-sub">{m.meetings_drop_in_a_screenshot_of()}</p>
 							<div class="field">
-								<label>Anthropic API key</label>
+								<label>{m.meetings_anthropic_api_key()}</label>
 								<input
 									class="text-field"
 									type="password"
-									placeholder="sk-ant-…"
+									placeholder={m.meetings_sk_ant()}
 									autofocus
 									model:value={draft}
 								/>
-								<p class="field-help">
-									Create one at console.anthropic.com → API keys. You can clear it any time by
-									saving an empty key here.
-								</p>
+								<p class="field-help">{m.meetings_create_one_at_console_anthropic()}</p>
 							</div>
 							<div class="modal-actions">
 								<button class="ghost-btn" on:click={() => askKey.set(false)}>
-									Cancel
+									{m.meetings_cancel()}
 								</button>
 								<button
 									class="primary-btn"
@@ -81,7 +75,7 @@ export function ScreenshotImport({ handle }: { handle: Partial<ScreenshotHandle>
 										if (key) fileInput?.click()
 									}}
 								>
-									Save &amp; choose screenshot
+									{m.meetings_save_choose_screenshot()}
 								</button>
 							</div>
 						</div>

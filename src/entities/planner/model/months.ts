@@ -1,5 +1,7 @@
 import type { Block, List } from './types'
 
+import { getLocale } from '#paraglide/runtime.js'
+
 import { dayDate, parseISODate, toISODate, weekStart } from './week'
 
 /**
@@ -23,7 +25,7 @@ export function shiftMonth(month: string, n: number): string {
 
 /** "October 2026" */
 export function monthLabel(month: string): string {
-	return parseISODate(monthStart(month)).toLocaleDateString(undefined, {
+	return parseISODate(monthStart(month)).toLocaleDateString(getLocale(), {
 		month: 'long',
 		year: 'numeric',
 	})

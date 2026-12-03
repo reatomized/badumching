@@ -19,27 +19,28 @@ import {
 	celebrateWeek,
 	snoozeReview,
 } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { notify, paletteAtom, reviewOpenAtom } from '#shared/model'
 import { listen, each, keyed, when, closesOutside } from '#shared/ui'
 
 const DAY_LABEL: Record<DayKey, string> = {
-	mon: 'Monday',
-	tue: 'Tuesday',
-	wed: 'Wednesday',
-	thu: 'Thursday',
-	fri: 'Friday',
-	weekend: 'Weekend',
-	notes: 'Notes',
+	mon: m.review_monday(),
+	tue: m.review_tuesday(),
+	wed: m.review_wednesday(),
+	thu: m.review_thursday(),
+	fri: m.review_friday(),
+	weekend: m.review_weekend(),
+	notes: m.review_notes(),
 }
 
 const DAY_SHORT: Record<DayKey, string> = {
-	mon: 'Mon',
-	tue: 'Tue',
-	wed: 'Wed',
-	thu: 'Thu',
-	fri: 'Fri',
-	weekend: 'Wknd',
-	notes: 'Notes',
+	mon: m.review_mon(),
+	tue: m.review_tue(),
+	wed: m.review_wed(),
+	thu: m.review_thu(),
+	fri: m.review_fri(),
+	weekend: m.review_wknd(),
+	notes: m.review_notes(),
 }
 
 const NOTES: Loc = { kind: 'day', day: 'notes' }
@@ -86,7 +87,7 @@ const Rich = ({ html, className }: { html: string; className: string }) =>
 	html.trim() ? (
 		<span class={className} prop:innerHTML={html} />
 	) : (
-		<span class={className + ' empty'}>Untitled to-do</span>
+		<span class={className + ' empty'}>{m.review_untitled_to_do()}</span>
 	)
 
 function TriageRow({
@@ -101,7 +102,7 @@ function TriageRow({
 	const menu = atom(false, 'triage.menu')
 	const send = (to: Loc, label: string) => {
 		store.moveMany([item().ref], to)
-		notify(`Moved to ${label}`)
+		notify(m.review_moved_to({ label }))
 	}
 	return (
 		<li class="triage-item">
@@ -111,18 +112,22 @@ function TriageRow({
 				return weeks > 0 ? (
 					<span
 						class={'age-pill' + (weeks >= 3 ? ' stale' : '')}
-						title={weeks === 1 ? 'Rolled over once' : `Rolled over ${weeks} weeks running`}
+						title={
+							weeks === 1
+								? m.review_rolled_over_once()
+								: m.review_rolled_over_weeks_running({ weeks })
+						}
 					>
-						{weeks} {weeks === 1 ? 'wk' : 'wks'}
+						{m.review_weeks_short({ count: weeks })}
 					</span>
 				) : null
 			}}
 			<div class="triage-actions">
-				<span class="day-seg" role="group" aria-label="Schedule for">
+				<span class="day-seg" role="group" aria-label={m.review_schedule_for()}>
 					{SCHEDULE.map((k) => (
 						<button
-							title={`Schedule for ${DAY_LABEL[k]}`}
-							aria-label={`Schedule for ${DAY_LABEL[k]}`}
+							title={m.review_schedule_for_2({ DAY_LABELk: DAY_LABEL[k] })}
+							aria-label={m.review_schedule_for_2({ DAY_LABELk: DAY_LABEL[k] })}
 							on:click={() => send({ kind: 'day', day: k }, DAY_LABEL[k])}
 						>
 							{DAY_SHORT[k]}
@@ -146,7 +151,7 @@ function TriageRow({
 								aria-expanded={menu}
 								on:click={() => menu.set(!menu())}
 							>
-								Send to…
+								{m.review_send_to()}
 							</button>
 							{when(menu, () => (
 								<div
@@ -154,7 +159,7 @@ function TriageRow({
 									on:mousedown={(e) => e.stopPropagation()}
 									ref={closesOutside('.triage-menu-wrap', () => menu.set(false))}
 								>
-									<div class="menu-label">Pages</div>
+									<div class="menu-label">{m.review_pages()}</div>
 									{pages().map((p) => (
 										<button
 											on:click={() => {
@@ -174,13 +179,13 @@ function TriageRow({
 					class="triage-btn"
 					on:click={() => {
 						store.setDoneMany([item().ref], true)
-						notify('Checked off')
+						notify(m.review_checked_off())
 					}}
 				>
-					Done
+					{m.review_done()}
 				</button>
 				<button class="triage-btn danger" on:click={() => store.deleteMany([item().ref])}>
-					Drop
+					{m.review_drop()}
 				</button>
 			</div>
 		</li>
@@ -202,7 +207,7 @@ function Sheet({ onDismiss, children }: { onDismiss: () => void; children?: JSX.
 				class="review-sheet"
 				role="dialog"
 				aria-modal="true"
-				aria-label="Weekly review"
+				aria-label={m.review_weekly_review()}
 				tabindex={-1}
 				ref={(el: HTMLElement) => {
 					queueMicrotask(() => el.focus())
@@ -238,16 +243,16 @@ function Review() {
 								<div class="view review-view">
 									<header class="view-head">
 										<div class="view-heading">
-											<span class="eyebrow">Weekly review</span>
-											<h1 class="view-title">Nothing to review yet</h1>
+											<span class="eyebrow">{m.review_weekly_review()}</span>
+											<h1 class="view-title">{m.review_nothing_to_review_yet()}</h1>
 										</div>
 										<div class="view-tools">
 											<button class="ghost-btn" on:click={close}>
-												Close
+												{m.review_close()}
 											</button>
 										</div>
 									</header>
-									<p class="day-hint">The first review opens once a week has been archived.</p>
+									<p class="day-hint">{m.review_the_first_review_opens_once()}</p>
 								</div>
 							</Sheet>
 						)
@@ -261,7 +266,10 @@ function Review() {
 					const goalText = computed(() => {
 						const all = goals(dataAtom())
 						return all.length
-							? describeBalance(goalBalance(all, week(), dataAtom().archive.slice(1)), 'last week')
+							? describeBalance(
+									goalBalance(all, week(), dataAtom().archive.slice(1)),
+									m.goals_when_last_week(),
+								)
 							: null
 					}, 'review.goalText')
 					const items = computed(
@@ -289,7 +297,7 @@ function Review() {
 					const carryAll = () => {
 						const n = items().length
 						finish()
-						notify(n === 1 ? '1 item carried over in Notes' : `${n} items carried over in Notes`)
+						notify(m.review_carried_over({ count: n }))
 					}
 
 					return (
@@ -299,27 +307,32 @@ function Review() {
 									<div class="view-heading">
 										<span class="eyebrow">
 											{() =>
-												`Weekly review · Week ${weekNumber(week().start)} · ${formatWeekRange(week().start)}`
+												m.review_eyebrow({
+													number: weekNumber(week().start),
+													range: formatWeekRange(week().start),
+												})
 											}
 										</span>
-										<h1 class="view-title">{() => `Week of ${formatWeekTitle(week().start)}`}</h1>
+										<h1 class="view-title">
+											{() => m.week_title({ date: formatWeekTitle(week().start) })}
+										</h1>
 									</div>
 									<div class="view-tools">
 										{() =>
 											week().reviewed ? (
 												<>
-													<span class="chip">Reviewed</span>
+													<span class="chip">{m.review_reviewed()}</span>
 													<button class="ghost-btn" on:click={close}>
-														Close
+														{m.review_close()}
 													</button>
 												</>
 											) : (
 												<>
 													<button class="ghost-btn subtle" on:click={later}>
-														Later
+														{m.review_later()}
 													</button>
 													<button class="primary-btn small" on:click={finish}>
-														Finish review
+														{m.review_finish_review()}
 													</button>
 												</>
 											)
@@ -327,25 +340,27 @@ function Review() {
 									</div>
 								</header>
 
-								<section class="review-stats" aria-label="How last week went">
-									<Stat num={() => stats().done} label="Done" />
-									<Stat num={() => stats().carried} label="Carried" />
+								<section class="review-stats" aria-label={m.review_how_last_week_went()}>
+									<Stat num={() => stats().done} label={m.review_done()} />
+									<Stat num={() => stats().carried} label={m.review_carried()} />
 									<Stat
 										num={() => (stats().finished === null ? '—' : `${stats().finished}%`)}
-										label="Finished"
+										label={m.review_finished()}
 									/>
 									<div class="stat by-day">
-										<span class="stat-label">By day</span>
+										<span class="stat-label">{m.review_by_day()}</span>
 										<div class="rd-row">
 											{() =>
 												stats().days.map((d) => (
 													<div
 														class={'rd' + (d.key === stats().bestDay ? ' best' : '')}
-														title={d.key === stats().bestDay ? 'Most done' : undefined}
+														title={d.key === stats().bestDay ? m.review_most_done() : undefined}
 													>
 														<span class="rd-name">{DAY_SHORT[d.key]}</span>
 														<span class="rd-num">{d.done}</span>
-														<span class="rd-of">of {d.total}</span>
+														<span class="rd-of">
+															{m.review_of()} {d.total}
+														</span>
 													</div>
 												))
 											}
@@ -355,13 +370,15 @@ function Review() {
 								{() => (goalText() ? <p class="review-goals">{goalText()}</p> : null)}
 
 								<div class="review-cols">
-									<section class="day-card review-card" aria-label="To triage">
+									<section class="day-card review-card" aria-label={m.review_to_triage()}>
 										<header class="day-head">
 											<div class="day-title">
-												<span class="day-name">To triage</span>
+												<span class="day-name">{m.review_to_triage()}</span>
 												<span class="day-meta">
 													{() =>
-														items().length === 0 ? 'nothing waiting' : `${items().length} in Notes`
+														items().length === 0
+															? m.review_nothing_waiting()
+															: m.review_in_notes({ count: items().length })
 													}
 												</span>
 											</div>
@@ -369,10 +386,10 @@ function Review() {
 												items().length > 0 && !week().reviewed ? (
 													<button
 														class="ghost-btn carry-all"
-														title="Keep everything in Notes and finish the review"
+														title={m.review_keep_everything_in_notes_and()}
 														on:click={carryAll}
 													>
-														Carry all over
+														{m.review_carry_all_over()}
 													</button>
 												) : null
 											}
@@ -380,7 +397,7 @@ function Review() {
 										{when(
 											() => items().length === 0,
 											() => (
-												<p class="day-hint">Nothing waiting in Notes. Clean slate.</p>
+												<p class="day-hint">{m.review_nothing_waiting_in_notes_clean()}</p>
 											),
 										)}
 										{when(
@@ -396,28 +413,28 @@ function Review() {
 															'review.triage',
 														)}
 													</ul>
-													<p class="review-foot">Anything you don’t place stays in Notes.</p>
+													<p class="review-foot">{m.review_anything_you_dont_place_stays()}</p>
 												</>
 											),
 										)}
 									</section>
 
-									<section class="day-card review-card" aria-label="Done last week">
+									<section class="day-card review-card" aria-label={m.review_done_last_week()}>
 										<header class="day-head">
 											<div class="day-title">
-												<span class="day-name">Done</span>
+												<span class="day-name">{m.review_done()}</span>
 												<span class="day-meta">
 													{() =>
 														stats().done === 0
-															? 'nothing checked off'
-															: `${stats().done} checked off`
+															? m.review_nothing_checked()
+															: m.review_checked_off_count({ count: stats().done })
 													}
 												</span>
 											</div>
 										</header>
 										{() =>
 											stats().doneByDay.length === 0 ? (
-												<p class="day-hint">Nothing was checked off last week.</p>
+												<p class="day-hint">{m.review_nothing_was_checked_off_last()}</p>
 											) : (
 												stats().doneByDay.map((g) => (
 													<div class="done-group">

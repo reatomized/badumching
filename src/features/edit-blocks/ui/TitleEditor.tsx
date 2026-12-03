@@ -1,4 +1,5 @@
 import { asOneBlock } from '#entities/planner'
+import { m } from '#paraglide/messages.js'
 import { isEnter } from '#shared/lib'
 import { editableText, type Source } from '#shared/ui'
 
@@ -11,8 +12,8 @@ export function TitleEditor({
 	html,
 	onChange,
 	onEnter,
-	label = 'Idea',
-	placeholder = 'Untitled idea',
+	label = m.blocks_idea(),
+	placeholder = m.blocks_untitled_idea(),
 }: {
 	html: Source<string>
 	onChange: (html: string) => void

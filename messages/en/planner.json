@@ -1,0 +1,52 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"planner_field_estimate": "Estimate",
+	"planner_field_depends": "Depends on",
+	"planner_field_assignee": "Assignee",
+	"planner_field_due": "Due",
+	"planner_field_tags": "Tags",
+	"planner_field_description": "Description",
+	"planner_field_text": "Text",
+	"planner_field_date": "Date",
+	"planner_field_person": "Person",
+	"planner_column_todo": "To do",
+	"planner_column_in_progress": "In progress",
+	"planner_column_done": "Done",
+	"planner_card_sketch": "Sketch the idea",
+	"planner_card_references": "Collect references",
+	"planner_card_prototype": "Build the prototype",
+	"planner_card_kickoff": "Kick-off notes",
+	"planner_tag_home": "Home",
+	"planner_tag_work": "Work",
+	"planner_idea_figured_out": "Something you figured out this week",
+	"planner_idea_question": "A question people keep asking you",
+	"planner_post_first": "First post planned from here",
+	"planner_task_research": "Research",
+	"planner_task_design": "Design",
+	"planner_task_build": "Build",
+	"planner_task_launch": "Launch",
+	"planner_page_icebox": "Icebox",
+	"planner_page_board": "Board",
+	"planner_page_journal": "Gratitude Journal",
+	"planner_page_gantt": "Gantt",
+	"planner_storage_full": "This browser’s storage is full, so that change was not saved. Remove a photo or two.",
+	"planner_deleted_items": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "Deleted {count} item",
+				"countPlural=other": "Deleted {count} items"
+			}
+		}
+	],
+	"planner_deleted_folder": "Deleted folder",
+	"planner_deleted_folder_named": "Deleted folder “{name}”",
+	"planner_deleted_column": "Deleted column",
+	"planner_deleted_column_named": "Deleted column “{name}”",
+	"planner_deleted_named": "Deleted “{name}”",
+	"planner_deleted_task": "Deleted task",
+	"planner_deleted_page": "Deleted page",
+	"planner_removed_cover": "Removed cover",
+	"planner_deleted_entry": "Deleted entry"
+}

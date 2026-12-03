@@ -1,0 +1,38 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"meetings_calendar_sync": "Calendar sync",
+	"meetings_provider": "Provider",
+	"meetings_oauth_client_id": "OAuth client ID",
+	"meetings_each_monday_this_weeks_meetings": "Each Monday, this week’s meetings are imported as to-dos on their day.",
+	"meetings_google": "Google",
+	"meetings_outlook": "Outlook",
+	"meetings_disconnect": "Disconnect",
+	"meetings_cancel": "Cancel",
+	"meetings_import_from_a_screenshot": "Import from a screenshot",
+	"meetings_anthropic_api_key": "Anthropic API key",
+	"meetings_sk_ant": "sk-ant-…",
+	"meetings_up_to_date": "up to date",
+	"meetings_imported": [
+		{
+			"declarations": ["input count", "local countPlural = count: plural"],
+			"selectors": ["countPlural"],
+			"match": {
+				"countPlural=one": "{count} meeting imported",
+				"countPlural=other": "{count} meetings imported"
+			}
+		}
+	],
+	"meetings_failed": "couldn’t import: {message}",
+	"meetings_screenshot_unreadable": "couldn’t read that screenshot",
+	"meetings_screenshot_none": "no meetings found in that screenshot",
+	"meetings_screenshot_key_rejected": "that API key was rejected — check it in Import screenshot",
+	"meetings_the_current_url_is": "The current URL is",
+	"meetings_connect_import": "Connect & import",
+	"meetings_drop_in_a_screenshot_of": "Drop in a screenshot of your calendar and Claude reads the meetings into their weekdays. It needs your own Anthropic API key — stored only on this device, and the screenshot goes only to the Anthropic API. Each import costs a few cents.",
+	"meetings_create_one_at_console_anthropic": "Create one at console.anthropic.com → API keys. You can clear it any time by saving an empty key here.",
+	"meetings_save_choose_screenshot": "Save & choose screenshot",
+	"meetings_help_google": "In Google Cloud Console: create an OAuth Client ID (type “Web application”), add this app’s URL as an authorized JavaScript origin, and enable the Google Calendar API. Paste the client ID here.",
+	"meetings_help_outlook": "In the Azure Portal: register an app, add a Single-page application platform with this app’s URL as the redirect URI, and grant delegated Calendars.Read permission. Paste the Application (client) ID here.",
+	"meetings_no_title": "(no title)",
+	"meetings_something_wrong": "something went wrong"
+}

@@ -26,6 +26,8 @@ import {
 	todoDrop,
 	TitleEditor,
 } from '#features/edit-blocks'
+import { m } from '#paraglide/messages.js'
+import { getLocale } from '#paraglide/runtime.js'
 import { plainText, isEnter } from '#shared/lib'
 import { Modal, follow, type Source, closesOutside, each, keyed, when } from '#shared/ui'
 
@@ -158,10 +160,10 @@ function DueField({ loc, block, def }: { loc: Loc; block: Computed<Block>; def: 
 							{() => {
 								const diff = daysUntil(value())
 								return (
-									parseISODate(value()).toLocaleDateString(undefined, {
+									parseISODate(value()).toLocaleDateString(getLocale(), {
 										month: 'short',
 										day: 'numeric',
-									}) + (diff < 0 ? ' · overdue' : diff === 0 ? ' · today' : '')
+									}) + (diff < 0 ? m.page_overdue() : diff === 0 ? m.page_due_today() : '')
 								)
 							}}
 						</button>
@@ -222,7 +224,7 @@ export function TagPicker({
 			<input
 				class="tag-search"
 				ref={(el: HTMLInputElement) => queueMicrotask(() => el.focus())}
-				placeholder="Find or create a tag…"
+				placeholder={m.page_find_or_create_a_tag()}
 				model:value={query}
 				on:keydown={(e) => isEnter(e) && create()}
 			/>
@@ -233,7 +235,7 @@ export function TagPicker({
 						<div class="tag-row">
 							<button
 								class="tag-dot"
-								title="Change color"
+								title={m.page_change_color()}
 								style={() => ({ background: tag().color })}
 								on:click={() => colorFor.set(colorFor() === tagId ? null : tagId)}
 							/>
@@ -252,7 +254,7 @@ export function TagPicker({
 									) : (
 										<button
 											class="tag-row-name"
-											title="Click to toggle · double-click to rename"
+											title={m.page_click_to_toggle_double_click()}
 											on:click={() => onToggle(tagId)}
 											on:dblclick={() => renaming.set(tagId)}
 										>
@@ -269,9 +271,9 @@ export function TagPicker({
 									type="number"
 									min={0}
 									inputmode="numeric"
-									placeholder="/wk"
-									title="Posts a week"
-									aria-label={() => `${tag().name} posts a week`}
+									placeholder={m.page_wk()}
+									title={m.page_posts_a_week()}
+									aria-label={() => m.page_tag_target({ tag: tag().name })}
 									prop:value={() => String(tag().target ?? '')}
 									on:input={(e) => {
 										const v = e.currentTarget.value
@@ -281,9 +283,9 @@ export function TagPicker({
 							) : null}
 							<button
 								class="remove"
-								aria-label="Delete tag"
+								aria-label={m.page_delete_tag()}
 								on:click={() =>
-									confirm(`Delete the “${tag().name}” tag everywhere on this board?`) &&
+									confirm(m.page_delete_tag_confirm({ tag: tag().name })) &&
 									store.deleteBoardTag(listId, tagId)
 								}
 							>
@@ -315,7 +317,7 @@ export function TagPicker({
 			{() =>
 				q() && !tags().some((t) => t.name.toLowerCase() === q()) ? (
 					<button class="tag-create" on:click={create}>
-						Create “{query().trim()}”
+						{m.page_tag_create({ name: query().trim() })}
 					</button>
 				) : null
 			}
@@ -409,7 +411,7 @@ function EstimateField({
 							ref={(el: HTMLInputElement) => {
 								if (peek(editing)) queueMicrotask(() => el.focus())
 							}}
-							placeholder={`${def.name} (days)`}
+							placeholder={m.page_estimate_placeholder({ field: def.name })}
 							prop:value={value}
 							on:input={(e) => set(e.currentTarget.value)}
 							on:focus={() => editing.set(true)}
@@ -456,7 +458,11 @@ function CardPicker({
 			(dataAtom().lists.find((l) => l.id === listId)?.columns ?? []).flatMap((c) =>
 				c.blocks
 					.filter((b) => b.id !== selfId)
-					.map((b) => ({ id: b.id, name: plainText(b.text) || 'Untitled card', column: c.name })),
+					.map((b) => ({
+						id: b.id,
+						name: plainText(b.text) || m.page_untitled_card(),
+						column: c.name,
+					})),
 			),
 		'cardPicker.options',
 	)
@@ -465,8 +471,8 @@ function CardPicker({
 			<input
 				class="tag-search"
 				ref={(el: HTMLInputElement) => queueMicrotask(() => el.focus())}
-				placeholder="Find a card…"
-				aria-label="Find a card"
+				placeholder={m.page_find_a_card()}
+				aria-label={m.page_find_a_card_2()}
 				model:value={query}
 			/>
 			{() => {
@@ -476,7 +482,7 @@ function CardPicker({
 				if (!shown.length)
 					return (
 						<p class="dep-none">
-							{all.length ? 'No cards match.' : 'No other cards on this board yet.'}
+							{all.length ? m.page_no_cards_match() : m.page_no_other_cards_on_this()}
 						</p>
 					)
 				return shown.map((o) => {
@@ -516,7 +522,7 @@ function DependsField({
 		() =>
 			new Map(
 				(dataAtom().lists.find((l) => l.id === listId)?.columns ?? []).flatMap((c) =>
-					c.blocks.map((b) => [b.id, plainText(b.text) || 'Untitled card'] as const),
+					c.blocks.map((b) => [b.id, plainText(b.text) || m.page_untitled_card()] as const),
 				),
 			),
 		'depends.names',
@@ -679,9 +685,9 @@ function CardTemplate({ list }: { list: Computed<List> }) {
 	return (
 		<article class="entry-card template card-template">
 			<header class="entry-head">
-				<span class="entry-weekday">Card template</span>
+				<span class="entry-weekday">{m.page_card_template()}</span>
 			</header>
-			<p class="day-hint">Every card shows these fields.</p>
+			<p class="day-hint">{m.page_every_card_shows_these_fields()}</p>
 			{each(
 				() => list().cardFields ?? [],
 				(f, id) => (
@@ -690,14 +696,14 @@ function CardTemplate({ list }: { list: Computed<List> }) {
 						<input
 							class="tmpl-name"
 							prop:value={() => f().name}
-							aria-label="Field name"
+							aria-label={m.page_field_name()}
 							on:input={(e) => store.renameCardField(listId, id, e.currentTarget.value)}
 							on:keydown={(e) => isEnter(e) && e.currentTarget.blur()}
 						/>
 						<span class="tmpl-type">{peek(f).type}</span>
 						<button
 							class="remove"
-							aria-label="Delete field"
+							aria-label={m.page_delete_field()}
 							on:click={() => store.deleteCardField(listId, id)}
 						>
 							×
@@ -707,12 +713,12 @@ function CardTemplate({ list }: { list: Computed<List> }) {
 				'cardTemplate.fields',
 			)}
 			<div class="tmpl-add">
-				{add('text', 'Text')}
-				{add('date', 'Date')}
-				{add('person', 'Person')}
-				{add('tags', 'Tags')}
-				{add('estimate', 'Estimate')}
-				{add('depends', 'Depends on')}
+				{add('text', m.page_text())}
+				{add('date', m.page_date())}
+				{add('person', m.page_person())}
+				{add('tags', m.page_tags())}
+				{add('estimate', m.page_estimate())}
+				{add('depends', m.page_depends_on())}
 			</div>
 		</article>
 	)
@@ -758,7 +764,7 @@ function CardModal({
 	return (
 		<Modal
 			className="modal-overlay idea-overlay"
-			label="Card"
+			label={m.page_card()}
 			onClose={onClose}
 			canDismiss={noPickerOpen}
 			press="mousedown"
@@ -772,7 +778,7 @@ function CardModal({
 						<div class="modal idea-modal card-modal">
 							<header class="idea-head">
 								<span class="eyebrow">{() => `${list().name} · ${card().column.name}`}</span>
-								<button class="remove idea-close" aria-label="Close" on:click={onClose}>
+								<button class="remove idea-close" aria-label={m.page_close()} on:click={onClose}>
 									×
 								</button>
 							</header>
@@ -785,8 +791,8 @@ function CardModal({
 							>
 								<TitleEditor
 									html={() => block().text}
-									label="Card"
-									placeholder="Untitled card"
+									label={m.page_card()}
+									placeholder={m.page_untitled_card()}
 									onChange={(html) => store.updateBlock(loc, id, { text: html })}
 									onEnter={focusNotes}
 								/>
@@ -802,7 +808,7 @@ function CardModal({
 									),
 								)}
 								<section class="idea-notes">
-									<h3 class="social-title">Notes</h3>
+									<h3 class="social-title">{m.page_notes()}</h3>
 									<ul class="todos">
 										{blockRows(children, { loc, parentId: id }, `card#${id}.notes`)}
 									</ul>
@@ -812,8 +818,8 @@ function CardModal({
 										defaultType="text"
 										placeholder={
 											peek(children).length
-												? '+ Add a line'
-												: 'Anything else: notes, links, a checklist…'
+												? m.page_add_a_line()
+												: m.page_anything_else_notes_links_a()
 										}
 									/>
 								</section>
@@ -823,8 +829,8 @@ function CardModal({
 								if (columns.length <= 1) return null
 								return (
 									<footer class="idea-foot">
-										<span class="idea-foot-label">Move to</span>
-										<div class="col-picks" role="group" aria-label="Columns">
+										<span class="idea-foot-label">{m.page_move_to()}</span>
+										<div class="col-picks" role="group" aria-label={m.page_columns()}>
 											{columns.map((c) => (
 												<button
 													class={'col-pick' + (c.id === columnId ? ' sel' : '')}
@@ -861,14 +867,14 @@ function CardOpen({ block, onOpen }: { block: Computed<Block>; onOpen: () => voi
 		<div class="card-foot">
 			<button
 				class={() => 'post-open card-open' + (n() ? ' has-notes' : '')}
-				title="Open the card for notes and more (⌘↩)"
-				aria-label={() => `Open ${plainText(block().text) || 'Untitled card'}`}
+				title={m.page_open_the_card_for_notes()}
+				aria-label={() =>
+					m.page_open_named({ name: plainText(block().text) || m.page_untitled_card() })
+				}
 				on:click={onOpen}
 			>
 				{() =>
-					n() > 0 ? (
-						<span class="post-notes">{`${n()} ${n() === 1 ? 'note' : 'notes'}`}</span>
-					) : null
+					n() > 0 ? <span class="post-notes">{m.page_notes_count({ count: n() })}</span> : null
 				}
 				<svg:svg
 					viewBox="0 0 16 16"
@@ -920,17 +926,17 @@ function Column({
 				<input
 					class="col-name"
 					prop:value={() => column().name}
-					aria-label="Column name"
+					aria-label={m.page_column_name()}
 					on:input={(e) => store.renameColumn(listId, columnId, e.currentTarget.value)}
 					on:keydown={(e) => isEnter(e) && e.currentTarget.blur()}
 				/>
 				<span class="col-count">{() => blocks().length}</span>
 				<button
 					class="remove col-remove"
-					aria-label="Delete column"
+					aria-label={m.page_delete_column()}
 					on:click={() => {
 						const n = blocks().length
-						if (n === 0 || confirm(`Delete “${column().name}” and its ${n} cards?`))
+						if (n === 0 || confirm(m.page_delete_column_confirm({ name: column().name, count: n })))
 							store.deleteColumn(listId, columnId)
 					}}
 				>
@@ -962,7 +968,7 @@ function Column({
 					`column#${columnId}.cards`,
 				)}
 			</ul>
-			<AddBlock loc={loc} defaultType="text" placeholder="+ New card" />
+			<AddBlock loc={loc} defaultType="text" placeholder={m.page_new_card()} />
 			<DropLine slot={slot} />
 		</section>
 	)
@@ -989,7 +995,7 @@ export function BoardBody({ list }: { list: Computed<List> }) {
 		<div class="board-wrap" on:keydown={onKeyDown}>
 			<div class="journal-bar">
 				<button class="ghost-btn subtle" on:click={() => showTemplate.set(!showTemplate())}>
-					{() => (showTemplate() ? 'Hide card template' : 'Edit card template')}
+					{() => (showTemplate() ? m.page_hide_card_template() : m.page_edit_card_template())}
 				</button>
 			</div>
 			{when(
@@ -1012,8 +1018,8 @@ export function BoardBody({ list }: { list: Computed<List> }) {
 					),
 					'board.columns',
 				)}
-				<button class="board-add-col" on:click={() => store.addColumn(listId, 'New column')}>
-					+ Add column
+				<button class="board-add-col" on:click={() => store.addColumn(listId, m.page_new_column())}>
+					{m.page_add_column()}
 				</button>
 			</div>
 			{keyed(
