@@ -1,4 +1,14 @@
 {
 	"files": [],
-	"references": [{ "path": "./tsconfig.app.json" }, { "path": "./tsconfig.node.json" }, { "path": "./convex" }]
+	"references": [
+		{ "path": "./tsconfig.app.json" },
+		{ "path": "./tsconfig.node.json" },
+		{ "path": "./convex/tsconfig.json" }
+	],
+	"compilerOptions": {
+		"paths": {
+			"#convex/*": ["./convex/*"],
+			"#*": ["./src/*"]
+		}
+	}
 }

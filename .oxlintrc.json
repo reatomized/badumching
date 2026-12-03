@@ -3,6 +3,13 @@
 	"plugins": ["typescript", "oxc"],
 	"ignorePatterns": ["convex/_generated", "dist", ".agents", ".claude"],
 	"rules": {
-		"no-restricted-imports": ["error", { "paths": [{ "name": "react", "message": "The UI is @reatom/jsx: state in atoms, DOM through JSX." }] }]
+		"no-restricted-imports": [
+			"error",
+			{
+				"paths": [
+					{ "name": "react", "message": "The UI is @reatom/jsx: state in atoms, DOM through JSX." }
+				]
+			}
+		]
 	}
 }

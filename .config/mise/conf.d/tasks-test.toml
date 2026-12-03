@@ -1,0 +1,17 @@
+[tasks.test]
+description = "Run tests in watch mode"
+alias = "t"
+depends = ["prepare:codegen"]
+run = "nub exec vp test"
+
+[tasks."test:run"]
+description = "Run tests once"
+alias = "tr"
+depends = ["prepare:codegen"]
+run = "nub exec vp test run"
+
+[tasks."test:coverage"]
+description = "Run tests with coverage"
+alias = "tcov"
+depends = ["prepare:codegen"]
+run = "nub exec vp test run --coverage"

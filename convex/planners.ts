@@ -23,7 +23,12 @@ export const get = query({
  * caller merges and tries again.
  */
 export const save = mutation({
-	args: { data: v.string(), updatedAt: v.union(v.number(), v.null()), base: v.union(v.number(), v.null()), first: v.boolean() },
+	args: {
+		data: v.string(),
+		updatedAt: v.union(v.number(), v.null()),
+		base: v.union(v.number(), v.null()),
+		first: v.boolean(),
+	},
 	handler: async (ctx, { data, updatedAt, base, first }) => {
 		const userId = await viewerId(ctx)
 		if (!userId) throw new ConvexError('Not signed in')

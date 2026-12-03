@@ -1,0 +1,6 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"language_en": "English",
+	"language_ru": "Русский",
+	"reatomloc_tree_shake_canary": "reatomLoc tree-shake canary — must not appear in bundle"
+}

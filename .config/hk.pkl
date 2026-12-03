@@ -1,0 +1,83 @@
+amends "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
+
+local format = new Step {
+  check = "mise run format:check"
+  fix = "mise run format"
+}
+
+// Paraglide output is gitignored, so it goes stale after a checkout or a messages/*.json
+// edit. Steps run in parallel; regenerating once here, before the steps that read it, keeps
+// them from regenerating concurrently.
+local codegen = new Step {
+  check = "mise run prepare:codegen"
+}
+
+local lint = new Step {
+  depends = List("codegen")
+  check = "mise run lint"
+  fix = "mise run lint:fix"
+}
+
+local typecheck = new Step {
+  depends = List("codegen")
+  check = "mise run typecheck"
+}
+
+local steiger = new Step {
+  glob = List("src/**")
+  check = "mise run lint:steiger"
+}
+
+local skillsLock = new Step {
+  check = ".config/scripts/sync-skills.sh --check"
+}
+
+// Health and duplication findings are report-only; see the lint:fallow:* mise tasks.
+local fallow = new Step {
+  check = "nub exec fallow --config .config/fallow.toml --skip health --skip dupes --fail-on-issues --format json --quiet >/dev/null"
+}
+
+local hygieneSteps = new Mapping<String, Step> {
+  ["check-added-large-files"] = Builtins.check_added_large_files
+  ["check-case-conflict"] = Builtins.check_case_conflict
+  ["check-merge-conflict"] = Builtins.check_merge_conflict
+  ["check-symlinks"] = Builtins.check_symlinks
+  ["detect-private-key"] = Builtins.detect_private_key
+}
+
+local fastSteps = new Mapping<String, Step> {
+  ...hygieneSteps
+  ["codegen"] = codegen
+  ["format"] = format
+  ["lint"] = lint
+  ["typecheck"] = typecheck
+  ["steiger"] = steiger
+}
+
+local checkSteps = new Mapping<String, Step> {
+  ...fastSteps
+  ["fallow"] = fallow
+  ["skills-lock"] = skillsLock
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps = fastSteps
+  }
+
+  ["pre-push"] {
+    steps = checkSteps
+  }
+
+  ["check"] {
+    steps = checkSteps
+  }
+
+  ["fix"] {
+    fix = true
+    steps = fastSteps
+  }
+}

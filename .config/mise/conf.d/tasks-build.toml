@@ -1,0 +1,26 @@
+[tasks."build:webapp:base"]
+hide = true
+usage = '''
+arg "<dir>" env="WEBAPP_OUT_DIR" default="{{ vars.webapp_out_dir }}" help="Output directory for the webapp build"
+arg "<base>" env="WEBAPP_BASE_URL" default="/" help="Base URL for the webapp"
+'''
+run = "WEBAPP_OUT_DIR=${usage_dir?} WEBAPP_BASE_URL=${usage_base?} nub exec vp build"
+
+[tasks."build:webapp"]
+# Production stays quiet even when mise.local.toml turns the logger on for development.
+description = "Build the web app with the Reatom logger off"
+depends = ["prepare:codegen"]
+run = "VITE_CONNECT_LOGGER=false WEBAPP_OUT_DIR={{ vars.webapp_out_dir }} WEBAPP_BASE_URL=/ nub exec vp build"
+sources = ["src/**/*.{ts,tsx,css}", "index.html", "vite.config.ts", "public/**/*"]
+outputs = ["{{ vars.webapp_out_dir }}/**/*"]
+
+[tasks."build:storybook"]
+description = "Build Storybook"
+depends = ["prepare:codegen"]
+run = "nub exec storybook build -o {{ vars.storybook_out_dir }}"
+sources = ["src/**/*.{ts,tsx,css}", ".storybook/**/*"]
+outputs = ["{{ vars.storybook_out_dir }}/**/*"]
+
+[tasks.build]
+description = "Build the web app and Storybook"
+run = [{ task = "build:webapp" }, { task = "build:storybook" }]

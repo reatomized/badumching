@@ -46,14 +46,14 @@ mise run mailbox you@example.com
 
 ## Tasks
 
-| Task                 | What it does                                                    |
-| -------------------- | --------------------------------------------------------------- |
-| `mise run dev`       | Convex and Vite, after `convex:setup`                           |
-| `mise run test`      | Unit tests and Convex function tests (Vitest, convex-test)      |
-| `mise run e2e`       | Playwright tests against the real backend, desktop and phone    |
-| `mise run typecheck` | `tsc -b` over the app, the Convex functions and the tests       |
-| `mise run lint`      | oxlint                                                          |
-| `mise run build`     | Type-check and build to `dist/`                                 |
+| Task                 | What it does                                                 |
+| -------------------- | ------------------------------------------------------------ |
+| `mise run dev`       | Convex and Vite, after `convex:setup`                        |
+| `mise run test`      | Unit tests and Convex function tests (Vitest, convex-test)   |
+| `mise run e2e`       | Playwright tests against the real backend, desktop and phone |
+| `mise run typecheck` | `tsc -b` over the app, the Convex functions and the tests    |
+| `mise run lint`      | oxlint                                                       |
+| `mise run build`     | Type-check and build to `dist/`                              |
 
 ## Deploy
 
@@ -61,12 +61,12 @@ mise run mailbox you@example.com
    with `nub exec convex deploy`.
 2. On the deployment, set:
 
-   | Variable             | Value                                                   |
-   | -------------------- | ------------------------------------------------------- |
-   | `SITE_URL`           | Where the app is served, such as `https://example.com`  |
-   | `BETTER_AUTH_SECRET` | A random secret: `openssl rand -base64 32`              |
-   | `RESEND_API_KEY`     | A [Resend](https://resend.com) key for sign-in emails   |
-   | `EMAIL_FROM`         | The sender, such as `badumching <hi@example.com>`       |
+   | Variable             | Value                                                  |
+   | -------------------- | ------------------------------------------------------ |
+   | `SITE_URL`           | Where the app is served, such as `https://example.com` |
+   | `BETTER_AUTH_SECRET` | A random secret: `openssl rand -base64 32`             |
+   | `RESEND_API_KEY`     | A [Resend](https://resend.com) key for sign-in emails  |
+   | `EMAIL_FROM`         | The sender, such as `badumching <hi@example.com>`      |
 
 3. Build with `VITE_CONVEX_URL` (the `.convex.cloud` URL) and `VITE_CONVEX_SITE_URL` (the
    `.convex.site` URL) set, and serve `dist/` with every path falling back to `index.html`.

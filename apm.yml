@@ -1,0 +1,19 @@
+name: badumching
+version: 1.0.0
+dependencies:
+  apm:
+    - git: https://github.com/reatom/reatom.git
+      ref: v1001
+      skills: [reatom, reatom-async, reatom-jsx, reatom-review]
+    - apphane-dev/kahraman#v0.4.0
+    - fallow-rs/fallow/.agents/skills/fallow#main
+    - convex/agent-skills#main
+    - git: https://github.com/better-auth/skills.git
+      path: better-auth/best-practices
+      ref: main
+      alias: better-auth-best-practices
+    - cursor/plugins/pstack/skills/unslop#main
+    - cursor/plugins/pstack/skills/typescript-best-practices#main
+targets:
+  - agent-skills
+  - claude

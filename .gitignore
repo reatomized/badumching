@@ -1,7 +1,26 @@
+# dependencies
+node_modules
+
+# output and caches
+.var
 dist
+*.tsbuildinfo
+project.inlang/cache
+
+# env
+.env
 .env.local
 .env*.local
-node_modules
-/playwright-report
-/test-results
-*.tsbuildinfo
+mise.local.toml
+
+# ParaglideJS generated output
+src/paraglide/
+
+# Storybook
+*storybook.log
+storybook-static
+
+# APM dependencies and materialized agent skills (generated from apm.yml)
+apm_modules/
+.agents/skills/
+.claude/skills/

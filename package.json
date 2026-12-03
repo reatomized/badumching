@@ -5,17 +5,24 @@
 	"license": "Apache-2.0",
 	"type": "module",
 	"imports": {
-		"#convex/*": "./convex/*.js"
+		"#.storybook/*": "./.storybook/*",
+		"#convex/*": "./convex/*",
+		"#*": "./src/*"
 	},
 	"scripts": {
+		"build": "mise run build:webapp",
+		"check": "mise run check",
 		"dev": "mise run dev",
-		"build": "mise run build",
-		"test": "mise run test",
-		"typecheck": "mise run typecheck",
+		"fix": "mise run fix",
+		"format": "mise run format",
 		"lint": "mise run lint",
-		"e2e": "mise run e2e"
+		"prepare": "mise run --no-deps prepare",
+		"storybook": "mise run storybook",
+		"test": "mise run test",
+		"test:run": "mise run test:run",
+		"typecheck": "mise run typecheck",
+		"validate": "mise run validate"
 	},
-	"packageManager": "nub@0.10.0",
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.16.0",
 		"@azure/msal-browser": "^5",
@@ -29,15 +36,44 @@
 	},
 	"devDependencies": {
 		"@edge-runtime/vm": "^5.0.0",
-		"@playwright/test": "^1.65.2",
+		"@feature-sliced/steiger-plugin": "^0.8.2",
+		"@inlang/paraglide-js": "^3.2.1",
 		"@reatom/vite": "^1001.0.0",
-		"@types/node": "^26.6.11",
+		"@reatomized/convex-storybook": "^0.1.4",
+		"@storybook/addon-a11y": "~10.6.6",
+		"@storybook/addon-vitest": "~10.6.6",
+		"@storybook/html": "~10.6.6",
+		"@storybook/html-vite": "~10.6.6",
+		"@total-typescript/ts-reset": "^0.6.1",
+		"@types/node": "^24",
 		"@types/three": "^0.187.0",
+		"@typescript/native": "npm:typescript@^7.0.2",
+		"@vitest/browser-playwright": "5.1.1",
+		"@vitest/coverage-v8": "5.1.1",
 		"concurrently": "^10.0.7",
 		"convex-test": "^0.0.75",
-		"oxlint": "^1.96.0",
-		"typescript": "^6",
-		"vite": "^8",
-		"vitest": "^5"
+		"fallow": "^3.40.0",
+		"kahraman": "^0.4.0",
+		"playwright": "^1.65.0",
+		"steiger": "^0.10.0",
+		"storybook": "~10.6.6",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+		"vite-plus": "1.8.0",
+		"vitest": "5.1.1"
+	},
+	"overrides": {
+		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+	},
+	"devEngines": {
+		"packageManager": {
+			"name": "nub",
+			"version": "^0.10.0",
+			"onFail": "warn"
+		}
+	},
+	"packageManager": "nub@0.10.0",
+	"allowScripts": {
+		"esbuild": true
 	}
 }

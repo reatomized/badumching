@@ -1,0 +1,31 @@
+# The Convex functions deploy through `convex dev`, not through an import from the app.
+entry = ["convex/*.ts"]
+# The Paraglide CLI and Vite plugin load this config by path. The scripts run with `nub` from
+# mise tasks.
+supportEntry = ["project.inlang/paraglide.config.ts", ".config/scripts/*.ts"]
+# `mise` runs the package.json scripts; it is a system tool, not an npm package.
+ignoreBinaries = ["mise"]
+# `@typescript/native`: the TypeScript 7 compiler, run by the typecheck task.
+# Steiger and its FSD plugin load from the lint:steiger task.
+# `concurrently` runs Convex and Vite side by side in the dev task.
+ignoreDependencies = [
+	"@feature-sliced/steiger-plugin",
+	"@typescript/native",
+	"steiger",
+	"concurrently",
+]
+# Generated code.
+ignorePatterns = [
+	"convex/_generated/**",
+	"src/paraglide/**",
+	# Fallow skips hidden directories unless they are re-included.
+	"!.config/**",
+	"!.storybook/**",
+]
+
+[cache]
+dir = ".var/fallow/cache"
+
+[duplicates]
+ignore = ["messages/**", "src/**/*.stories.tsx"]
+ignoreImports = true
