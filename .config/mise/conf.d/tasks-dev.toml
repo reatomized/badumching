@@ -49,3 +49,8 @@ run = "nub exec convex run devMailbox:latest \"{\\\"email\\\":\\\"${usage_email}
 [tasks.clean]
 description = "Remove build output and caches"
 run = ["rm -rf .var", "rm -rf node_modules/.vite"]
+
+[tasks."deploy:demo"]
+description = "Deploy the committed functions and the web app to the demo deployment in .env.demo.local"
+depends = ["prepare:codegen"]
+run = ".config/scripts/deploy-demo.sh"

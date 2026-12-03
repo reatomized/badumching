@@ -50,20 +50,21 @@ export function Orb({
 				ref={(canvas: HTMLCanvasElement) => {
 					let gone = false
 					let handle: OrbHandle | null = null
-					void import('../model/orb').then(
-						wrap((m: typeof import('../model/orb')) => {
-							if (gone) return
-							handle = m.createOrb(canvas, {
-								accent: accentHex(peek(dataAtom).settings.accent),
-								mode: peek(() => read(mode)),
-								voice: peek(() => read(voice)),
-								halo: haloEl,
-								detail: size >= 100 ? 24 : 10,
-								still,
-							})
-							canvas.classList.remove('loading')
-						}),
-					)
+					// Bound here, not inside the import expression: a production build runs that expression
+					// later, from Vite's preload helper, outside this frame.
+					const start = wrap((m: typeof import('../model/orb')) => {
+						if (gone) return
+						handle = m.createOrb(canvas, {
+							accent: accentHex(peek(dataAtom).settings.accent),
+							mode: peek(() => read(mode)),
+							voice: peek(() => read(voice)),
+							halo: haloEl,
+							detail: size >= 100 ? 24 : 10,
+							still,
+						})
+						canvas.classList.remove('loading')
+					})
+					void import('../model/orb').then(start)
 					return all(
 						follow(mode, (m) => handle?.setMode(m)),
 						follow(

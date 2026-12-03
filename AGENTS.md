@@ -15,7 +15,8 @@ lives in `.config/` (mise tasks in `.config/mise/conf.d/`, hk, Fallow, steiger, 
 - `src/setup.ts` calls `clearStack()`: atoms are read and written only inside a Reatom frame. Carry
   the frame across `await` with `await wrap(promise)`, and into timers, observers and other
   external callbacks with `wrap(fn)`, `window` and `document` event handlers included. `listen`
-  (`#shared/ui`) already binds its handler.
+  (`#shared/ui`) already binds its handler. Call `wrap` outside an `import()` expression: a
+  production build runs that expression later, from Vite's preload helper.
 - The UI is `@reatom/jsx`. Components run once; reactive parts are atoms or functions in props and
   children. Render lists with `each` and switch shapes with `keyed`/`when` (`#shared/ui`), so a
   keystroke never rebuilds the rows around it. Never import React. JSX compiles to the injected

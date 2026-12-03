@@ -56,16 +56,17 @@ mise run mailbox you@example.com
 
 Tasks live in `.config/mise/conf.d/`; `mise tasks` lists them all.
 
-| Task                 | What it does                                                          |
-| -------------------- | --------------------------------------------------------------------- |
-| `mise run dev`       | Convex and Vite, after `convex:setup`                                 |
-| `mise run storybook` | Storybook at <http://localhost:6006>                                  |
-| `mise run test:run`  | Unit, Convex function and story tests (Vitest, convex-test, Chromium) |
-| `mise run typecheck` | TypeScript 7 over the app, Storybook, tooling and Convex functions    |
-| `mise run lint`      | oxlint through vite-plus                                              |
-| `mise run validate`  | Format, fix lint, then tests, types, steiger and Fallow               |
-| `mise run ci`        | Every check without fixes, and both builds                            |
-| `mise run build`     | The web app to `.var/dist/webapp` and Storybook                       |
+| Task                   | What it does                                                          |
+| ---------------------- | --------------------------------------------------------------------- |
+| `mise run dev`         | Convex and Vite, after `convex:setup`                                 |
+| `mise run storybook`   | Storybook at <http://localhost:6006>                                  |
+| `mise run test:run`    | Unit, Convex function and story tests (Vitest, convex-test, Chromium) |
+| `mise run typecheck`   | TypeScript 7 over the app, Storybook, tooling and Convex functions    |
+| `mise run lint`        | oxlint through vite-plus                                              |
+| `mise run validate`    | Format, fix lint, then tests, types, steiger and Fallow               |
+| `mise run ci`          | Every check without fixes, and both builds                            |
+| `mise run build`       | The web app to `.var/dist/webapp` and Storybook                       |
+| `mise run deploy:demo` | Functions and web app to the demo deployment in `.env.demo.local`     |
 
 hk installs Git hooks on `mise run prepare` and runs the fast checks on each commit.
 
@@ -85,6 +86,9 @@ hk installs Git hooks on `mise run prepare` and runs the fast checks on each com
 
 3. Build with `VITE_CONVEX_URL` (the `.convex.cloud` URL) and `VITE_CONVEX_SITE_URL` (the
    `.convex.site` URL) set, and serve `.var/dist/webapp` with every path falling back to `index.html`.
+   The deployment can serve it itself at its `.convex.site` address: put `CONVEX_DEPLOY_KEY`,
+   `DEMO_CONVEX_URL` and `DEMO_CONVEX_SITE_URL` in `.env.demo.local` and run
+   `mise run deploy:demo`, which pushes the committed functions and uploads the build.
 
 API keys pasted into Settings (Anthropic, Unsplash, Gemini) stay in the browser and are never
 synced.
