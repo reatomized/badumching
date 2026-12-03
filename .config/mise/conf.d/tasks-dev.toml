@@ -1,10 +1,10 @@
 [tasks.dev]
 description = "Run the Convex backend and the Vite dev server"
-depends = ["prepare:codegen", "convex:setup"]
+depends = ["prepare:codegen"]
 usage = '''
 flag "-p --port <port>" env="VITE_PORT" default="{{ vars.vite_port }}" help="Port for the Vite dev server"
 '''
-run = "nub exec concurrently -k -n convex,vite 'convex dev --typecheck disable --tail-logs always' \"vp dev --port ${usage_port?} --strictPort\""
+run = "SITE_URL=http://localhost:${usage_port?} nub .config/scripts/convex-setup.ts && nub exec concurrently -k -n convex,vite 'convex dev --typecheck disable --tail-logs always' \"vp dev --port ${usage_port?} --strictPort\""
 
 [tasks."dev:web"]
 description = "Run only the Vite dev server"
@@ -42,7 +42,7 @@ description = "Deploy the Convex functions to the production deployment"
 run = "nub exec convex deploy"
 
 [tasks.mailbox]
-description = "Show the newest sign-in code sent to an address on a deployment without RESEND_API_KEY"
+description = "Show the newest sign-in code sent to an address on a deployment with DEV_MAILBOX=true"
 usage = 'arg "<email>"'
 run = "nub exec convex run devMailbox:latest \"{\\\"email\\\":\\\"${usage_email}\\\"}\""
 

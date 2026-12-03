@@ -42,9 +42,10 @@ mise run dev
 
 This creates a Convex deployment on this machine (no account needed), writes its address to
 `.env.local`, sets the sign-in environment, and starts Convex and Vite. Open
-<http://localhost:5173>.
+<http://localhost:5173>. With `--port`, sign-in links point at that port.
 
-Without `RESEND_API_KEY` the deployment sends no email: sign-in codes go to a dev mailbox.
+Without `RESEND_API_KEY` the deployment sends no email: setup sets `DEV_MAILBOX=true`, and sign-in
+codes go to a dev mailbox. A deployment with neither refuses to send codes.
 
 ```sh
 mise run mailbox you@example.com

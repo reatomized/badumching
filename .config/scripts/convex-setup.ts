@@ -1,7 +1,7 @@
 #!/usr/bin/env nub
 // Prepares the Convex backend this checkout runs against: a local deployment with no account
-// unless .env.local already names one, and the environment that sign-in needs. Safe to run
-// again; it only sets what is missing.
+// unless .env.local already names one, and the environment that sign-in needs, the dev mailbox
+// included. Safe to run again; it sets what is missing, and SITE_URL as described below.
 import { execFileSync, type ExecFileSyncOptions } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
@@ -40,8 +40,19 @@ if (!configured) {
 }
 
 const have = new Set(names())
-const site = process.env['SITE_URL'] ?? 'http://localhost:5173'
-if (!have.has('SITE_URL')) convex(['env', 'set', 'SITE_URL', site])
+// `mise run dev --port` passes the address it serves the app at. A deployment that points sign-in
+// at another localhost port follows it; any other address was set by hand and stays.
+const wanted = process.env['SITE_URL']
+if (!have.has('SITE_URL')) convex(['env', 'set', 'SITE_URL', wanted ?? 'http://localhost:5173'])
+else if (wanted) {
+	const current = convex(['env', 'get', 'SITE_URL']).trim()
+	const local = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/
+	if (current !== wanted && local.test(current)) {
+		convex(['env', 'set', 'SITE_URL', wanted])
+		console.log(`Sign-in now points at ${wanted}.`)
+	}
+}
+if (!have.has('DEV_MAILBOX')) convex(['env', 'set', 'DEV_MAILBOX', 'true'])
 if (!have.has('BETTER_AUTH_SECRET')) {
 	convex(['env', 'set', 'BETTER_AUTH_SECRET', randomBytes(32).toString('base64')])
 }

@@ -11,7 +11,7 @@ export default defineSchema({
 		updatedAt: v.union(v.number(), v.null()),
 	}).index('by_userId', ['userId']),
 	/**
-	 * Sign-in emails on a deployment without RESEND_API_KEY. Local development reads them with
+	 * Sign-in emails on a deployment with DEV_MAILBOX=true and no RESEND_API_KEY. Local development reads them with
 	 * `mise run mailbox`; the end-to-end tests read them the same way.
 	 */
 	devMailbox: defineTable({

@@ -24,6 +24,9 @@ async function sendSignInEmail(ctx: GenericCtx<DataModel>, email: string, otp: s
 	link.searchParams.set('code', otp)
 	const key = process.env['RESEND_API_KEY']
 	if (!key) {
+		// Only a deployment that opted in keeps codes in a table anyone with deploy access can read.
+		if (process.env['DEV_MAILBOX'] !== 'true')
+			throw new Error('Set RESEND_API_KEY, or DEV_MAILBOX=true on a development deployment')
 		if (!('runMutation' in ctx)) throw new Error('Sign-in email sent outside an action')
 		await ctx.runMutation(internal.devMailbox.deliver, { email, code: otp, link: link.href })
 		return
