@@ -10,9 +10,28 @@ async function sendSignInEmail(env: Env, db: Db, email: string, otp: string) {
 	const link = new URL('/', env.siteUrl)
 	link.searchParams.set('email', email)
 	link.searchParams.set('code', otp)
-	if (!env.resendKey) {
+	const subject = `Your badumching code: ${otp}`
+	const text = `Open badumching: ${link.href}\n\nOr type this code: ${otp}\n\nIt works for five minutes.`
+	const post = (url: string, body: object, headers: Record<string, string> = {}) =>
+		fetch(url, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json', ...headers },
+			body: JSON.stringify(body),
+		})
+	let response: Response
+	if (env.mailGateway) {
+		response = await post(env.mailGateway, { to: email, subject, body: text })
+	} else if (env.resendKey) {
+		if (!env.emailFrom) throw new Error('Set EMAIL_FROM to send sign-in emails')
+		response = await post(
+			'https://api.resend.com/emails',
+			{ from: env.emailFrom, to: email, subject, text },
+			{ authorization: `Bearer ${env.resendKey}` },
+		)
+	} else {
 		// Only a server that opted in keeps codes in a table.
-		if (!env.devMailbox) throw new Error('Set RESEND_API_KEY, or DEV_MAILBOX=true in development')
+		if (!env.devMailbox)
+			throw new Error('Set MAIL_GATEWAY_URL or RESEND_API_KEY, or DEV_MAILBOX=true in development')
 		db.prepare('INSERT INTO mailbox (email, code, link) VALUES (?, ?, ?)').run(
 			email,
 			otp,
@@ -21,19 +40,20 @@ async function sendSignInEmail(env: Env, db: Db, email: string, otp: string) {
 		console.log(`Sign-in for ${email}: code ${otp}, link ${link.href}`)
 		return
 	}
-	if (!env.emailFrom) throw new Error('Set EMAIL_FROM to send sign-in emails')
-	const response = await fetch('https://api.resend.com/emails', {
-		method: 'POST',
-		headers: { authorization: `Bearer ${env.resendKey}`, 'content-type': 'application/json' },
-		body: JSON.stringify({
-			from: env.emailFrom,
-			to: email,
-			subject: `Your badumching code: ${otp}`,
-			text: `Open badumching: ${link.href}\n\nOr type this code: ${otp}\n\nIt works for five minutes.`,
-		}),
-	})
 	if (!response.ok)
 		throw new Error(`The sign-in email failed: ${response.status} ${await response.text()}`)
+}
+
+/**
+ * The request with only the last address of `X-Forwarded-For`, the one our proxy saw. The ones
+ * before it are whatever the caller sent; sign-in attempts are counted per address.
+ */
+function asSeenByProxy(request: Request): Request {
+	const caller = request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim()
+	if (!caller) return request
+	const headers = new Headers(request.headers)
+	headers.set('x-forwarded-for', caller)
+	return new Request(request, { headers })
 }
 
 interface Auth {
@@ -64,7 +84,7 @@ export async function createAuth(env: Env, db: Db): Promise<Auth> {
 	await runMigrations()
 	const auth = betterAuth(options)
 	return {
-		handler: (request) => auth.handler(request),
+		handler: (request) => auth.handler(env.trustProxy ? asSeenByProxy(request) : request),
 		viewer: async (headers) => (await auth.api.getSession({ headers }))?.user.id ?? null,
 		forget: async () => {
 			const { authCookies } = await auth.$context

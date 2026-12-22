@@ -14,7 +14,12 @@ let app: Awaited<ReturnType<typeof createApp>>
 
 beforeAll(async () => {
 	vi.spyOn(console, 'log').mockImplementation(() => {})
-	const env = readEnv({ BETTER_AUTH_SECRET: 'x'.repeat(40), SITE_URL: ORIGIN, DEV_MAILBOX: 'true' })
+	const env = readEnv({
+		BETTER_AUTH_SECRET: 'x'.repeat(40),
+		SITE_URL: ORIGIN,
+		DEV_MAILBOX: 'true',
+		TRUST_PROXY: 'true',
+	})
 	app = await createApp(env, ':memory:')
 })
 afterAll(() => app.close())
@@ -23,11 +28,15 @@ const request = (path: string, init: RequestInit = {}) =>
 	app.fetch(new Request(ORIGIN + path, init))
 
 /** Signs in with the emailed code; resolves to the session cookie. */
-async function signIn(email: string): Promise<string> {
+async function signIn(email: string, forwarded = '198.51.100.1'): Promise<string> {
 	const post = (path: string, body: object) =>
 		request(`/api/auth${path}`, {
 			method: 'POST',
-			headers: { 'content-type': 'application/json', origin: ORIGIN },
+			headers: {
+				'content-type': 'application/json',
+				origin: ORIGIN,
+				'x-forwarded-for': forwarded,
+			},
 			body: JSON.stringify(body),
 		})
 	expect((await post('/email-otp/send-verification-otp', { email, type: 'sign-in' })).status).toBe(
@@ -160,6 +169,14 @@ describe('requests', () => {
 		expect(await status(post('planner.load', me, { not: 'a list' }))).toBe(400)
 		expect(await status(post('planner.load', me, ['x'.repeat(70_000)]))).toBe(413)
 		expect(await status(post('planner.run', me, [null]))).toBe(500)
+	})
+
+	it('counts sign-ins by the address the proxy saw, not one the caller made up', async () => {
+		await signIn('proxy@example.com', '203.0.113.7, 198.51.100.9')
+		const session = app.db
+			.prepare('SELECT ipAddress FROM session ORDER BY createdAt DESC, rowid DESC')
+			.get()
+		expect(session!['ipAddress']).toBe('198.51.100.9')
 	})
 
 	it('publishes pictures by their bytes only', async () => {

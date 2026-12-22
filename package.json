@@ -27,7 +27,7 @@
 		"@anthropic-ai/sdk": "^1.16.0",
 		"@azure/msal-browser": "^5",
 		"@hono/node-server": "^2.1.13",
-		"@reatom/core": "^1001.3.0",
+		"@reatom/core": "https://pkg.pr.new/@reatom/core@2740ea5",
 		"@reatom/jsx": "^1001.3.0",
 		"better-auth": "~1.7.25",
 		"devalue": "^5.9.0",
@@ -59,6 +59,7 @@
 		"vitest": "5.1.1"
 	},
 	"overrides": {
+		"@reatom/core": "https://pkg.pr.new/@reatom/core@2740ea5",
 		"vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
 	},
 	"devEngines": {

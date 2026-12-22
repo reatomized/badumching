@@ -77,21 +77,25 @@ hk installs Git hooks on `mise run prepare` and runs the fast checks on each com
 One Node process serves everything and holds the live connections in memory, so run one of it, on a
 disk that lasts.
 
-1. `mise run build:webapp` and `mise run build:server`.
-2. Set:
+`mise run deploy <ssh-host>` builds the current commit and installs it on a Linux host that has
+systemd, Node 24 or later on the system `PATH`, and passwordless `sudo`. The app goes to
+`/opt/badumching`, its data to `/var/lib/badumching`. Before the first deploy, put the settings in
+`/etc/badumching.env` on the host, readable by root only:
 
-   | Variable                     | Value                                                     |
-   | ---------------------------- | --------------------------------------------------------- |
-   | `SITE_URL`                   | Where the app is served, such as `https://example.com`    |
-   | `BETTER_AUTH_SECRET`         | A random secret: `openssl rand -base64 32`                |
-   | `RESEND_API_KEY`             | A [Resend](https://resend.com) key for sign-in emails     |
-   | `EMAIL_FROM`                 | The sender, such as `badumching <hi@example.com>`         |
-   | `DATA_DIR`                   | Where the database lives (default `.var/data`)            |
-   | `PORT`                       | The port to listen on (default 3000)                      |
-   | `ADDITIONAL_TRUSTED_ORIGINS` | Other origins serving the app, comma-separated (optional) |
+| Variable                     | Value                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `SITE_URL`                   | Where the app is served, such as `https://example.com`                  |
+| `BETTER_AUTH_SECRET`         | A random secret: `openssl rand -base64 32`                              |
+| `MAIL_GATEWAY_URL`           | Takes `POST { to, subject, body }` and sends it as an email             |
+| `RESEND_API_KEY`             | Or a [Resend](https://resend.com) key for sign-in emails                |
+| `EMAIL_FROM`                 | With Resend: the sender, such as `badumching <hi@example.com>`          |
+| `PORT`                       | The port to listen on (default 3000), behind a proxy that ends TLS      |
+| `TRUST_PROXY`                | `true` when the proxy appends the caller's address to `X-Forwarded-For` |
+| `ADDITIONAL_TRUSTED_ORIGINS` | Other origins serving the app, comma-separated (optional)               |
 
-3. Run `node .var/dist/server/main.js` from the repository, next to `node_modules`, behind a proxy
-   that ends TLS.
+Elsewhere, build with `mise run build:webapp` and `mise run build:server`, copy `.var/dist/server`
+and `.var/dist/webapp`, and run `node server/main.js` with the same variables plus
+`WEBAPP_OUT_DIR=webapp` and `DATA_DIR`. The server needs no `node_modules`.
 
 Accounts on the earlier Convex deployment do not move over. Each device keeps its own planner, and
 the first one to sign in seeds the new account with it.

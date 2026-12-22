@@ -8,9 +8,13 @@ export interface Env {
 	/** Every origin the app is served from, SITE_URL's first. */
 	origins: string[]
 	secret: string
+	/** Takes `POST { to, subject, body }` and sends it as an email; used ahead of `resendKey`. */
+	mailGateway: string | undefined
 	resendKey: string | undefined
 	emailFrom: string | undefined
 	devMailbox: boolean
+	/** The server is reached only through a proxy that appends the caller's address. */
+	trustProxy: boolean
 }
 
 /** Development signs sessions with a secret made once and kept beside the database. */
@@ -36,14 +40,17 @@ export function readEnv(vars: NodeJS.ProcessEnv, { dev = false } = {}): Env {
 		.split(',')
 		.map((origin) => origin.trim())
 		.filter(Boolean)
+	const mailGateway = vars['MAIL_GATEWAY_URL'] || undefined
 	const resendKey = vars['RESEND_API_KEY'] || undefined
 	return {
 		dataDir,
 		siteUrl,
 		origins: [siteUrl, ...others].map((url) => new URL(url).origin),
 		secret: vars['BETTER_AUTH_SECRET'] ?? (dev ? devSecret(dataDir) : need('BETTER_AUTH_SECRET')),
+		mailGateway,
 		resendKey,
 		emailFrom: vars['EMAIL_FROM'],
-		devMailbox: vars['DEV_MAILBOX'] === 'true' || (dev && !resendKey),
+		devMailbox: vars['DEV_MAILBOX'] === 'true' || (dev && !mailGateway && !resendKey),
+		trustProxy: vars['TRUST_PROXY'] === 'true',
 	}
 }

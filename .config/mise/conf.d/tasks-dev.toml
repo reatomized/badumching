@@ -29,3 +29,8 @@ run = "node .config/scripts/mailbox.ts ${usage_email?}"
 [tasks.clean]
 description = "Remove build output and caches"
 run = ["rm -rf .var", "rm -rf node_modules/.vite"]
+
+[tasks.deploy]
+description = "Build this commit and install it on a host over SSH (README, Deploy)"
+usage = 'arg "<host>"'
+run = ".config/scripts/deploy.sh ${usage_host?}"

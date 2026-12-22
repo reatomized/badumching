@@ -112,6 +112,8 @@ export default defineConfig({
 			},
 		},
 	},
+	// The server ships as one folder that needs Node and nothing installed.
+	ssr: process.env['SERVER_BUILD'] ? { noExternal: true } : {},
 	// Only the app's entry: apm_modules holds example apps from the skill sources.
 	optimizeDeps: { entries: ['index.html'] },
 	// Tailscale serve proxies the dev server under the machine's tailnet name.

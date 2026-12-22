@@ -5,6 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
+  '@reatom/core': https://pkg.pr.new/@reatom/core@2740ea5
   vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
 
 importers:
@@ -21,14 +22,14 @@ importers:
         specifier: ^2.1.13
         version: 2.1.13(hono@5.0.4)
       '@reatom/core':
-        specifier: ^1001.3.0
-        version: 1001.3.0
+        specifier: https://pkg.pr.new/@reatom/core@2740ea5
+        version: https://pkg.pr.new/@reatom/core@2740ea5
       '@reatom/jsx':
         specifier: ^1001.3.0
-        version: 1001.3.0(@reatom/core@1001.3.0)
+        version: 1001.3.0(@reatom/core@https://pkg.pr.new/@reatom/core@2740ea5)
       better-auth:
         specifier: ~1.7.25
-        version: 1.7.29(@vitest/browser@5.1.1)(playwright@1.65.2)(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))
+        version: 1.7.29(@vitest/browser@5.1.1)(playwright@1.65.2)(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))
       devalue:
         specifier: ^5.9.0
         version: 5.9.4
@@ -44,22 +45,22 @@ importers:
         version: 0.8.2(typescript@6.0.2)
       '@inlang/paraglide-js':
         specifier: ^3.2.1
-        version: 3.2.2(@oxc-minify/binding-wasm32-wasi@0.136.0)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
+        version: 3.2.2(@oxc-minify/binding-wasm32-wasi@0.136.0)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))
       '@reatom/vite':
         specifier: ^1001.0.0
-        version: 1001.0.0(@reatom/core@1001.3.0)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
+        version: 1001.0.0(@reatom/core@https://pkg.pr.new/@reatom/core@2740ea5)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))
       '@storybook/addon-a11y':
         specifier: ~10.6.6
-        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
+        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
       '@storybook/addon-vitest':
         specifier: ~10.6.6
-        version: 10.6.10(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))(zod@4.6.7)
+        version: 10.6.10(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)
       '@storybook/html':
         specifier: ~10.6.6
-        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
+        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
       '@storybook/html-vite':
         specifier: ~10.6.6
-        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
       '@total-typescript/ts-reset':
         specifier: ^0.6.1
         version: 0.6.1
@@ -74,7 +75,7 @@ importers:
         version: 7.0.2
       '@vitest/browser-playwright':
         specifier: 5.1.1
-        version: 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
+        version: 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
       '@vitest/coverage-v8':
         specifier: 5.1.1
         version: 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
@@ -83,7 +84,7 @@ importers:
         version: 3.52.0
       kahraman:
         specifier: ^0.4.0
-        version: 0.4.0(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
+        version: 0.4.0(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
       playwright:
         specifier: ^1.65.0
         version: 1.65.2(zod@4.6.7)
@@ -92,19 +93,19 @@ importers:
         version: 0.10.0(typescript@6.0.2)
       storybook:
         specifier: ~10.6.6
-        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+        version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: 6.0.2
       vite:
         specifier: npm:@voidzero-dev/vite-plus-core@8.3.8001
-        version: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
+        version: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)
       vite-plus:
         specifier: 1.8.0
-        version: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
+        version: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(jiti@2.7.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
       vitest:
         specifier: 5.1.1
-        version: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+        version: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
 
 packages:
 
@@ -1268,8 +1269,9 @@ packages:
   '@polka/url@1.0.0-next.29':
     resolution: {integrity: sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww==}
 
-  '@reatom/core@1001.3.0':
-    resolution: {integrity: sha512-M8pZM6sWIQLIJZVaMI//tqadppk5GHV1MMjDZ0q5g3yxF1sXQs5ftgAxnitxAlP/ViwYWKxyrQI/8q1A3DeaNA==}
+  '@reatom/core@https://pkg.pr.new/@reatom/core@2740ea5':
+    resolution: {integrity: sha512-s6Y1ZATxFayjZ4WatveREUIwgw9EemYUa8CE4IrdKQJS/2YlT/OK4BUhJ5fzw5E9hcC4Vd3HbNXQ85bO0IX8Yg==, tarball: https://pkg.pr.new/@reatom/core@2740ea5}
+    version: 1001.3.0
 
   '@reatom/jsx@1001.3.0':
     resolution: {integrity: sha512-JFJjALdYAcpNEANXrKZ3TWygc+ha2hdvLPEwn+Jj1nXSBhuxOB9p6NcBkpFRuKdHvJhgNDs11Q7tZN4Ld3cbtw==}
@@ -3225,7 +3227,7 @@ snapshots:
     dependencies:
       hono: 5.0.4
 
-  '@inlang/paraglide-js@3.2.2(@oxc-minify/binding-wasm32-wasi@0.136.0)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))':
+  '@inlang/paraglide-js@3.2.2(@oxc-minify/binding-wasm32-wasi@0.136.0)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))':
     dependencies:
       '@inlang/recommend-sherlock': 0.2.2
       '@inlang/sdk': 4.3.0(@oxc-minify/binding-wasm32-wasi@0.136.0)
@@ -3635,24 +3637,24 @@ snapshots:
 
   '@polka/url@1.0.0-next.29': {}
 
-  '@reatom/core@1001.3.0':
+  '@reatom/core@https://pkg.pr.new/@reatom/core@2740ea5':
     dependencies:
       '@standard-schema/spec': 1.1.0
     optionalDependencies:
       idb-keyval: 6.3.0
 
-  '@reatom/jsx@1001.3.0(@reatom/core@1001.3.0)':
+  '@reatom/jsx@1001.3.0(@reatom/core@https://pkg.pr.new/@reatom/core@2740ea5)':
     dependencies:
-      '@reatom/core': 1001.3.0
+      '@reatom/core': https://pkg.pr.new/@reatom/core@2740ea5
       csstype: 3.2.4
 
-  '@reatom/vite@1001.0.0(@reatom/core@1001.3.0)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))':
+  '@reatom/vite@1001.0.0(@reatom/core@https://pkg.pr.new/@reatom/core@2740ea5)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))':
     dependencies:
       magic-string: 0.30.21
       typescript: 5.9.3
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@5.9.3)
+      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@5.9.3)
     optionalDependencies:
-      '@reatom/core': 1001.3.0
+      '@reatom/core': https://pkg.pr.new/@reatom/core@2740ea5
 
   '@sinclair/typebox@0.31.30': {}
 
@@ -3662,43 +3664,43 @@ snapshots:
 
   '@standard-schema/spec@1.1.0': {}
 
-  '@storybook/addon-a11y@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)':
+  '@storybook/addon-a11y@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)':
     dependencies:
       '@storybook/global': 5.0.0
       axe-core: 4.14.1
-      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
     optionalDependencies:
       react: 19.3.1
 
-  '@storybook/addon-vitest@10.6.10(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))(zod@4.6.7)':
+  '@storybook/addon-vitest@10.6.10(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)':
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.3.1)
-      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
     optionalDependencies:
-      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
+      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
       react: 19.3.1
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
 
-  '@storybook/builder-vite@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)':
+  '@storybook/builder-vite@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)':
     dependencies:
-      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
       ts-dedent: 2.3.0
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
+      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)
 
   '@storybook/global@5.0.0': {}
 
-  '@storybook/html-vite@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)':
+  '@storybook/html-vite@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)':
     dependencies:
-      '@storybook/builder-vite': 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
-      '@storybook/html': 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
-      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
+      '@storybook/builder-vite': 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
+      '@storybook/html': 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
+      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)
 
-  '@storybook/html@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)':
+  '@storybook/html@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)':
     dependencies:
       '@storybook/global': 5.0.0
-      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
       ts-dedent: 2.3.0
 
   '@storybook/icons@2.2.0(react@19.3.1)':
@@ -3875,13 +3877,13 @@ snapshots:
   '@typescript/typescript-win32-x64@7.0.2':
     optional: true
 
-  '@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)':
+  '@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)':
     dependencies:
-      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))(zod@4.6.7)
-      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
+      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)
+      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))
       playwright: 1.65.2(zod@4.6.7)
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -3891,24 +3893,24 @@ snapshots:
     dependencies:
       '@testing-library/dom': 10.4.2
       '@testing-library/user-event': 14.6.14(@testing-library/dom@10.4.2)
-      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))(zod@4.6.7)
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
     transitivePeerDependencies:
       - bufferutil
       - msw
       - utf-8-validate
 
-  '@vitest/browser@5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))(zod@4.6.7)':
+  '@vitest/browser@5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)':
     dependencies:
       '@blazediff/core': 1.10.0
-      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
-      '@vitest/ui': 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
+      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))
+      '@vitest/ui': 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
       '@vitest/utils': 5.1.1
       magic-string: 1.4.5
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
       ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
@@ -3925,9 +3927,9 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
     optionalDependencies:
-      '@vitest/browser': 5.1.1(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))
+      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)
     transitivePeerDependencies:
       - istanbul-lib-coverage
 
@@ -3945,14 +3947,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 2.1.1
 
-  '@vitest/mocker@5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))':
+  '@vitest/mocker@5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.1
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
+      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -3975,7 +3977,7 @@ snapshots:
 
   '@vitest/spy@5.1.1': {}
 
-  '@vitest/ui@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)':
+  '@vitest/ui@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)':
     dependencies:
       '@vitest/utils': 5.1.1
       fflate: 0.8.3
@@ -3983,7 +3985,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.0
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
 
   '@vitest/utils@3.2.4':
     dependencies:
@@ -4093,7 +4095,7 @@ snapshots:
 
   axe-core@4.14.1: {}
 
-  better-auth@1.7.29(@vitest/browser@5.1.1)(playwright@1.65.2)(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))):
+  better-auth@1.7.29(@vitest/browser@5.1.1)(playwright@1.65.2)(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))):
     dependencies:
       '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
@@ -4114,7 +4116,7 @@ snapshots:
       zod: 4.6.7
     optionalDependencies:
       react: 19.3.1
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
     transitivePeerDependencies:
       - '@opentelemetry/api'
       - '@prisma/client'
@@ -4377,9 +4379,9 @@ snapshots:
 
   jsonc-parser@3.3.1: {}
 
-  kahraman@0.4.0(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7):
+  kahraman@0.4.0(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7):
     dependencies:
-      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
+      storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
 
   kysely@0.28.20: {}
 
@@ -4571,7 +4573,7 @@ snapshots:
       '@oxfmt/binding-win32-arm64-msvc': 0.79.0
       '@oxfmt/binding-win32-ia32-msvc': 0.79.0
       '@oxfmt/binding-win32-x64-msvc': 0.79.0
-      vite-plus: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
+      vite-plus: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(jiti@2.7.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
 
   oxlint@1.94.0(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)):
     optionalDependencies:
@@ -4594,7 +4596,7 @@ snapshots:
       '@oxlint/binding-win32-arm64-msvc': 1.94.0
       '@oxlint/binding-win32-ia32-msvc': 1.94.0
       '@oxlint/binding-win32-x64-msvc': 1.94.0
-      vite-plus: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
+      vite-plus: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(jiti@2.7.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
 
   pathe@2.0.3: {}
 
@@ -4720,7 +4722,7 @@ snapshots:
       yargs: 17.7.3
       zod: 4.6.7
 
-  storybook@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7):
+  storybook@10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(jiti@2.7.0)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.3.1)
@@ -4741,7 +4743,7 @@ snapshots:
       ws: 8.23.1
     optionalDependencies:
       react: 19.3.1
-      vite-plus: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
+      vite-plus: 1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(jiti@2.7.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7)
     transitivePeerDependencies:
       - '@jest/globals'
       - '@oxc-resolver/binding-win32-ia32-msvc'
@@ -4844,14 +4846,14 @@ snapshots:
     optionalDependencies:
       typescript: 6.0.2
 
-  vite-plus@1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7):
+  vite-plus@1.8.0(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(esbuild@0.27.0)(jiti@2.7.0)(playwright@1.65.2)(typescript@6.0.2)(zod@4.6.7):
     dependencies:
       '@oxc-project/runtime': 0.159.0
       '@oxc-project/types': 0.159.0
       '@oxlint/plugins': 1.94.0
-      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)))(zod@4.6.7)
+      '@vitest/browser': 5.1.1(playwright@1.65.2)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)))(zod@4.6.7)
       '@vitest/browser-preview': 5.1.1(vitest@5.1.1)
-      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
+      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))
       '@vitest/pretty-format': 5.1.1
       '@vitest/snapshot': 5.1.1
       '@vitest/spy': 5.1.1
@@ -4859,10 +4861,10 @@ snapshots:
       oxfmt: 0.79.0(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))
       oxlint: 1.94.0(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))
       tsrs: 7.1.0-beta.tsrs4
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
-      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7)
+      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)
+      vitest: 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7)
     optionalDependencies:
-      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
+      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
       '@voidzero-dev/vite-plus-darwin-arm64': 1.8.0
       '@voidzero-dev/vite-plus-darwin-x64': 1.8.0
       '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.8.0
@@ -4884,7 +4886,6 @@ snapshots:
       - '@vue/language-core'
       - bufferutil
       - happy-dom
-      - jiti
       - jsdom
       - less
       - msw
@@ -4902,6 +4903,28 @@ snapshots:
       - utf-8-validate
       - vue-tsc
       - yaml
+
+  vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@5.9.3):
+    dependencies:
+      '@oxc-project/runtime': 0.159.0
+      '@oxc-project/types': 0.159.0
+      lightningcss: 1.33.0
+      postcss: 8.5.34
+      yuku-parser: 0.19.0
+    optionalDependencies:
+      '@types/node': 24.19.4
+      '@voidzero-dev/vite-plus-darwin-arm64': 1.8.0
+      '@voidzero-dev/vite-plus-darwin-x64': 1.8.0
+      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.8.0
+      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.8.0
+      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.8.0
+      '@voidzero-dev/vite-plus-linux-x64-musl': 1.8.0
+      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.8.0
+      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.8.0
+      esbuild: 0.27.0
+      fsevents: 2.3.3
+      jiti: 2.7.0
+      typescript: 5.9.3
 
   vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2):
     dependencies:
@@ -4924,54 +4947,11 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       typescript: 6.0.2
-    optional: true
 
-  vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@5.9.3):
-    dependencies:
-      '@oxc-project/runtime': 0.159.0
-      '@oxc-project/types': 0.159.0
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      yuku-parser: 0.19.0
-    optionalDependencies:
-      '@types/node': 24.19.4
-      '@voidzero-dev/vite-plus-darwin-arm64': 1.8.0
-      '@voidzero-dev/vite-plus-darwin-x64': 1.8.0
-      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.8.0
-      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.8.0
-      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.8.0
-      '@voidzero-dev/vite-plus-linux-x64-musl': 1.8.0
-      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.8.0
-      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.8.0
-      esbuild: 0.27.0
-      fsevents: 2.3.3
-      typescript: 5.9.3
-
-  vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2):
-    dependencies:
-      '@oxc-project/runtime': 0.159.0
-      '@oxc-project/types': 0.159.0
-      lightningcss: 1.33.0
-      postcss: 8.5.34
-      yuku-parser: 0.19.0
-    optionalDependencies:
-      '@types/node': 24.19.4
-      '@voidzero-dev/vite-plus-darwin-arm64': 1.8.0
-      '@voidzero-dev/vite-plus-darwin-x64': 1.8.0
-      '@voidzero-dev/vite-plus-linux-arm64-gnu': 1.8.0
-      '@voidzero-dev/vite-plus-linux-arm64-musl': 1.8.0
-      '@voidzero-dev/vite-plus-linux-x64-gnu': 1.8.0
-      '@voidzero-dev/vite-plus-linux-x64-musl': 1.8.0
-      '@voidzero-dev/vite-plus-win32-arm64-msvc': 1.8.0
-      '@voidzero-dev/vite-plus-win32-x64-msvc': 1.8.0
-      esbuild: 0.27.0
-      fsevents: 2.3.3
-      typescript: 6.0.2
-
-  vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7):
+  vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(zod@4.6.7):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
+      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -4982,41 +4962,16 @@ snapshots:
       tinybench: 6.2.5
       tinyexec: 1.4.0
       tinyglobby: 0.2.17
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
+      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@edge-runtime/vm': 5.0.0
       '@types/node': 24.19.4
-      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
+      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
       '@vitest/browser-preview': 5.1.1(vitest@5.1.1)
       '@vitest/coverage-v8': 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
       '@vitest/expect': 3.2.4
-      '@vitest/ui': 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
-    transitivePeerDependencies:
-      - msw
-
-  vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(zod@4.6.7):
-    dependencies:
-      '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))
-      chai: 6.3.0
-      es-module-lexer: 2.3.2
-      expect-type: 1.4.0
-      magic-string: 1.4.5
-      obug: 3.0.0
-      picomatch: 4.0.7
-      std-env: 4.3.0
-      tinybench: 6.2.5
-      tinyexec: 1.4.0
-      tinyglobby: 0.2.17
-      vite: 8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2)
-      why-is-node-running: 3.2.1
-    optionalDependencies:
-      '@edge-runtime/vm': 5.0.0
-      '@types/node': 24.19.4
-      '@vitest/browser-playwright': 5.1.1(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
-      '@vitest/coverage-v8': 5.1.1(@vitest/browser@5.1.1)(vitest@5.1.1)
-      '@vitest/ui': 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
+      '@vitest/ui': 5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser@5.1.1)(@vitest/browser-playwright@5.1.1)(@vitest/browser-preview@5.1.1)(@vitest/coverage-v8@5.1.1)(@vitest/expect@3.2.4)(playwright@1.65.2)(vite@8.3.8001(@types/node@24.19.4)(esbuild@0.27.0)(jiti@2.7.0)(typescript@6.0.2))(vitest@5.1.1)(zod@4.6.7)
     transitivePeerDependencies:
       - msw
 
