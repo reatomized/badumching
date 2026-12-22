@@ -8,6 +8,10 @@ import type { AppData, Block, DayKey } from '#entities/planner'
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
+// Loads the module graph while the file is collected, where no test timeout runs. On a busy machine
+// the cold load alone can outlast a test, and a timed-out test keeps running into the next one.
+import './sync'
+
 const H = vi.hoisted(() => {
 	const mem = new Map<string, string>()
 	const state = {
