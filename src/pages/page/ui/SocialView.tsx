@@ -8,6 +8,7 @@ import {
 	type Loc,
 	dayDate,
 	parseISODate,
+	patchEach,
 	toISODate,
 	weekStart,
 	PLATFORMS_FIELD,
@@ -88,6 +89,10 @@ const locKey = (loc: Loc) => (loc.kind === 'schedule' ? loc.date : 'lane')
 const keepStage = (b: Block, ref: BlockRef): Partial<Block> =>
 	withStage(b, stageOf(b, ref.loc.kind === 'schedule'))
 
+/** Moves posts to the end of `to`, changing each as `patch` says. */
+const move = (refs: BlockRef[], to: Loc, patch: (b: Block, ref: BlockRef) => Partial<Block>) =>
+	store.moveMany(refs, to, undefined, undefined, patchEach(store.data, refs, patch))
+
 const svg = {
 	viewBox: '0 0 16 16',
 	fill: 'none',
@@ -142,11 +147,11 @@ function ReschedulePop({
 	const room = nextDayWithRoom(peek(list), peek(block), today, today)
 	const me: BlockRef = { id: peek(block).id, loc }
 	const moveTo = (date: string) => {
-		store.moveMany([me], { kind: 'schedule', listId, date }, undefined, undefined, keepStage)
+		move([me], { kind: 'schedule', listId, date }, keepStage)
 		onClose()
 	}
 	const toLane = (stage: 'idea' | 'draft') => {
-		store.moveMany([me], { kind: 'list', listId }, undefined, undefined, (b) => withStage(b, stage))
+		move([me], { kind: 'list', listId }, (b) => withStage(b, stage))
 		onClose()
 	}
 	const options = [
@@ -500,19 +505,10 @@ function IdeaModal({
 					const days = Array.from({ length: 7 }, (_, i) => dayDate(week, i))
 					const me: BlockRef = { id, loc }
 					const schedule = (date: string) => {
-						if (date !== scheduledDate)
-							store.moveMany(
-								[me],
-								{ kind: 'schedule', listId, date },
-								undefined,
-								undefined,
-								keepStage,
-							)
+						if (date !== scheduledDate) move([me], { kind: 'schedule', listId, date }, keepStage)
 					}
 					const unschedule = () =>
-						store.moveMany([me], { kind: 'list', listId }, undefined, undefined, (b) =>
-							withStage(b, stageOf(b, false)),
-						)
+						move([me], { kind: 'list', listId }, (b) => withStage(b, stageOf(b, false)))
 					const children = () => block().children ?? []
 					return (
 						<div class="modal idea-modal">

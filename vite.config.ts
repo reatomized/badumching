@@ -3,6 +3,8 @@ import { reatom } from '@reatom/vite'
 import assert from 'node:assert'
 import { defineConfig } from 'vite-plus'
 
+import { apiServer } from './server/dev'
+
 const outDir = process.env['WEBAPP_OUT_DIR']
 const base = process.env['WEBAPP_BASE_URL']
 assert(outDir, 'WEBAPP_OUT_DIR env var is not set')
@@ -11,6 +13,7 @@ assert(base, 'WEBAPP_BASE_URL env var is not set')
 // The plugins type against upstream Vite; vite-plus core serves the same plugin API.
 const plugins: unknown[] = [
 	reatom() as unknown,
+	apiServer() as unknown,
 	paraglideVitePlugin({ project: './project.inlang' }) as unknown,
 ]
 
@@ -36,13 +39,7 @@ export default defineConfig({
 			],
 		},
 		sortPackageJson: { sortScripts: true },
-		ignorePatterns: [
-			'convex/_generated/**',
-			'src/paraglide/**',
-			'apm_modules/**',
-			'apm.lock.yaml',
-			'nub.lock',
-		],
+		ignorePatterns: ['src/paraglide/**', 'apm_modules/**', 'apm.lock.yaml', 'nub.lock'],
 	},
 	lint: {
 		plugins: ['import', 'typescript', 'oxc'],
@@ -55,13 +52,7 @@ export default defineConfig({
 			restriction: 'off',
 			nursery: 'off',
 		},
-		ignorePatterns: [
-			'convex/_generated/**',
-			'src/paraglide/**',
-			'apm_modules/**',
-			'.agents/**',
-			'.claude/**',
-		],
+		ignorePatterns: ['src/paraglide/**', 'apm_modules/**', '.agents/**', '.claude/**'],
 		rules: {
 			'import/no-cycle': 'error',
 			'eslint/no-restricted-imports': [
@@ -103,6 +94,7 @@ export default defineConfig({
 	build: {
 		outDir,
 		emptyOutDir: true,
+		copyPublicDir: !process.env['SERVER_BUILD'],
 		rolldownOptions: {
 			output: {
 				codeSplitting: {
@@ -110,10 +102,9 @@ export default defineConfig({
 						{ name: 'vendor-three', test: /node_modules[\\/]three([\\/]|$)/, priority: 30 },
 						{
 							name: 'vendor-auth',
-							test: /node_modules[\\/](better-auth|@better-auth|@convex-dev)/,
+							test: /node_modules[\\/](better-auth|@better-auth)/,
 							priority: 25,
 						},
-						{ name: 'vendor-convex', test: /node_modules[\\/]convex([\\/]|$)/, priority: 20 },
 						// Other packages stay with the code that imports them, so the libraries only some features
 						// load (the Anthropic SDK, Microsoft sign-in) are not in a chunk the page preloads at start.
 					],

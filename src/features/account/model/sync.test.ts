@@ -1,19 +1,27 @@
 import type { AppData, Block, DayKey } from '#entities/planner'
+import type { Backend } from '#shared/api'
 
 /**
- * Two devices against one fake Convex deployment. Each device is a fresh copy of the store and sync
- * modules with its own backend; they share the cloud row. A save is checked against the copy the
- * device last saw, exactly as `planners.save` does, and the live query reaches every connected
- * device before the save resolves, the order the Convex sync protocol guarantees.
+ * Two devices against one fake server. Each device is a fresh copy of the store and sync modules
+ * with its own backend; they share the server's row. The server answers with the functions the real
+ * one runs (inbox.ts), in its own copy of the store, and tells every connected device of a new copy.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+
+import { takeCommands, takeSave } from '#entities/planner/model/inbox'
 
 const H = vi.hoisted(() => {
 	const mem = new Map<string, string>()
 	const state = {
 		current: '',
-		row: null as { parts: string[]; updatedAt: number | null } | null,
+		row: null as { text: string; updatedAt: number | null } | null,
+		streams: new Map<string, number>(),
 		writes: 0,
+		/** Commands and whole documents the server was sent. */
+		commands: 0,
+		documents: 0,
+		/** The next answer is lost after the server did its work. */
+		dropAnswer: false,
 		offline: false,
 		localStorage: {
 			getItem: (k: string) => mem.get(k) ?? null,
@@ -31,10 +39,8 @@ const H = vi.hoisted(() => {
 interface FakeBackend {
 	name: string
 	account: import('@reatom/core').Atom<{ id: string; email: string } | null>
-	/** What this device's live query last received. */
-	seen: import('@reatom/core').Atom<
-		{ parts: string[]; updatedAt: number | null } | null | undefined
-	>
+	/** The newest copy this device was told of. */
+	newest: import('@reatom/core').Atom<number | null>
 	connected: boolean
 }
 const backends = H.backends as Map<string, FakeBackend>
@@ -51,42 +57,54 @@ vi.mock('#entities/planner/api/covers', () => ({
 /** A backend of its own for the device being booted. */
 const fakeBackend = async () => {
 	const { atom, computed } = await import('@reatom/core')
-	const { getFunctionName } = await import('convex/server')
 	const name = H.current
 	const fake: FakeBackend = {
 		name,
 		account: atom<{ id: string; email: string } | null>(null, `${name}.account`),
-		seen: atom<{ parts: string[]; updatedAt: number | null } | null | undefined>(
-			undefined,
-			`${name}.seen`,
-		),
+		newest: atom<number | null>(null, `${name}.newest`),
 		connected: true,
 	}
 	H.backends.set(name, fake)
-	const data = computed(() => (fake.account() ? fake.seen() : undefined), `${name}.planner`)
-	return {
-		account: fake.account,
-		convex: {
-			query: () => ({ data }),
-			connectionState: computed(() => ({ isWebSocketConnected: true }), `${name}.connection`),
-			mutation: async (
-				ref: unknown,
-				args: { parts: string[]; updatedAt: number | null; base: number | null; first: boolean },
-			) => {
-				await Promise.resolve()
-				if (H.offline) throw new Error('Failed to fetch')
-				if (getFunctionName(ref as never) !== 'planners:save')
-					throw new Error('unexpected mutation')
-				const row = H.row
-				const ok = row ? !args.first && row.updatedAt === args.base : args.first
-				if (!ok) return false
-				H.row = { parts: args.parts, updatedAt: args.updatedAt }
-				H.writes++
-				H.publish()
-				return true
-			},
-		},
+	const answer = async <T>(work: () => T): Promise<T> => {
+		await Promise.resolve()
+		if (H.offline) throw new Error('Failed to fetch')
+		const result = work()
+		if (H.dropAnswer) {
+			H.dropAnswer = false
+			throw new Error('Failed to fetch')
+		}
+		return result
 	}
+	const land = (row: typeof H.row) => {
+		if (!row) return
+		H.row = row
+		H.writes++
+		H.publish()
+	}
+	const known = (stream: string | null) => H.streams.get(stream ?? '') ?? null
+	const backend: Partial<Backend> = {
+		account: fake.account,
+		newest: computed(() => fake.newest(), `${name}.told`),
+		live: computed(() => true, `${name}.live`),
+		checking: computed(() => false, `${name}.checking`),
+		load: (stream) => answer(() => H.row && { ...H.row, taken: known(stream) ?? 0 }),
+		save: (request) =>
+			answer(() => {
+				H.documents++
+				const { stored, result } = takeSave(H.row, known(request.stream), request)
+				land(stored)
+				return result
+			}),
+		run: (request) =>
+			answer(() => {
+				H.commands += request.commands.length
+				const { stored, taken, result } = takeCommands(H.row, known(request.stream), request)
+				if (taken !== null) H.streams.set(request.stream, taken)
+				land(stored)
+				return result
+			}),
+	}
+	return backend
 }
 
 type StoreModule = typeof import('#entities/planner')
@@ -119,9 +137,9 @@ const fakeNavigator = { onLine: true }
 
 const todo = (id: string, text: string): Block => ({ id, type: 'todo', text, done: false })
 
-/** Deliver the cloud row to every connected device's live query. */
+/** Tell every connected device which copy the server holds. */
 const deliver = () => {
-	for (const b of backends.values()) if (b.connected) b.seen.set(H.row)
+	for (const b of backends.values()) if (b.connected) b.newest.set(H.row?.updatedAt ?? null)
 }
 
 async function boot(name: string, initial?: (d: AppData) => AppData): Promise<Device> {
@@ -134,7 +152,7 @@ async function boot(name: string, initial?: (d: AppData) => AppData): Promise<De
 	const sync: SyncModule = await import('./sync')
 	sync.startSync()
 	const backend = backends.get(name)!
-	backend.seen.set(H.row)
+	backend.newest.set(H.row?.updatedAt ?? null)
 	return { name, backend, store, sync }
 }
 
@@ -147,11 +165,11 @@ async function signIn(d: Device) {
 }
 
 const local = (d: Device) => d.store.dataAtom()
-const cloud = (): AppData => JSON.parse(H.row!.parts.join('')) as AppData
+const cloud = (): AppData => JSON.parse(H.row!.text) as AppData
 const dayIds = (doc: AppData, day: DayKey) => doc.week.days[day].map((b) => b.id)
 const status = (d: Device) => d.sync.syncAtom()
 
-/** An edit on a device, the way the store makes them: a new document with a fresh stamp. */
+/** A change with no command (as undo and hosted pictures are): it goes up as a whole document. */
 async function edit(d: Device, fn: (doc: AppData) => AppData) {
 	d.store.store.houseKeep({ ...fn(local(d)), updatedAt: Date.now() })
 	await settle()
@@ -164,8 +182,9 @@ const withBlock = (day: DayKey, b: Block) => (doc: AppData) => ({
 beforeEach(() => {
 	vi.useFakeTimers()
 	H.row = null
-	H.writes = 0
-	H.offline = false
+	H.streams.clear()
+	H.writes = H.commands = H.documents = 0
+	H.offline = H.dropAnswer = false
 	H.localStorage.clear()
 	H.publish = deliver
 	backends.clear()
@@ -226,15 +245,8 @@ describe('sync between two devices', () => {
 		expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
 		expect(dayIds(local(A), 'tue')).toEqual([])
 
-		// Stale A makes its own edit: its save is refused, and once it hears the cloud again it merges.
+		// Stale A makes its own edit: its save is refused with the copy that is there, and A merges.
 		await edit(A, withBlock('wed', todo('a2', 'Later from A')))
-		expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
-		expect(dayIds(cloud(), 'wed')).toEqual([])
-		expect(status(A).pending).toBe(true)
-
-		A.backend.connected = true
-		A.backend.seen.set(H.row)
-		await settle()
 		expect(dayIds(cloud(), 'tue')).toEqual(['b1'])
 		expect(dayIds(cloud(), 'wed')).toEqual(['a2'])
 		expect(dayIds(local(A), 'tue')).toEqual(['b1'])
@@ -263,7 +275,7 @@ describe('sync between two devices', () => {
 		// A reconnects: the live query brings the cloud copy, and the browser says it is online.
 		fakeNavigator.onLine = true
 		A.backend.connected = true
-		A.backend.seen.set(H.row)
+		A.backend.newest.set(H.row!.updatedAt)
 		fire(winListeners, 'online')
 		await settle(10_000)
 		expect(dayIds(cloud(), 'fri').sort()).toEqual(['a2', 'b1'])
@@ -369,11 +381,10 @@ describe('sync failures', () => {
 		expect(status(A).status).toBe('synced')
 	})
 
-	it('sends a planner larger than one Convex document in parts', async () => {
+	it('sends a planner of any size the server keeps', async () => {
 		const long = 'x'.repeat(700_000)
 		const A = await boot('A', withBlock('mon', todo('a1', long)))
 		await signIn(A)
-		expect(H.row!.parts.length).toBe(3)
 		expect(cloud().week.days.mon[0]!.text).toBe(long)
 		expect(status(A).status).toBe('synced')
 	})
@@ -405,14 +416,140 @@ describe('sync failures', () => {
 	})
 })
 
-describe('splitParts', () => {
-	it('cuts text into parts that join back, never inside a surrogate pair', async () => {
-		const { splitParts } = await import('./sync')
-		expect(splitParts('')).toEqual([''])
-		expect(splitParts('abcdefg', 3)).toEqual(['abc', 'def', 'g'])
-		const parts = splitParts('ab😀cd', 3)
-		expect(parts).toEqual(['ab', '😀c', 'd'])
-		expect(parts.join('')).toBe('ab😀cd')
+describe('commands', () => {
+	const mon = { kind: 'day', day: 'mon' } as const
+	const tue = { kind: 'day', day: 'tue' } as const
+	const texts = (doc: AppData, day: DayKey) => doc.week.days[day].map((b) => b.text)
+
+	async function pair() {
+		const A = await boot('A', withBlock('mon', todo('a1', 'One')))
+		await signIn(A)
+		const B = await boot('B')
+		await signIn(B)
+		H.documents = H.commands = 0
+		return { A, B }
+	}
+	/** Both devices and the server say the same, and nobody has anything left to send. */
+	const agree = (...devices: Device[]) => {
+		const { updatedAt: _u, ...said } = cloud()
+		void _u
+		for (const d of devices) {
+			expect(JSON.parse(JSON.stringify(local(d)))).toMatchObject(said)
+			expect(status(d)).toMatchObject({ status: 'synced', pending: false, error: null })
+		}
+	}
+
+	it('sends an edit as a command, never the document, and keeps undo', async () => {
+		const { A, B } = await pair()
+		A.store.store.addBlock(mon, 'Two')
+		expect(texts(local(A), 'mon')).toEqual(['One', 'Two'])
+		await settle()
+		expect(texts(local(B), 'mon')).toEqual(['One', 'Two'])
+		expect(H).toMatchObject({ commands: 1, documents: 0 })
+		// The id was made here and is the same on the server.
+		expect(dayIds(cloud(), 'mon')).toEqual(dayIds(local(A), 'mon'))
+		expect(A.store.store.historyLength()).toBeGreaterThan(0)
+		agree(A, B)
+	})
+
+	it('folds typing into one command', async () => {
+		const { A } = await pair()
+		for (const text of ['O', 'On', 'Once']) A.store.store.updateBlock(mon, 'a1', { text })
+		await settle()
+		expect(texts(cloud(), 'mon')).toEqual(['Once'])
+		expect(H).toMatchObject({ commands: 1, documents: 0 })
+	})
+
+	it('runs its unsent commands on top of what another device saved', async () => {
+		const { A, B } = await pair()
+		A.store.store.addBlock(tue, 'From A')
+		B.store.store.addBlock(tue, 'From B')
+		B.store.store.updateBlock(mon, 'a1', { done: true })
+		await settle()
+		expect(texts(cloud(), 'tue').sort()).toEqual(['From A', 'From B'])
+		expect(cloud().week.days.mon[0]!.done).toBe(true)
+		expect(H.documents).toBe(0)
+		agree(A, B)
+	})
+
+	it('runs a command once when its answer is lost', async () => {
+		const { A, B } = await pair()
+		A.backend.connected = false
+		H.dropAnswer = true
+		A.store.store.addBlock(mon, 'Two')
+		await settle(900)
+		expect(status(A).status).toBe('error')
+		A.store.store.addBlock(mon, 'Three')
+		await settle(10_000)
+		expect(texts(cloud(), 'mon')).toEqual(['One', 'Two', 'Three'])
+		expect(H.documents).toBe(0)
+		agree(A, B)
+	})
+
+	it('keeps an edit to something another device deleted, through the merge', async () => {
+		const { A, B } = await pair()
+		A.backend.connected = false
+		B.store.store.deleteBlock(mon, 'a1')
+		await settle()
+		expect(texts(cloud(), 'mon')).toEqual([])
+		A.store.store.updateBlock(mon, 'a1', { text: 'Still needed' })
+		await settle()
+		expect(texts(cloud(), 'mon')).toEqual(['Still needed'])
+		expect(H.documents).toBe(1)
+		agree(A, B)
+	})
+
+	it('does not lose a to-do moved to a page another device deleted', async () => {
+		const { A, B } = await pair()
+		const listId = local(A).lists[0]!.id
+		A.backend.connected = false
+		B.store.store.deleteList(listId)
+		await settle()
+		// Run as is on the server's copy, the move would take the to-do off Monday and put it nowhere.
+		A.store.store.moveMany([{ id: 'a1', loc: mon }], { kind: 'list', listId })
+		await settle()
+		expect(cloud().lists.some((l) => l.id === listId)).toBe(false)
+		expect(texts(cloud(), 'mon')).toEqual(['One'])
+		agree(A, B)
+	})
+
+	it('undoes a command the server already took', async () => {
+		const { A, B } = await pair()
+		A.store.store.addBlock(mon, 'Two')
+		await settle()
+		A.store.store.undo()
+		await settle()
+		expect(texts(cloud(), 'mon')).toEqual(['One'])
+		expect(H).toMatchObject({ commands: 1, documents: 1 })
+		// Back on commands after the document went up.
+		A.store.store.addBlock(mon, 'Again')
+		await settle()
+		expect(H).toMatchObject({ commands: 2, documents: 1 })
+		agree(A, B)
+	})
+
+	it('keeps an undo made while the command it undoes is on its way', async () => {
+		const { A, B } = await pair()
+		A.store.store.addBlock(mon, 'Two')
+		H.publish = () => {
+			// The server has just taken the command; its answer is not here yet.
+			H.publish = deliver
+			A.store.store.undo()
+			deliver()
+		}
+		await settle(4000)
+		expect(texts(cloud(), 'mon')).toEqual(['One'])
+		agree(A, B)
+	})
+
+	it('empties the planner when each item was deleted by hand', async () => {
+		const { A, B } = await pair()
+		for (const { id } of local(A).lists) A.store.store.deleteList(id)
+		A.store.store.deleteBlock(mon, 'a1')
+		await settle()
+		expect(cloud().lists).toEqual([])
+		expect(texts(cloud(), 'mon')).toEqual([])
+		agree(A, B)
 	})
 })
 

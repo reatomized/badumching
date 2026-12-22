@@ -24,7 +24,7 @@
 		"forceConsistentCasingInFileNames": true,
 		"erasableSyntaxOnly": true,
 		"paths": {
-			"#convex/*": ["./convex/*"],
+			"#server/*": ["./server/*"],
 			"#*": ["./src/*"]
 		}
 	}

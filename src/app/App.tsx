@@ -186,7 +186,7 @@ export function App() {
 			class={() => 'app' + (assistantOpenAtom() ? ' assistant-open' : '')}
 			ref={() =>
 				all(
-					// With a Convex deployment and a signed-in account, keep the planner in sync.
+					// With a signed-in account, keep the planner in sync.
 					startSync(),
 					listen(document, 'keydown', onKey),
 					listen(document, 'mousedown', onDown),

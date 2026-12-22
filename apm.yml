@@ -7,7 +7,6 @@ dependencies:
       skills: [reatom, reatom-async, reatom-jsx, reatom-review]
     - apphane-dev/kahraman#v0.4.0
     - fallow-rs/fallow/.agents/skills/fallow#main
-    - convex/agent-skills#main
     - git: https://github.com/better-auth/skills.git
       path: better-auth/best-practices
       ref: main

@@ -6,7 +6,6 @@
 	"account_six_digit_code_or_the": "Шестизначный код или вставленная ссылка",
 	"account_copy_link": "Скопировать ссылку",
 	"account_sync": "Синхронизация",
-	"account_not_set_up_yet": "Ещё не настроено",
 	"account_signed_in": "Вход выполнен",
 	"account_live_updates": "Обновления в реальном времени",
 	"account_waiting_to_go_up": "Ждёт отправки",
@@ -55,10 +54,7 @@
 	"account_link_instead_after": " и вставьте сюда.",
 	"account_where_app": "установленном приложении",
 	"account_where_browser": "браузере",
-	"account_intro": "Войдите, чтобы планировщик был одинаковым на всех устройствах. Он хранится в вашем собственном развёртывании Convex.",
-	"account_setup_run": "Выполните",
-	"account_setup_starts": ": команда запустит бэкенд Convex на этой машине и запишет его адрес в",
-	"account_setup_restart": ". Затем перезапустите dev-сервер.",
+	"account_intro": "Войдите, чтобы планировщик был одинаковым на всех устройствах. Он хранится на сервере, с которого открыто приложение.",
 	"account_syncing": "Синхронизация…",
 	"account_pending": "Изменения ждут отправки; пока они хранятся на этом устройстве.",
 	"account_live_on": "подключено",
@@ -79,8 +75,6 @@
 			}
 		}
 	],
-	"account_mise_run_dev": "mise run dev",
-	"account_env_local": ".env.local",
 	"account_if_you_use_badumching_from": "Если вы пользуетесь badumching с экрана «Домой», передайте ему этот вход: скопируйте код, откройте приложение, нажмите",
 	"account_and_paste_it_there": "и вставьте его там.",
 	"account_copied_open_the_app_from": "Скопировано. Откройте приложение с экрана «Домой», нажмите",

@@ -38,39 +38,32 @@ return outcomes and never navigate, so the caller (a button, a tool) decides whe
 
 ## Sync
 
-The backend sits in `backendAtom` (`#shared/api`): `main.tsx` sets the deployment, a story sets
-fakes. The cloud copy is one JSON text per account. `planners.save` stores it only over the
-copy the device last saw; `features/account/model/sync.ts` merges and retries on refusal. Keep API
-keys the person pastes into Settings out of the synced document (`forRemote`).
+`backendAtom` (`#shared/api`) is the server: `main.tsx` sets the real one, a story its fake. The
+server (`server/`, Hono on Node with one SQLite file) keeps one JSON document per account.
 
-- Every edit stamp is past the one before (`nextStamp`): sync tells edits apart by stamp.
-- A Convex document holds under 1 MiB, so the planner text travels and is stored in parts
-  (`splitParts`, `plannerParts`). A save over `MAX_SAVE_BYTES` stops with a message.
+- **Store actions are shared.** The device runs `store.x(…)` at once and sends the call; the server
+  runs the same action on its copy (`entities/planner/model/commands.ts`). So an action listed in
+  `SHARED` stays synchronous, takes arguments `devalue` can encode (no functions, no local dates),
+  gets ids from `uid()` and the time from `now()` (`model/call.ts`), and reads no other atom to
+  decide what the planner becomes. Writing `focusAtom` or `noticeAtom` is fine: a replay has its own.
+- Anything past atoms (DOM, storage) checks `replicaAtom()`. Hooks run in replays too.
+- A new shared action needs a line in `SHARED` and in `CALLS` of `commands.test.ts`.
+- A change with no command (undo, pictures) goes up as a whole document over the copy the device
+  last saw, and merges on refusal (`merge.ts`).
+- **Server actions** are `*.rpc.ts` with `withRpc()`. Their body goes in
+  `if (import.meta.env.SSR) { … }` with every `#server/*` import inside it, or it ships to the page;
+  `lint:server-code` checks.
+- Keep API keys the person pastes into Settings out of the synced document (`forRemote`).
+- Every edit stamp is past the one before (`nextStamp`): sync tells copies apart by stamp.
 - A sign-in link takes only a numeric code for its own address, and asks before it signs in,
   unless this device is already signed in as that address.
-- A Convex mutation that throws rolls back all its writes, `ctx.storage.delete` included. To
-  refuse an input and still clean up after it, return a value that says so.
 
 ## Tests
 
 Browser journeys are kahraman stories in `src/app/integration/`; `.storybook/README.md` is the
-guide. Logic gets unit tests next to it, Convex functions get convex-test tests.
+guide. Logic gets unit tests next to it; `server/app.test.ts` drives the real server in memory.
 
 ## Checks
 
 Run `mise run ci` before committing a change, or its parts: `format:check`, `lint`, `typecheck`,
 `test:run`, `lint:steiger`, `lint:fallow`. hk runs the fast ones on commit.
-
-<!-- convex-ai-start -->
-
-This project uses [Convex](https://convex.dev) as its backend.
-
-When working on Convex code, **always read
-`convex/_generated/ai/guidelines.md` first** for important guidelines on
-how to correctly use Convex APIs and patterns. The file contains rules that
-override what you may have learned about Convex from training data.
-
-Convex agent skills for common tasks can be installed by running
-`npx convex ai-files install`.
-
-<!-- convex-ai-end -->

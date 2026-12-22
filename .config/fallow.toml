@@ -1,5 +1,5 @@
-# The Convex functions deploy through `convex dev`, not through an import from the app.
-entry = ["convex/*.ts"]
+# The production build starts at the server's own entry.
+entry = ["server/main.ts"]
 # The Paraglide CLI and Vite plugin load this config by path. The scripts run with `nub` from
 # mise tasks.
 supportEntry = [
@@ -11,18 +11,9 @@ supportEntry = [
 ignoreBinaries = ["mise", "nub"]
 # `@typescript/native`: the TypeScript 7 compiler, run by the typecheck task.
 # Steiger and its FSD plugin load from the lint:steiger task.
-# `concurrently` runs Convex and Vite side by side in the dev task.
-# `@edge-runtime/vm` is the environment of the Convex function tests.
-ignoreDependencies = [
-	"@feature-sliced/steiger-plugin",
-	"@typescript/native",
-	"steiger",
-	"concurrently",
-	"@edge-runtime/vm",
-]
+ignoreDependencies = ["@feature-sliced/steiger-plugin", "@typescript/native", "steiger"]
 # Generated code.
 ignorePatterns = [
-	"convex/_generated/**",
 	"src/paraglide/**",
 	# Fallow skips hidden directories unless they are re-included.
 	"!.config/**",

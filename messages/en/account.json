@@ -6,7 +6,6 @@
 	"account_six_digit_code_or_the": "Six-digit code, or the pasted link",
 	"account_copy_link": "Copy Link",
 	"account_sync": "Sync",
-	"account_not_set_up_yet": "Not set up yet",
 	"account_signed_in": "Signed in",
 	"account_live_updates": "Live updates",
 	"account_waiting_to_go_up": "Waiting to go up",
@@ -55,10 +54,7 @@
 	"account_link_instead_after": ", and paste it here.",
 	"account_where_app": "the installed app",
 	"account_where_browser": "the browser",
-	"account_intro": "Sign in to keep this planner the same on every device. It lives in your own Convex deployment.",
-	"account_setup_run": "Run",
-	"account_setup_starts": ": it starts a Convex backend on this machine and writes its address to",
-	"account_setup_restart": ". Restart the dev server afterwards.",
+	"account_intro": "Sign in to keep this planner the same on every device. It lives on the server this app comes from.",
 	"account_syncing": "Syncing…",
 	"account_pending": "Changes made here are waiting to go up; they are kept on this device until they do.",
 	"account_live_on": "connected",
@@ -77,8 +73,6 @@
 			}
 		}
 	],
-	"account_mise_run_dev": "mise run dev",
-	"account_env_local": ".env.local",
 	"account_if_you_use_badumching_from": "If you use badumching from your Home Screen, hand this sign-in to it: copy the code, open the app, tap",
 	"account_and_paste_it_there": "and paste it there.",
 	"account_copied_open_the_app_from": "Copied. Open the app from your Home Screen, tap",

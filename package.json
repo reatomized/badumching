@@ -6,7 +6,7 @@
 	"type": "module",
 	"imports": {
 		"#.storybook/*": "./.storybook/*",
-		"#convex/*": "./convex/*",
+		"#server/*": "./server/*",
 		"#*": "./src/*"
 	},
 	"scripts": {
@@ -26,21 +26,18 @@
 	"dependencies": {
 		"@anthropic-ai/sdk": "^1.16.0",
 		"@azure/msal-browser": "^5",
-		"@convex-dev/better-auth": "^0.13.0",
-		"@convex-dev/static-hosting": "0.2.2",
+		"@hono/node-server": "^2.1.13",
 		"@reatom/core": "^1001.3.0",
 		"@reatom/jsx": "^1001.3.0",
-		"@reatomized/convex": "^0.6.1",
 		"better-auth": "~1.7.25",
-		"convex": "^1.51.0",
+		"devalue": "^5.9.0",
+		"hono": "^5.0.0",
 		"three": "^0.187.0"
 	},
 	"devDependencies": {
-		"@edge-runtime/vm": "^5.0.0",
 		"@feature-sliced/steiger-plugin": "^0.8.2",
 		"@inlang/paraglide-js": "^3.2.1",
 		"@reatom/vite": "^1001.0.0",
-		"@reatomized/convex-storybook": "^0.1.4",
 		"@storybook/addon-a11y": "~10.6.6",
 		"@storybook/addon-vitest": "~10.6.6",
 		"@storybook/html": "~10.6.6",
@@ -51,8 +48,6 @@
 		"@typescript/native": "npm:typescript@^7.0.2",
 		"@vitest/browser-playwright": "5.1.1",
 		"@vitest/coverage-v8": "5.1.1",
-		"concurrently": "^10.0.7",
-		"convex-test": "^0.0.75",
 		"fallow": "^3.40.0",
 		"kahraman": "^0.4.0",
 		"playwright": "^1.65.0",

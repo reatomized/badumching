@@ -29,7 +29,7 @@ depends = ["prepare:codegen"]
 run = "nub exec vp lint --fix"
 
 [tasks.typecheck]
-description = "Type check the app, Storybook, tooling and Convex functions with TypeScript 7"
+description = "Type check the app, Storybook, tooling and the server with TypeScript 7"
 alias = "tc"
 depends = ["prepare:codegen"]
 run = "nub ./node_modules/@typescript/native/bin/tsc -b"
@@ -42,6 +42,11 @@ run = "steiger --config .config/steiger/steiger.config.ts --fail-on-warnings ./s
 description = "Verify unused translations are tree-shaken"
 depends = ["build:webapp"]
 run = "nub .config/scripts/check-tree-shaking.ts"
+
+[tasks."lint:server-code"]
+description = "Verify no server code reaches the web app"
+depends = ["build:webapp"]
+run = "nub .config/scripts/check-server-code.ts"
 
 [tasks."lint:fallow"]
 description = "Check dead code, duplication and coverage-aware complexity"
@@ -96,5 +101,6 @@ run = [
 	# Coverage first: lint:fallow:health reads it.
 	{ task = "test:coverage" },
 	{ tasks = ["typecheck", "lint:steiger", "lint:fallow"] },
-	{ tasks = ["build:storybook", "lint:paraglide-tree-shaking"] },
+	{ tasks = ["build:storybook", "build:server", "lint:paraglide-tree-shaking"] },
+	{ task = "lint:server-code" },
 ]

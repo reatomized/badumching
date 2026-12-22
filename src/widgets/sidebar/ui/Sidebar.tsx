@@ -44,7 +44,6 @@ const LOOKS: { id: Look; label: string }[] = [
 
 /** The dot beside "Logged in": green while the account syncs, red when the last sync failed. */
 const SYNC_DOT: Record<SyncStatus, string> = {
-	unconfigured: '',
 	'signed-out': '',
 	syncing: '',
 	synced: ' on',
@@ -634,17 +633,10 @@ export function Sidebar() {
 			{/* The account comes first: one big sign-in, or a quiet "logged in" that opens the account panel. */}
 			{keyed(
 				() => {
-					const s = syncAtom().status
-					return s === 'unconfigured'
-						? 'none'
-						: s === 'signed-out'
-							? signInOpen()
-								? 'form'
-								: 'out'
-							: 'in'
+					if (syncAtom().status !== 'signed-out') return 'in'
+					return signInOpen() ? 'form' : 'out'
 				},
 				(state) => {
-					if (state === 'none') return null
 					if (state === 'form') {
 						return (
 							<div class="settings-group">

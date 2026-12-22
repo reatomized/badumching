@@ -1,8 +1,7 @@
-import type { AppData } from '#entities/planner'
+import type { AppData, Command, Journal } from '#entities/planner'
 
 import { action, addChangeHook, atom, computed, peek, wrap } from '@reatom/core'
 
-import { api } from '#convex/_generated/api'
 import {
 	dataAtom,
 	store,
@@ -14,25 +13,35 @@ import {
 	slimEmbedded,
 	withoutEmbeddedImages,
 	deepEqual,
+	MAX_SAVE_BYTES,
 	mergeDocs,
+	hasUnrecorded,
+	journalAtom,
+	replicaAtom,
+	restartJournal,
+	runCommands,
 } from '#entities/planner'
 import { m } from '#paraglide/messages.js'
-import { backendAtom, type Backend } from '#shared/api'
+import { backendAtom, type Backend, type CloudCopy } from '#shared/api'
 
 /**
- * Keeps the planner document in sync with Convex for a signed-in account.
+ * Keeps the planner document in sync with the server for a signed-in account.
  *
  * One JSON document per account. localStorage stays the source on this device (the app works
- * offline and signed out exactly the same). Every local change is pushed after a short pause, and
- * other devices' saves arrive through the live `planners.get` query.
+ * offline and signed out exactly the same). A store action runs here at once and is sent as a
+ * command after a short pause; the server runs the same action on its copy (see commands.ts). When
+ * another device's save arrives, this device takes the server's copy and runs its own unsent
+ * commands on top.
  *
- * Nothing is ever replaced wholesale: this device remembers the copy it last synced (`base`), and
- * a save only lands if the cloud still holds that copy. If another device wrote first, its document
- * and this one are merged block by block against the base (see merge.ts) and the merged result is
- * saved instead.
+ * What commands cannot carry goes up as a whole document: undo, pictures, a restored backup, edits
+ * from before the app was last closed. Nothing is ever replaced wholesale then either: a save only
+ * lands if the cloud still holds the copy this device last saw (`base`). If another device wrote
+ * first, the two documents are merged block by block against the base (see merge.ts) and the
+ * merged result is saved instead. A command that does not fit the server's copy, because its block
+ * is gone there, ends up in the same merge.
  */
 
-export type SyncStatus = 'unconfigured' | 'signed-out' | 'syncing' | 'synced' | 'error'
+export type SyncStatus = 'signed-out' | 'syncing' | 'synced' | 'error'
 
 interface SyncState {
 	status: SyncStatus
@@ -47,11 +56,12 @@ interface SyncState {
 	 * storage, so the app offers to hand the sign-in over (see HandoffSheet).
 	 */
 	handoff: boolean
-	/** True while the connection to Convex is up, so other devices' saves arrive at once. */
+	/** True while the connection to the server is up, so other devices' saves arrive at once. */
 	live: boolean
 }
 
-const syncStateAtom = atom<SyncState>(
+/** Where sync stands. */
+export const syncAtom = atom<SyncState>(
 	{
 		status: 'signed-out',
 		email: null,
@@ -61,19 +71,12 @@ const syncStateAtom = atom<SyncState>(
 		handoff: false,
 		live: false,
 	},
-	'sync.state',
-)
-
-/** Where sync stands; `unconfigured` while there is no Convex deployment to sync with. */
-export const syncAtom = computed(
-	(): SyncState =>
-		backendAtom() ? syncStateAtom() : { ...syncStateAtom(), status: 'unconfigured' },
 	'sync',
 )
+
 export const syncStatusAtom = computed(() => syncAtom().status, 'sync.status')
 
-const setSync = (patch: Partial<SyncState>) =>
-	syncStateAtom.set((state) => ({ ...state, ...patch }))
+const setSync = (patch: Partial<SyncState>) => syncAtom.set((state) => ({ ...state, ...patch }))
 
 /** Running as an installed app (from the Home Screen or a desktop dock) rather than in a browser tab. */
 export const isStandalone = (): boolean =>
@@ -98,17 +101,8 @@ const RETRY_MIN = 5_000
 const RETRY_MAX = 60_000
 /** Conflict rounds one push goes through before giving the other device a moment. */
 const MAX_ROUNDS = 5
-/**
- * The largest planner a save sends. A save is one Convex transaction, which writes at most 16 MiB
- * and reads the parts it replaces too, so a planner past this would be refused on every try; it is
- * stopped here and said why.
- */
-const MAX_SAVE_BYTES = 8_000_000
-/**
- * Characters per stored part. A Convex document holds under 1 MiB, and UTF-8 takes at most three
- * bytes per UTF-16 character, so a part stays under 900 kB.
- */
-const PART_CHARS = 300_000
+/** Commands sent in one request. */
+const MAX_BATCH = 200
 /** How long a sign-in link waits to learn who is signed in here before asking as if nobody were. */
 const SESSION_CHECK_MS = 5_000
 
@@ -267,11 +261,13 @@ export function restoreBackup(backup: Backup) {
 /* ---------- state ---------- */
 
 const local = () => peek(dataAtom)
-const hasLocalChanges = () => base !== null && stamp(local()) !== stamp(base)
+const journal = () => peek(journalAtom)
+const hasLocalChanges = () =>
+	base !== null && (hasUnrecorded() || (journal()?.pending.length ?? 0) > 0)
 
 function refreshPending() {
 	const pending = hasLocalChanges()
-	if (peek(syncStateAtom).pending !== pending) setSync({ pending })
+	if (peek(syncAtom).pending !== pending) setSync({ pending })
 }
 
 function setBase(doc: AppData | null) {
@@ -323,62 +319,121 @@ function quietly(fn: () => void) {
 	}
 }
 
-/** Make `doc` this device's document. A rollover it needs on top is a local change, so it pushes. */
-function apply(doc: AppData) {
+/**
+ * Make `doc` this device's document; true when it is exactly that. A rollover it needs on top is a
+ * local change, so it pushes.
+ */
+function apply(doc: AppData): boolean {
 	const next = migrate(withLocalOnly(doc, local()))
 	const rolled = rolloverIfNeeded(next)
 	quietly(() => store.replaceData(rolled === next ? next : { ...rolled, updatedAt: after(next) }))
-	refreshPending()
+	return rolled === next
 }
 
-/** Adopt a cloud document that says what this one already says: only the stamp moves, and undo history stays. */
-function adopt(remote: AppData) {
-	quietly(() => store.houseKeep({ ...local(), updatedAt: remote.updatedAt }))
-	refreshPending()
+/** Take the stamp of a cloud document that says what this one already says; undo history stays. */
+function adopt(updatedAt: number | undefined) {
+	quietly(() => store.houseKeep({ ...local(), updatedAt }))
+}
+
+const setJournal = (patch: Partial<Journal>) => {
+	const was = journal()
+	if (was) journalAtom.set({ ...was, ...patch })
 }
 
 /**
- * Take in a cloud document that differs from the one this device last synced. With no local
- * changes since then, the cloud copy is simply taken. Otherwise the two are merged against the
- * last synced copy; the merged result becomes the local document and, being newer than the
- * cloud, is pushed by the caller.
+ * The server holds this stream's commands up to number `taken`. Returns what this device's planner
+ * said right after the last of them, which is where it and the server's copy were last the same.
  */
-function reconcile(remote: AppData) {
+function settleCommands(taken: number): AppData | null {
+	const was = journal()
+	if (!was || taken <= was.taken) return null
+	const count = Math.min(taken - was.taken, was.pending.length)
+	setJournal({
+		taken,
+		pending: was.pending.slice(count),
+		sent: Math.max(0, was.sent - count),
+	})
+	return was.pending[count - 1]?.after ?? null
+}
+
+/** `remote` with this device's unsent commands on top, or null when one of them does not fit it. */
+function rebuild(remote: AppData): { doc: AppData; pending: Command[] } | null {
+	const pending = journal()?.pending ?? []
+	if (!pending.length) return { doc: remote, pending }
+	const { docs, problem } = runCommands(
+		withLocalOnly(remote, local()),
+		pending.map((command) => command.wire),
+	)
+	if (problem) return null
+	return {
+		doc: { ...docs.at(-1)!, updatedAt: after(remote) },
+		pending: pending.map((command, i) => ({ ...command, after: docs[i]! })),
+	}
+}
+
+/**
+ * Take in a cloud document that differs from the one this device last synced. When everything done
+ * here since is a command, those run again on top of it. Otherwise the two are merged against the
+ * last document both sides had; the merged result becomes the local document and, being newer than
+ * the cloud, is pushed by the caller.
+ */
+function reconcile({ doc: remote, taken }: Remote) {
 	const mine = local()
+	const common = settleCommands(taken) ?? base
+	const rebuilt = base !== null && !hasUnrecorded() ? rebuild(remote) : null
+	if (rebuilt) {
+		const { doc, pending } = rebuilt
+		const same = sameContent(mine, doc)
+		if (same) adopt(doc.updatedAt)
+		// A rollover on top has no command, so it leaves the journal without a head.
+		const exact = same || apply(doc)
+		setJournal({ pending, head: exact ? local() : null })
+		setBase(remote)
+		return
+	}
 	if (sameContent(mine, remote)) {
-		adopt(remote)
-		setBase(remote)
-		return
+		adopt(remote.updatedAt)
+		restartJournal(local())
+	} else if (contentCount(mine) === 0 && contentCount(remote) > 0) {
+		// An empty planner never deletes anything: it takes the cloud copy instead.
+		restartJournal(apply(remote) ? local() : null)
+	} else {
+		saveBackup(mine)
+		const merged = mergeDocs(common, mine, remote)
+		const plain = sameContent(merged, remote)
+		const exact = apply(plain ? remote : { ...merged, updatedAt: after(remote) })
+		restartJournal(plain && exact ? local() : null)
 	}
-	const untouched = base !== null && stamp(mine) === stamp(base)
-	// An empty planner never deletes anything: it takes the cloud copy instead.
-	if (untouched || (contentCount(mine) === 0 && contentCount(remote) > 0)) {
-		apply(remote)
-		setBase(remote)
-		return
-	}
-	saveBackup(mine)
-	const merged = mergeDocs(base, mine, remote)
 	setBase(remote)
-	apply(sameContent(merged, remote) ? remote : { ...merged, updatedAt: after(remote) })
 }
 
 /* ---------- the cloud copy ---------- */
 
-/** The cloud document: undefined while loading or signed out, null before the account's first save. */
-const remoteAtom = computed((): AppData | null | undefined => {
-	const backend = backendAtom()
-	if (!backend?.account()) return undefined
-	const row = backend.convex.query(api.planners.get, {}).data()
-	if (row === undefined) return undefined
-	if (row === null) return null
+/** The account's planner on the server, read. */
+interface Remote {
+	doc: AppData
+	taken: number
+}
+
+/** The cloud document; null before the account's first save, or when the copy cannot be read. */
+function readCopy(copy: CloudCopy | null): Remote | null {
+	if (!copy) return null
 	try {
-		const doc: unknown = JSON.parse(row.parts.join(''))
-		return isDoc(doc) ? doc : null
+		const doc: unknown = JSON.parse(copy.text)
+		return isDoc(doc) ? { doc, taken: copy.taken } : null
 	} catch {
 		return null
 	}
-}, 'sync.remote')
+}
+
+const server = (): Backend => {
+	const backend = peek(backendAtom)
+	if (!backend) throw new Error('Sync has no server')
+	return backend
+}
+
+const load = async (): Promise<Remote | null> =>
+	readCopy(await wrap(server().load(journal()?.stream ?? null)))
 
 /** Uploaded covers and photos travel as hosted images, not as base64 inside the document. */
 async function hosted(data: AppData): Promise<{ data: AppData; problem: string | null }> {
@@ -407,68 +462,105 @@ async function hosted(data: AppData): Promise<{ data: AppData; problem: string |
 const coverNote = (problem: string | null) => problem && m.account_picture_embedded({ problem })
 
 /**
- * `text` in parts of at most PART_CHARS characters. A cut never falls inside a surrogate pair:
- * Convex stores a string as UTF-8, where half a pair does not survive.
+ * Store `data` whole if the cloud still holds `base`; `first` stores the account's first document.
+ * Resolves to the copy that stood in the way, or to true. Changes made while it is on its way are
+ * recorded on top of `data`.
  */
-export function splitParts(text: string, size = PART_CHARS): string[] {
-	const parts: string[] = []
-	for (let at = 0; at < text.length || parts.length === 0;) {
-		let end = Math.min(at + size, text.length)
-		const last = text.charCodeAt(end - 1)
-		if (end < text.length && last >= 0xd800 && last <= 0xdbff) end--
-		parts.push(text.slice(at, end))
-		at = end
+async function save(data: AppData, first: boolean): Promise<Remote | null | true> {
+	const held = journal()
+	restartJournal(data)
+	const giveBack = () => {
+		const now = journal()
+		// Whatever was recorded meanwhile is in the document, and so goes up with it next time.
+		if (now && held) journalAtom.set({ ...held, head: null })
 	}
-	return parts
+	try {
+		const result = await wrap(
+			server().save({
+				text: JSON.stringify(forRemote(data)),
+				updatedAt: data.updatedAt ?? null,
+				base: base?.updatedAt ?? null,
+				first,
+				stream: held?.stream ?? null,
+			}),
+		)
+		if (result.saved) return true
+		giveBack()
+		return readCopy(result.copy)
+	} catch (e) {
+		giveBack()
+		throw e
+	}
 }
 
-/** The document as it goes up, in parts, or null when it is too big for the cloud to keep. */
-function serialize(data: AppData): string[] | null {
-	const json = JSON.stringify(forRemote(data))
-	return new TextEncoder().encode(json).length > MAX_SAVE_BYTES ? null : splitParts(json)
-}
+const tooLarge = (data: AppData) =>
+	new TextEncoder().encode(JSON.stringify(forRemote(data))).length > MAX_SAVE_BYTES
 
-/** Store `data` if the cloud still holds `base`; `first` stores the account's first document. */
-async function save(data: AppData, parts: string[], first: boolean): Promise<boolean> {
-	const backend = peek(backendAtom)
-	if (!backend) return false
-	return await backend.convex.mutation(api.planners.save, {
-		parts,
-		updatedAt: data.updatedAt ?? null,
-		base: base?.updatedAt ?? null,
-		first,
-	})
+/** Send the commands the server has not taken, a batch at a time. */
+async function pushCommands(round: number): Promise<void> {
+	const { stream, taken, pending } = journal()!
+	const batch = pending.slice(0, MAX_BATCH)
+	setJournal({ sent: Math.max(journal()!.sent, batch.length) })
+	setSync({ status: 'syncing' })
+	const result = await wrap(
+		server().run({
+			stream,
+			from: taken + 1,
+			commands: batch.map((command) => command.wire),
+			base: base?.updatedAt ?? null,
+		}),
+	)
+	if (journal()?.stream !== stream) return doPush(round + 1)
+	const remote = readCopy(result.copy)
+	if (result.status === 'done' && !result.copy) {
+		// The server ran the same actions on the same copy, so its result is the one already here.
+		const mine = settleCommands(result.taken)
+		if (mine) setBase({ ...forRemote(mine), updatedAt: result.updatedAt ?? undefined })
+		if (!hasLocalChanges()) {
+			adopt(result.updatedAt ?? undefined)
+			setJournal({ head: local() })
+		}
+	} else {
+		// Commands that do not fit leave it to the merge: from here on nothing here has a command.
+		if (result.status !== 'done') setJournal({ head: null })
+		if (!remote) return doInsert(local())
+		reconcile(remote)
+	}
+	if (!hasLocalChanges()) return settle()
+	if (round >= MAX_ROUNDS) return failLater(m.account_device_kept_saving())
+	return doPush(round + 1)
 }
 
 async function doPush(round = 0): Promise<void> {
 	if (!userId) return
 	clearTimeout(pushTimer)
 	pushTimer = undefined
-	// Never synced here yet: the first look at the cloud copy decides what happens. If that look
-	// already happened and its save failed, this retry takes it again.
-	if (base === null) {
-		const remote = peek(remoteAtom)
-		if (!looked || remote === undefined) return
-		return join(userId, remote)
-	}
-	if (stamp(local()) === stamp(base)) return settle()
+	// The first look at the cloud copy decides what happens. If that look failed, or its save did,
+	// this retry takes it again.
+	if (!looked) return firstLook(userId)
+	if (base === null) return join(userId, await wrap(load()))
+	if (!hasLocalChanges()) return settle()
+	if (!hasUnrecorded()) return pushCommands(round)
 	if (contentCount(local()) === 0 && contentCount(base) > 0) {
 		return fail(m.account_not_replacing())
 	}
 	setSync({ status: 'syncing' })
+	// The server stamps what it makes of commands by its own clock. A document that goes up over
+	// such a copy needs a later stamp, or other devices take it for the one they have.
+	const seen = base
+	if (stamp(local()) <= stamp(seen))
+		quietly(() => store.houseKeep({ ...local(), updatedAt: after(seen) }))
 	const { data, problem } = await wrap(hosted(local()))
-	const parts = serialize(data)
 	// No retry: only a smaller planner gets through, and the next edit tries again.
-	if (parts === null) return fail(m.account_too_large())
-	if (await wrap(save(data, parts, false))) {
+	if (tooLarge(data)) return fail(m.account_too_large())
+	const landed = await wrap(save(data, false))
+	if (landed === true) {
 		setBase(data)
 		return settle(coverNote(problem))
 	}
-	// Another device wrote since this one last looked. A mutation's result arrives after the query
-	// results it caused, so the cloud copy below is at least as new as the one the save refused.
-	const remote = peek(remoteAtom)
-	if (!remote) return doInsert(data)
-	reconcile(remote)
+	if (!landed) return doInsert(data)
+	// Another device wrote since this one last looked.
+	reconcile(landed)
 	if (!hasLocalChanges()) return settle(coverNote(problem))
 	if (round >= MAX_ROUNDS) return failLater(m.account_device_kept_saving())
 	return doPush(round + 1)
@@ -479,22 +571,21 @@ async function doInsert(mine: AppData): Promise<void> {
 	if (!userId) return
 	setSync({ status: 'syncing' })
 	const { data, problem } = await wrap(hosted(mine))
-	const parts = serialize(data)
-	if (parts === null) return fail(m.account_too_large())
-	if (await wrap(save(data, parts, true))) {
+	if (tooLarge(data)) return fail(m.account_too_large())
+	const landed = await wrap(save(data, true))
+	if (landed === true) {
 		setBase(data)
 		return settle(coverNote(problem))
 	}
-	const remote = peek(remoteAtom)
-	if (remote) {
-		reconcile(remote)
+	if (landed) {
+		reconcile(landed)
 		if (hasLocalChanges()) return doPush()
 	}
 	settle()
 }
 
 /** The first cloud copy this device sees after signing in. */
-async function join(uid: string, remote: AppData | null): Promise<void> {
+async function join(uid: string, remote: Remote | null): Promise<void> {
 	const mine = local()
 	const joined = localStorage.getItem(joinedKey(uid)) === '1'
 	setSync({ status: 'syncing', error: null })
@@ -511,39 +602,41 @@ async function join(uid: string, remote: AppData | null): Promise<void> {
 			if (hasLocalChanges()) await wrap(doPush())
 		} else {
 			if (localHas) saveBackup(mine)
-			setBase(remote)
-			if (contentCount(remote) > 0 || !localHas) apply(remote)
-			else await wrap(doPush())
+			const taken = contentCount(remote.doc) > 0 || !localHas
+			restartJournal(taken && apply(remote.doc) ? local() : null)
+			setBase(remote.doc)
+			if (hasLocalChanges()) await wrap(doPush())
 		}
 	} else {
 		reconcile(remote)
 		if (hasLocalChanges()) await wrap(doPush())
 	}
 	localStorage.setItem(joinedKey(uid), '1')
-	if (peek(syncStateAtom).status !== 'error') settle()
+	if (peek(syncAtom).status !== 'error') settle()
 }
 
-/** A cloud copy that arrived through the live query. */
-function onRemote(uid: string, remote: AppData | null, first: boolean) {
-	if (first) {
-		void run(async () => {
-			if (userId !== uid) return
-			const saved = await wrap(kvGet<unknown>(baseKey(uid)))
-			if (userId !== uid) return
-			base = isDoc(saved) ? saved : null
-			looked = true
-			await wrap(join(uid, remote))
-		})
-		return
-	}
-	// Our own saves come back too, carrying the stamp we already hold.
-	if (!remote || (base && stamp(remote) === stamp(base))) return
-	void run(async () => {
-		if (userId !== uid || (base && stamp(remote) === stamp(base))) return
-		reconcile(remote)
-		if (hasLocalChanges()) await wrap(doPush())
-		else settle()
-	})
+/** The first look at the cloud copy after the account arrived. */
+async function firstLook(uid: string): Promise<void> {
+	if (userId !== uid || looked) return
+	const saved = await wrap(kvGet<unknown>(baseKey(uid)))
+	if (userId !== uid) return
+	base = isDoc(saved) ? saved : null
+	// Edits from before the app was last closed have no commands.
+	restartJournal(base && stamp(base) === stamp(local()) ? local() : null)
+	const remote = await wrap(load())
+	if (userId !== uid) return
+	looked = true
+	await wrap(join(uid, remote))
+}
+
+/** The server has a copy stamped `newest`: fetch it, unless it is the one this device made. */
+async function catchUp(uid: string, newest: number): Promise<void> {
+	if (userId !== uid || !looked || (base && stamp(base) === newest)) return
+	const remote = await wrap(load())
+	if (userId !== uid || !remote || (base && stamp(remote.doc) === stamp(base))) return
+	reconcile(remote)
+	if (hasLocalChanges()) await wrap(doPush())
+	else settle()
 }
 
 function schedulePush() {
@@ -569,11 +662,13 @@ function onAccount(account: { id: string; email: string } | null) {
 	userId = uid
 	base = null
 	looked = false
+	journalAtom.set(null)
 	if (!uid) {
 		setSync({ status: 'signed-out', email: null, error: null, syncedAt: null, pending: false })
 		return
 	}
 	setSync({ status: 'syncing', email: account?.email ?? null, error: null })
+	void run(() => firstLook(uid))
 	// A link tapped on a phone lands in the browser, not the Home Screen app: offer to carry the sign-in over.
 	if (openedFromSignInLink && !isStandalone() && onTouchScreen()) setSync({ handoff: true })
 }
@@ -587,48 +682,36 @@ function reset() {
 	userId = null
 	base = null
 	looked = false
+	journalAtom.set(null)
 	applyingRemote = false
 	queue = Promise.resolve()
 	void db?.then((d) => d.close())
 	db = null
 }
 
-/**
- * Keeps the planner in sync while the app is mounted; returns the stop. Does nothing without a
- * Convex deployment.
- */
+/** Keeps the planner in sync while the app is mounted; returns the stop. */
 export function startSync(): () => void {
 	const b = peek(backendAtom)
 	if (!b) return () => {}
 
-	// The account's arrival and the cloud copy's first arrival are told apart by `seen`.
-	let seen: string | null = null
-	const unwatch = computed(() => {
-		const account = b.account()
-		const remote = remoteAtom()
-		const connected = b.convex.connectionState().isWebSocketConnected
-		return { account, remote, connected }
-	}, 'sync.watch').subscribe(({ account, remote, connected }) => {
-		if (peek(syncStateAtom).live !== connected) setSync({ live: connected })
+	const unwatch = computed(
+		() => ({ account: b.account(), newest: b.newest(), live: b.live() }),
+		'sync.watch',
+	).subscribe(({ account, newest, live }) => {
+		if (peek(syncAtom).live !== live) setSync({ live })
 		onAccount(account)
-		if (!account) {
-			seen = null
-			return
-		}
-		if (remote === undefined) return
-		const first = seen !== account.id
-		seen = account.id
-		onRemote(account.id, remote, first)
+		if (account && newest !== null) void run(() => catchUp(account.id, newest))
 	})
 
 	const unhook = addChangeHook(dataAtom, () => {
-		if (applyingRemote || !userId) return
+		// The hook also runs for the throwaway context commands are replayed in.
+		if (replicaAtom() || applyingRemote || !userId) return
 		refreshPending()
 		schedulePush()
 	})
 
 	// A first save that failed leaves no base, so there is something to send all the same.
-	const unsent = () => hasLocalChanges() || (looked && base === null)
+	const unsent = () => hasLocalChanges() || !looked || base === null
 	// Leaving the window with an edit waiting: push now rather than lose the moment.
 	// Browser events arrive outside any Reatom frame: bind them to this one.
 	const onHide = wrap(() => {
@@ -651,11 +734,11 @@ export function startSync(): () => void {
 
 /** A full reconcile with the cloud copy right now: the button in the Sync panel. */
 export function syncNow(): Promise<void> {
-	const remote = peek(remoteAtom)
 	return run(async () => {
 		if (!userId) return
 		// A first save that failed: this takes the first look again rather than reporting success.
 		if (base === null) return await wrap(doPush())
+		const remote = await wrap(load())
 		if (remote) reconcile(remote)
 		if (hasLocalChanges()) await wrap(doPush())
 		else settle()
@@ -688,8 +771,8 @@ const sessionChecked = (backend: Backend) =>
 			queueMicrotask(() => stop())
 		}
 		const timer = setTimeout(finish, SESSION_CHECK_MS)
-		stop = computed(() => backend.auth.status(), 'sync.sessionChecked').subscribe((status) => {
-			if (status !== 'loading') finish()
+		stop = computed(() => backend.checking(), 'sync.sessionChecked').subscribe((checking) => {
+			if (!checking) finish()
 		})
 	})
 
@@ -823,5 +906,8 @@ export async function signOut(): Promise<void> {
  * app holds the same session now, and signing out here would end it there too.
  */
 export function releaseSession(): void {
-	peek(backendAtom)?.accounts.forget()
+	// Offline, the tab just stays signed in.
+	void peek(backendAtom)
+		?.accounts.forget()
+		.catch(() => {})
 }
