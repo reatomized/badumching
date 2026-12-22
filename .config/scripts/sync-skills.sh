@@ -1,81 +1,35 @@
 #!/usr/bin/env bash
-# Couple agent-skill deps in apm.yml to the npm packages that ship them.
+# Fetch the agent skills of .config/mise.toml and link them for agents.
 #
-#   kahraman      -> apphane-dev/kahraman#v<version>  (release tags match npm)
-#   @reatom/core  -> reatom/reatom#v1001              (no per-release tags; the
-#                     lockfile pins the branch-head commit and the recorded npm
-#                     version in .config/skill-deps.txt forces a re-resolve
-#                     whenever the installed npm version moves)
+# kahraman's release tags match its npm versions, so its skill follows the installed package.
 #
-# fix mode (default): rewrite refs from node_modules, then `apm install`.
-# check mode (--check): fail if refs would change or the lockfile is stale.
+# --check: fail if that tag is behind, or if the config or its lock has uncommitted changes.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-STATE=".config/skill-deps.txt"
+CONFIG=.config/mise.toml
+LOCK=.config/mise.lock
+KEY=skills.kahraman-storybook-testing
 
-MODE="${1:-fix}"
-changed=""
-
-require_version() { # <pkg>
-	node -p "require('./node_modules/$1/package.json').version" 2>/dev/null ||
-		{ echo "✗ $1 not installed — run 'nub install' first" >&2; exit 1; }
-}
-
-fail_check() {
-	echo "✗ $* — run '.config/scripts/sync-skills.sh' (or 'mise deps install skills') and commit" >&2
+fail() {
+	echo "✗ $*" >&2
 	exit 1
 }
 
-sync_tag() { # <pkg> <repo-prefix>
-	local pkg="$1" prefix="$2" ver ref
-	ver="$(require_version "$pkg")"
-	ref="${prefix}#v${ver}"
-	if ! grep -qF "$ref" apm.yml; then
-		[[ "$MODE" == "--check" ]] &&
-			fail_check "$pkg@$ver installed but apm.yml pins $(grep -oF "${prefix}#v[0-9A-Za-z._-]*" apm.yml || echo 'nothing')"
-		sed -i "s|${prefix}#v[0-9A-Za-z._-]*|${ref}|" apm.yml
-		changed="$changed $pkg"
-	fi
-}
+version="$(node -p "require('./node_modules/kahraman/package.json').version" 2>/dev/null)" ||
+	fail "kahraman is not installed: run 'nub install'"
+tag="$(mise config get --file "$CONFIG" "$KEY.ref")"
 
-sync_branch() { # <pkg> <repo-prefix> <branch>
-	local pkg="$1" prefix="$2" branch="$3" ver recorded
-	ver="$(require_version "$pkg")"
-	recorded=""
-	if [ -f "$STATE" ]; then
-		recorded="$(sed -n "s|^${pkg}=||p" "$STATE" | tail -1)"
-	fi
-	if [[ "$recorded" != "$ver" ]]; then
-		[[ "$MODE" == "--check" ]] &&
-			fail_check "$pkg@$ver installed but apm.yml was resolved for ${recorded:-<unknown>}"
-			sed -i "s|${prefix}#[0-9A-Za-z._-]*|${prefix}#${branch}|" apm.yml
-		if grep -q "^${pkg}=" "$STATE" 2>/dev/null; then
-			sed -i "s|^${pkg}=.*|${pkg}=${ver}|" "$STATE"
-		else
-			echo "${pkg}=${ver}" >> "$STATE"
-		fi
-		changed="$changed $pkg"
-	fi
-}
-
-sync_tag kahraman apphane-dev/kahraman
-# @reatom/core follows the v1001 branch through the ref in apm.yml.
-
-if [[ "$MODE" == "--check" ]]; then
-	if ! git diff --exit-code --quiet -- apm.yml apm.lock.yaml; then
-		fail_check "uncommitted changes in apm.yml/apm.lock.yaml"
-	fi
-	hold="$(mktemp)"
-	cp apm.lock.yaml "$hold"
-	apm install --only apm >/dev/null
-	if ! diff -q "$hold" apm.lock.yaml >/dev/null; then
-		echo "✗ lockfile out of sync with apm.yml — re-materialized in the working tree; commit the changes" >&2
-		git diff --stat -- apm.lock.yaml >&2
-		exit 1
-	fi
-	rm -f "$hold"
-	exit 0
+if [[ "$tag" != "v$version" ]]; then
+	[[ "${1:-}" == "--check" ]] &&
+		fail "kahraman $version is installed but its skill is pinned to $tag: run .config/scripts/sync-skills.sh and commit"
+	mise config set --file "$CONFIG" "$KEY.ref" "v$version"
 fi
 
-[[ -n "$changed" ]] && echo "skill deps synced from npm:$changed"
-apm install --only apm
+# Locks a skill whose entry in the config changed, so a stale lock shows up as a diff.
+mise install --quiet
+mise skills sync --prune --quiet
+
+if [[ "${1:-}" == "--check" ]]; then
+	git diff --exit-code --stat HEAD -- "$CONFIG" "$LOCK" >&2 ||
+		fail "$CONFIG or $LOCK has uncommitted changes: commit them"
+fi

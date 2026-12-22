@@ -65,12 +65,12 @@ description = "Apply Fallow unused-export and dependency fixes"
 run = "nub exec fallow fix --config .config/fallow.toml --yes"
 
 [tasks."lint:skills-lock"]
-description = "Check APM skill refs and lockfile are in sync"
+description = "Check that the agent skills match their lock and the installed kahraman"
 run = ".config/scripts/sync-skills.sh --check"
 
 [tasks."skills:update"]
-description = "Bump APM skill dependencies to latest refs and re-materialize"
-run = "apm install --update --only apm"
+description = "Move the agent skills to the newest commits of their refs"
+run = ["mise skills upgrade", "mise skills sync --prune"]
 
 [tasks.validate]
 description = "Run the full local quality pipeline with auto-fixes"
