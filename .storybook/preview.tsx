@@ -2,13 +2,11 @@ import '../src/setup'
 
 import '../src/index.css'
 
-import type { ConvexStorybookParameters } from '@reatomized/convex-storybook'
 import type { HtmlRenderer } from '@storybook/html-vite'
 import type { KahramanParameters } from 'kahraman/preview'
 import type { PreviewAddon } from 'storybook/internal/csf'
 
 import { mount } from '@reatom/jsx'
-import convexStorybook from '@reatomized/convex-storybook'
 import addonA11y from '@storybook/addon-a11y'
 import addonVitest from '@storybook/addon-vitest'
 import * as htmlAnnotations from '@storybook/html/entry-preview'
@@ -20,14 +18,11 @@ import {
 	type ProjectAnnotations,
 } from 'storybook/internal/csf'
 
-import { deployment } from '#shared/mocks'
-
 import { storyFrame, storyFrameAddon } from './storyFrame'
 import { FALLBACK_VIEWPORT, getViewportSize, storybookViewports } from './viewports'
 
-// Name the addons' public parameter types for TypeScript composite-project inference.
+// Name the addon's public parameter type for TypeScript composite-project inference.
 const kahramanAddon: PreviewAddon<{ parameters: KahramanParameters }> = kahraman()
-const convexAddon: PreviewAddon<{ parameters: ConvexStorybookParameters }> = convexStorybook()
 
 /** CSF Next for the html renderer: its annotations come first, as a framework's own `definePreview` adds them. */
 function definePreview<Addons extends PreviewAddon<never>[]>(
@@ -44,7 +39,7 @@ function definePreview<Addons extends PreviewAddon<never>[]>(
 let unmount: (() => void) | undefined
 
 const preview = definePreview({
-	addons: [addonVitest(), addonA11y(), kahramanAddon, convexAddon, storyFrameAddon],
+	addons: [addonVitest(), addonA11y(), kahramanAddon, storyFrameAddon],
 	decorators: [
 		(story, context) => {
 			// `mount` watches the target's parent for removed nodes, so the story's element gets a
@@ -63,8 +58,6 @@ const preview = definePreview({
 		layout: 'fullscreen',
 		a11y: { test: 'todo' },
 		viewport: { options: storybookViewports },
-		// Stories start signed out, with a deployment to sign in to.
-		convex: { auth: 'unauthenticated', setup: deployment },
 	},
 	beforeEach: async ({ globals }) => {
 		if ('__vitest_worker__' in globalThis) {

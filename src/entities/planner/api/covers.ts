@@ -1,9 +1,7 @@
-import type { Id } from '#convex/_generated/dataModel'
 import type { AppData, Block, List, Week } from '../model/types'
 
 import { peek, wrap } from '@reatom/core'
 
-import { api } from '#convex/_generated/api'
 import { m } from '#paraglide/messages.js'
 import { backendAtom } from '#shared/api'
 import { COVER, PHOTO, blobFromDataUrl, isHeavy, slimDataUrl } from '#shared/lib'
@@ -11,7 +9,7 @@ import { COVER, PHOTO, blobFromDataUrl, isHeavy, slimDataUrl } from '#shared/lib
 /**
  * Cover images and sync. An upload lands in the document as a data URL so it shows at once,
  * signed in or not. Before the document is pushed, every embedded cover is uploaded to the
- * account's Convex file storage and replaced by its URL, so other devices get a link
+ * account's pictures on the server and replaced by its URL, so other devices get a link
  * rather than a megabyte of base64. Unsplash covers and the bundled default are URLs already.
  */
 
@@ -28,27 +26,13 @@ function preload(url: string): Promise<void> {
 }
 
 /**
- * Upload an embedded cover to Convex file storage for the signed-in account; resolves to its
+ * Upload an embedded cover for the signed-in account; resolves to its
  * public URL. Resolves to null while signed out; throws when the upload itself fails.
  */
 async function upload(dataUrl: string): Promise<string | null> {
 	const backend = peek(backendAtom)
 	if (!backend || !peek(backend.account)) return null
-	const blob = blobFromDataUrl(dataUrl)
-	const postUrl = await wrap(backend.convex.mutation(api.covers.uploadUrl, {}))
-	const response = await wrap(
-		fetch(postUrl, {
-			method: 'POST',
-			headers: { 'content-type': blob.type },
-			body: blob,
-		}),
-	)
-	if (!response.ok)
-		throw new Error(
-			m.cover_upload_failed({ status: `${response.status} ${response.statusText}`.trim() }),
-		)
-	const { storageId } = (await wrap(response.json())) as { storageId: Id<'_storage'> }
-	const url = await wrap(backend.convex.action(api.covers.publicUrl, { storageId }))
+	const url = await wrap(backend.publish(blobFromDataUrl(dataUrl)))
 	if (!url) throw new Error(m.cover_upload_refused())
 	await wrap(preload(url))
 	return url

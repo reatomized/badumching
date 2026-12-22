@@ -2854,7 +2854,7 @@ const RAW_SPECS: ToolSpec[] = [
 				`Goals ${goalPages.length > 1 ? 'pages' : 'page'}: ${goalPages.length ? goalPages.join(', ') : 'none (goals are off)'}`,
 				`Cover: ${cover}`,
 				`Calendar sync: ${s.calendar ? s.calendar.provider : 'off'}`,
-				`Cloud sync: ${{ unconfigured: 'not set up', 'signed-out': 'signed out', syncing: 'on, syncing', synced: 'on', error: 'on, with an error' }[syncStatusAtom()]}`,
+				`Cloud sync: ${{ 'signed-out': 'signed out', syncing: 'on, syncing', synced: 'on', error: 'on, with an error' }[syncStatusAtom()]}`,
 				`Voice & chat: ${s.geminiKey ? 'on' : 'off'}`,
 			].join('\n')
 		},
@@ -3436,9 +3436,9 @@ const RAW_SPECS: ToolSpec[] = [
 					)
 				const lane = (s || stageOf(p.block, false)) as Stage
 				if (p.date)
-					store.moveMany([ref], { kind: 'list', listId: list.id }, undefined, undefined, (b) =>
-						withStage(b, lane),
-					)
+					store.moveMany([ref], { kind: 'list', listId: list.id }, undefined, undefined, {
+						[p.block.id]: withStage(p.block, lane),
+					})
 				else if (s) store.updateBlock(p.loc, p.block.id, withStage(p.block, lane))
 				changes.push(`off the calendar, ${lane === 'idea' ? 'in Ideas' : 'in Drafts'}`)
 			} else if (d) {
@@ -3450,7 +3450,7 @@ const RAW_SPECS: ToolSpec[] = [
 						{ kind: 'schedule', listId: list.id, date: to },
 						undefined,
 						undefined,
-						(b) => withStage(b, keep),
+						{ [p.block.id]: withStage(p.block, keep) },
 					)
 				else if (s) store.updateBlock(p.loc, p.block.id, withStage(p.block, keep))
 				changes.push(`${keep} on ${fmtPostDay(to)}`)

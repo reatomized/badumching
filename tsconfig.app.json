@@ -2,7 +2,7 @@
 	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
 		"lib": ["ESNext", "DOM", "DOM.Iterable"],
-		"types": ["vite-plus/client", "vite-plus/test/globals"],
+		"types": ["node", "vite-plus/client", "vite-plus/test/globals"],
 		"jsx": "preserve",
 		"jsxImportSource": "@reatom/jsx",
 		"allowJs": true,
@@ -10,11 +10,11 @@
 		"composite": true,
 		"paths": {
 			"#.storybook/*": ["./.storybook/*"],
-			"#convex/*": ["./convex/*"],
+			"#server/*": ["./server/*"],
 			"#*": ["./src/*"]
 		},
 		"tsBuildInfoFile": ".var/local/ts/app.tsbuildinfo"
 	},
-	"include": ["src", "convex", ".storybook/**/*"],
-	"exclude": [".storybook/main.ts"]
+	"include": ["src", "server", ".storybook/**/*"],
+	"exclude": [".storybook/main.ts", "server/dev.ts"]
 }

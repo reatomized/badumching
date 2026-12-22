@@ -46,9 +46,6 @@ async function retirePWA() {
 // Choosing another language reloads the page, so setting it once here is enough.
 document.documentElement.lang = getLocale()
 
-const url = import.meta.env.VITE_CONVEX_URL
-const siteUrl = import.meta.env.VITE_CONVEX_SITE_URL
-
 try {
 	const stored = await storage.load()
 	const root = document.getElementById('root')!
@@ -56,7 +53,7 @@ try {
 		// Upgrade the saved document's shape and run the weekly rollover (archive last week, carry
 		// unfinished items into Notes) before the first render.
 		dataAtom.set(rolloverIfNeeded(migrate(stored ?? defaultData())))
-		if (url && siteUrl) backendAtom.set(createBackend(url, siteUrl))
+		backendAtom.set(createBackend())
 		// A sign-in link that opened this page signs in; one that no longer works says so.
 		void completeSignInLink().then(
 			wrap(() => {

@@ -7,10 +7,10 @@ kanban boards, Gantt timelines, social calendars), goals, a Monday review, a voi
 assistant, and sync across devices. [PRODUCT.md](PRODUCT.md) describes the product and
 [DESIGN.md](DESIGN.md) the look.
 
-**Demo:** <https://acrobatic-elephant-334.eu-west-1.convex.site>
+**Demo:** <https://acrobatic-elephant-334.eu-west-1.convex.site> (the version before this server)
 
 This is a port of [sdras/badumching](https://github.com/sdras/badumching) (Apache-2.0) to
-[Reatom](https://github.com/reatom/reatom) and [Convex](https://convex.dev), laid out like the
+isomorphic [Reatom](https://github.com/reatom/reatom), laid out like the
 [karkas](https://github.com/apphane-dev/karkas) template:
 
 - `src/` follows [Feature-Sliced Design](https://feature-sliced.design), checked by
@@ -20,16 +20,17 @@ This is a port of [sdras/badumching](https://github.com/sdras/badumching) (Apach
   DOM. Lists render through `each` (`#shared/ui`), keyed by id, so typing in one block updates
   that block only. Reatom runs with `clearStack()`, so every async step carries its frame.
 - Views are routes (`src/shared/router.ts`): `/`, `/page/:id`, `/archive/:id` and `/guide`.
-- Sync talks to Convex through [`@reatomized/convex`](https://github.com/reatomized/convex). Each
-  account keeps one planner as JSON text, cut into parts under Convex's 1 MiB document limit
-  (`planners` and `plannerParts`), up to 8 MB in all. A save lands only over the copy the device
-  last saw, and otherwise the two copies are merged block by block.
-- Sign-in is [Better Auth](https://better-auth.com) on Convex with a six-digit code by email. The
+- The server (`server/`) is [Hono](https://hono.dev) on Node with one SQLite file. Store actions run
+  on both sides: the browser runs `store.addBlock(…)` at once and sends the call, and the server runs
+  the same function on its copy. A device that fell behind takes the server's copy and runs its own
+  unsent calls on top; what no call describes (an undo, a picture) goes up as a document and is
+  merged block by block. Other devices hear of a new copy through server-sent events.
+- Sign-in is [Better Auth](https://better-auth.com) with a six-digit code by email. The
   email also carries a link that signs in on its own.
 - The interface speaks English and Russian ([Paraglide](https://inlang.com/m/gerre34r/library-inlang-paraglideJs));
   Settings › Appearance switches it.
 - Storybook stories are the browser tests: [kahraman](https://github.com/apphane-dev/kahraman)
-  actors drive the app by role and accessible name against a fake Convex deployment.
+  actors drive the app by role and accessible name against a fake server.
 
 Everything works signed out: the planner lives in this browser's storage, and sync starts once
 you sign in.
@@ -43,12 +44,11 @@ and the dependencies:
 mise run dev
 ```
 
-This creates a Convex deployment on this machine (no account needed), writes its address to
-`.env.local`, sets the sign-in environment, and starts Convex and Vite. Open
-<http://localhost:5173>. With `--port`, sign-in links point at that port.
+Open <http://localhost:5173>. The API runs inside the Vite dev server and keeps its data in
+`.var/data`. With `--port`, sign-in links point at that port.
 
-Without `RESEND_API_KEY` the deployment sends no email: setup sets `DEV_MAILBOX=true`, and sign-in
-codes go to a dev mailbox. A deployment with neither refuses to send codes.
+Without `RESEND_API_KEY` the dev server sends no email: sign-in codes go to a dev mailbox and to the
+terminal.
 
 ```sh
 mise run mailbox you@example.com
@@ -58,39 +58,47 @@ mise run mailbox you@example.com
 
 Tasks live in `.config/mise/conf.d/`; `mise tasks` lists them all.
 
-| Task                   | What it does                                                          |
-| ---------------------- | --------------------------------------------------------------------- |
-| `mise run dev`         | Convex and Vite, after `convex:setup`                                 |
-| `mise run storybook`   | Storybook at <http://localhost:6006>                                  |
-| `mise run test:run`    | Unit, Convex function and story tests (Vitest, convex-test, Chromium) |
-| `mise run typecheck`   | TypeScript 7 over the app, Storybook, tooling and Convex functions    |
-| `mise run lint`        | oxlint through vite-plus                                              |
-| `mise run validate`    | Format, fix lint, then tests, types, steiger and Fallow               |
-| `mise run ci`          | Every check without fixes, and both builds                            |
-| `mise run build`       | The web app to `.var/dist/webapp` and Storybook                       |
-| `mise run deploy:demo` | Functions and web app to the demo deployment in `.env.demo.local`     |
+| Task                 | What it does                                                 |
+| -------------------- | ------------------------------------------------------------ |
+| `mise run dev`       | The app and its API on one address                           |
+| `mise run start`     | The production build on port 3000                            |
+| `mise run storybook` | Storybook at <http://localhost:6006>                         |
+| `mise run test:run`  | Unit, server and story tests (Vitest, Chromium)              |
+| `mise run typecheck` | TypeScript 7 over the app, Storybook, tooling and the server |
+| `mise run lint`      | oxlint through vite-plus                                     |
+| `mise run validate`  | Format, fix lint, then tests, types, steiger and Fallow      |
+| `mise run ci`        | Every check without fixes, and both builds                   |
+| `mise run build`     | The web app and the server to `.var/dist`, and Storybook     |
 
 hk installs Git hooks on `mise run prepare` and runs the fast checks on each commit.
 
 ## Deploy
 
-1. Create a Convex project (`npx convex login`, then `nub exec convex dev --configure`) and deploy
-   with `nub exec convex deploy`.
-2. On the deployment, set:
+One Node process serves everything and holds the live connections in memory, so run one of it, on a
+disk that lasts.
 
-   | Variable                     | Value                                                     |
-   | ---------------------------- | --------------------------------------------------------- |
-   | `SITE_URL`                   | Where the app is served, such as `https://example.com`    |
-   | `BETTER_AUTH_SECRET`         | A random secret: `openssl rand -base64 32`                |
-   | `RESEND_API_KEY`             | A [Resend](https://resend.com) key for sign-in emails     |
-   | `EMAIL_FROM`                 | The sender, such as `badumching <hi@example.com>`         |
-   | `ADDITIONAL_TRUSTED_ORIGINS` | Other origins serving the app, comma-separated (optional) |
+`mise run deploy <ssh-host>` builds the current commit and installs it on a Linux host that has
+systemd, Node 24 or later on the system `PATH`, and passwordless `sudo`. The app goes to
+`/opt/badumching`, its data to `/var/lib/badumching`. Before the first deploy, put the settings in
+`/etc/badumching.env` on the host, readable by root only:
 
-3. Build with `VITE_CONVEX_URL` (the `.convex.cloud` URL) and `VITE_CONVEX_SITE_URL` (the
-   `.convex.site` URL) set, and serve `.var/dist/webapp` with every path falling back to `index.html`.
-   The deployment can serve it itself at its `.convex.site` address: put `CONVEX_DEPLOY_KEY`,
-   `DEMO_CONVEX_URL` and `DEMO_CONVEX_SITE_URL` in `.env.demo.local` and run
-   `mise run deploy:demo`, which pushes the committed functions and uploads the build.
+| Variable                     | Value                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `SITE_URL`                   | Where the app is served, such as `https://example.com`                  |
+| `BETTER_AUTH_SECRET`         | A random secret: `openssl rand -base64 32`                              |
+| `MAIL_GATEWAY_URL`           | Takes `POST { to, subject, body }` and sends it as an email             |
+| `RESEND_API_KEY`             | Or a [Resend](https://resend.com) key for sign-in emails                |
+| `EMAIL_FROM`                 | With Resend: the sender, such as `badumching <hi@example.com>`          |
+| `PORT`                       | The port to listen on (default 3000), behind a proxy that ends TLS      |
+| `TRUST_PROXY`                | `true` when the proxy appends the caller's address to `X-Forwarded-For` |
+| `ADDITIONAL_TRUSTED_ORIGINS` | Other origins serving the app, comma-separated (optional)               |
+
+Elsewhere, build with `mise run build:webapp` and `mise run build:server`, copy `.var/dist/server`
+and `.var/dist/webapp`, and run `node server/main.js` with the same variables plus
+`WEBAPP_OUT_DIR=webapp` and `DATA_DIR`. The server needs no `node_modules`.
+
+Accounts on the earlier Convex deployment do not move over. Each device keeps its own planner, and
+the first one to sign in seeds the new account with it.
 
 API keys pasted into Settings (Anthropic, Unsplash, Gemini) stay in the browser and are never
 synced.

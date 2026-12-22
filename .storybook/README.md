@@ -6,7 +6,7 @@ accessible name. Vitest runs every story test in Chromium; Storybook shows the s
 
 ```sh
 mise run storybook        # browse them at http://localhost:6006
-mise run test:run         # unit, Convex and story tests once
+mise run test:run         # unit, server and story tests once
 nub exec vp test run --project storybook src/app/integration/Week.stories.tsx   # one file
 ```
 
@@ -20,7 +20,7 @@ the other variables from `.config/mise/conf.d/`.
 | App journeys                     | `src/app/integration/*.stories.tsx`                |
 | Page vocabulary for actors       | `src/pages/<page>/testing.ts`, e.g. `withWeekPage` |
 | Actor and locators               | `#shared/test` (kahraman)                          |
-| The fake Convex deployment       | `#shared/mocks` (`deployment`, `fakeBackend`)      |
+| The fake server                  | `src/app/integration/server.ts`                    |
 | Frame, planner and backend setup | `.storybook/storyFrame.ts`                         |
 | Viewports                        | `.storybook/viewports.ts` (match `src/index.css`)  |
 
@@ -71,12 +71,12 @@ the callback or promise with `wrap`.
   language is English. Name elements by their English text.
 - `parameters.planner` rewrites the starting planner: `(data) => ({ ...data, ... })`.
 - `parameters.initialPath` starts the router at an address, such as `page/<id>`.
-- Stories start signed out (`parameters.convex.auth: 'unauthenticated'`). Sign in through the UI
+- Stories start signed out. Sign in through the UI
   with `SIGN_IN_CODE`, the code every fake email carries.
 - `inStoryFrame(fn)(context)` runs `fn` in the story's frame, for what no control can do or show:
-  another device saving (`saveFromAnotherDevice`), or what the deployment holds
+  another device saving (`saveFromAnotherDevice`), or what the server holds
   (`storedPlanner`).
-- A Convex function without a fake handler fails the story; add it to `deployment`.
+- The fake server answers with the functions the real one runs (`takeCommands`, `takeSave`).
 
 ## Viewports
 

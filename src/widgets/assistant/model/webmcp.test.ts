@@ -27,7 +27,7 @@ vi.mock('#shared/lib', () => {
 	}
 })
 vi.mock('#features/account', async () => ({
-	syncStatusAtom: (await import('@reatom/core')).atom('unconfigured'),
+	syncStatusAtom: (await import('@reatom/core')).atom('signed-out'),
 }))
 vi.mock('#features/import-meetings', () => ({ importWeekMeetings: async () => {} }))
 

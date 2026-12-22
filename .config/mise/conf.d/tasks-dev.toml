@@ -1,19 +1,11 @@
 [tasks.dev]
-description = "Run the Convex backend and the Vite dev server"
+description = "Run the app: the Vite dev server with the API in it"
 depends = ["prepare:codegen"]
 usage = '''
-flag "-p --port <port>" env="VITE_PORT" default="{{ vars.vite_port }}" help="Port for the Vite dev server"
-'''
-run = "SITE_URL=http://localhost:${usage_port?} nub .config/scripts/convex-setup.ts && nub exec concurrently -k -n convex,vite 'convex dev --typecheck disable --tail-logs always' \"vp dev --port ${usage_port?} --strictPort\""
-
-[tasks."dev:web"]
-description = "Run only the Vite dev server"
-depends = ["prepare:codegen"]
-usage = '''
-flag "-p --port <port>" env="VITE_PORT" default="{{ vars.vite_port }}" help="Port for the Vite dev server"
+flag "-p --port <port>" env="VITE_PORT" default="{{ vars.vite_port }}" help="Port for the app"
 arg "[rest]" var=#true help="Additional arguments to pass to Vite, e.g. --host 0.0.0.0"
 '''
-run = "nub exec vp dev --port ${usage_port?} --strictPort ${usage_rest}"
+run = "SITE_URL=http://localhost:${usage_port?} nub exec vp dev --port ${usage_port?} --strictPort ${usage_rest}"
 
 [tasks.storybook]
 description = "Start the Storybook dev server"
@@ -24,33 +16,21 @@ flag "-p --port <port>" env="STORYBOOK_PORT" default="{{ vars.storybook_port }}"
 '''
 run = "nub exec storybook dev -p ${usage_port?}"
 
-[tasks.preview]
-description = "Preview the production build"
-depends = ["build:webapp"]
-run = "nub exec vp preview"
-
-[tasks."convex:setup"]
-description = "Create or reuse the Convex deployment and set the sign-in environment"
-run = "nub .config/scripts/convex-setup.ts"
-
-[tasks."convex:dev"]
-description = "Run only the Convex backend and push functions on change"
-run = "nub exec convex dev --typecheck disable"
-
-[tasks."convex:deploy"]
-description = "Deploy the Convex functions to the production deployment"
-run = "nub exec convex deploy"
+[tasks.start]
+description = "Run the production build: the API and the web app on PORT (3000)"
+depends = ["build:webapp", "build:server"]
+run = "node {{ vars.server_out_dir }}/main.js"
 
 [tasks.mailbox]
-description = "Show the newest sign-in code sent to an address on a deployment with DEV_MAILBOX=true"
+description = "Show the newest sign-in code sent to an address on a server with DEV_MAILBOX=true"
 usage = 'arg "<email>"'
-run = "nub exec convex run devMailbox:latest \"{\\\"email\\\":\\\"${usage_email}\\\"}\""
+run = "node .config/scripts/mailbox.ts ${usage_email?}"
 
 [tasks.clean]
 description = "Remove build output and caches"
 run = ["rm -rf .var", "rm -rf node_modules/.vite"]
 
-[tasks."deploy:demo"]
-description = "Deploy the committed functions and the web app to the demo deployment in .env.demo.local"
-depends = ["prepare:codegen"]
-run = ".config/scripts/deploy-demo.sh"
+[tasks.deploy]
+description = "Build this commit and install it on a host over SSH (README, Deploy)"
+usage = 'arg "<host>"'
+run = ".config/scripts/deploy.sh ${usage_host?}"

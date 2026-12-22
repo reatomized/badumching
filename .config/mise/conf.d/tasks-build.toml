@@ -14,6 +14,13 @@ run = "VITE_CONNECT_LOGGER=false WEBAPP_OUT_DIR={{ vars.webapp_out_dir }} WEBAPP
 sources = ["src/**/*.{ts,tsx,css}", "index.html", "vite.config.ts", "public/**/*"]
 outputs = ["{{ vars.webapp_out_dir }}/**/*"]
 
+[tasks."build:server"]
+description = "Build the server"
+depends = ["prepare:codegen"]
+run = "SERVER_BUILD=1 nub exec vp build --ssr server/main.ts --outDir {{ vars.server_out_dir }}"
+sources = ["src/**/*.ts", "server/**/*.ts", "vite.config.ts"]
+outputs = ["{{ vars.server_out_dir }}/**/*"]
+
 [tasks."build:storybook"]
 description = "Build Storybook"
 depends = ["prepare:codegen"]
@@ -22,5 +29,5 @@ sources = ["src/**/*.{ts,tsx,css}", ".storybook/**/*"]
 outputs = ["{{ vars.storybook_out_dir }}/**/*"]
 
 [tasks.build]
-description = "Build the web app and Storybook"
-run = [{ task = "build:webapp" }, { task = "build:storybook" }]
+description = "Build the web app, the server and Storybook"
+run = [{ task = "build:webapp" }, { task = "build:server" }, { task = "build:storybook" }]

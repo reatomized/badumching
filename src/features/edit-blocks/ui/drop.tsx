@@ -2,7 +2,7 @@ import type { Block } from '#entities/planner'
 
 import { atom, type Atom } from '@reatom/core'
 
-import { dataAtom, findBlock, store, type BlockRef, type Loc } from '#entities/planner'
+import { dataAtom, findBlock, patchEach, store, type BlockRef, type Loc } from '#entities/planner'
 
 export const DRAG_TYPE = 'application/x-badumching-todo'
 
@@ -201,7 +201,13 @@ export function todoDrop(
 					return
 			}
 			const index = target && options.mapIndex ? options.mapIndex(target.index) : target?.index
-			store.moveMany(moving, to, index, target?.parentId, options.patch)
+			store.moveMany(
+				moving,
+				to,
+				index,
+				target?.parentId,
+				options.patch && patchEach(dataAtom(), moving, options.patch),
+			)
 			if (refs?.length) store.clearSelection()
 		},
 	}

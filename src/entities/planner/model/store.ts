@@ -27,6 +27,7 @@ import { getLocale } from '#paraglide/runtime.js'
 import { textLength } from '#shared/lib'
 import { noticeAtom, notify } from '#shared/model'
 
+import { now, replicaAtom, uid } from './call'
 import { meetingMinutes } from './capacity'
 import { settleDone } from './order'
 import { PLATFORMS_FIELD, STATUS_FIELD } from './social'
@@ -64,8 +65,6 @@ export interface BlockRef {
 	loc: Loc
 	parentId?: string | undefined
 }
-
-const uid = () => crypto.randomUUID()
 
 /** Default tag colors, assigned in order as tags are created. */
 export const TAG_COLORS = [
@@ -172,7 +171,7 @@ function seedSocial(today: string): Partial<List> {
 
 /** A fresh page of the given kind, seeded with draft content to work off of, not a blank stare. */
 function newList(name: string, kind: PageKind = 'doc'): List {
-	const today = new Date()
+	const today = now()
 	const inDays = (n: number) => {
 		const d = new Date(today)
 		d.setDate(d.getDate() + n)
@@ -388,6 +387,19 @@ export function findBlock(data: AppData, ref: BlockRef): Block | undefined {
 	return containerBlocks(data, ref.loc, ref.parentId).find((b) => b.id === ref.id)
 }
 
+/** What `fn` changes on each referenced block, by id: the `patches` of `moveMany`. */
+export const patchEach = (
+	data: AppData,
+	refs: BlockRef[],
+	fn: (block: Block, ref: BlockRef) => Partial<Block>,
+): Record<string, Partial<Block>> =>
+	Object.fromEntries(
+		refs.flatMap((ref) => {
+			const block = findBlock(data, ref)
+			return block ? [[ref.id, fn(block, ref)]] : []
+		}),
+	)
+
 /** Apply a per-container edit for every reference, one container at a time. */
 function editRefs(
 	data: AppData,
@@ -495,14 +507,15 @@ interface StoreMethods {
 	/**
 	 * Move blocks (in their current order) into another container, at `index` or the end; with
 	 * `parentId`, inside that block's children instead. A block never lands inside itself.
+	 * `patches`, by block id (see `patchEach`), change blocks as they land (a social post's stage,
+	 * say), in the same undo step as the move.
 	 */
-	/** `patch` changes each block as it lands (a social post's stage, say), in the same undo step as the move. */
 	moveMany(
 		refs: BlockRef[],
 		to: Loc,
 		index?: number,
 		parentId?: string,
-		patch?: (block: Block, ref: BlockRef) => Partial<Block>,
+		patches?: Record<string, Partial<Block>>,
 	): void
 	/** Sets the same field values on several blocks at once, wherever they sit. */
 	setFieldsMany(refs: BlockRef[], fields: Record<string, string>): void
@@ -641,6 +654,8 @@ const FULL = m.planner_storage_full()
 /** The planner document. Every change is saved on this device; sync takes it from there. */
 export const dataAtom = atom<AppData>(defaultData, 'data').extend(
 	withChangeHook((data) => {
+		// A hook belongs to the atom, so it runs in every context that writes it.
+		if (replicaAtom()) return
 		storage.save(data).catch(
 			wrap(() => {
 				if (noticeAtom()?.text !== FULL) notify(FULL)
@@ -816,7 +831,7 @@ const methods: StoreMethods = {
 
 	startNextWeek: () => {
 		const before = dataAtom()
-		const rolled = earlyRollover(before)
+		const rolled = earlyRollover(before, now())
 		if (rolled === before) return false
 		// A deliberate press, so unlike Monday's rollover it is a step ⌘Z can take back.
 		update(() => rolled)
@@ -868,7 +883,6 @@ const methods: StoreMethods = {
 		if (i <= 0) return
 		const prev = blocks[i - 1]!
 		const cur = blocks[i]!
-		const at = textLength(prev.text)
 		editBlocks(loc, parentId, (all) =>
 			all.flatMap((b) => {
 				if (b.id === id) return []
@@ -877,7 +891,8 @@ const methods: StoreMethods = {
 				return [{ ...prev, text: prev.text + cur.text, ...(children.length ? { children } : {}) }]
 			}),
 		)
-		focusAtom.set({ id: prev.id, at: at })
+		// Measuring text takes a page, which a replica has not.
+		if (!replicaAtom()) focusAtom.set({ id: prev.id, at: textLength(prev.text) })
 	},
 
 	updateBlock: (loc, id, patch, parentId) => {
@@ -1138,7 +1153,7 @@ const methods: StoreMethods = {
 			),
 		),
 
-	moveMany: (refs, to, index, parentId, patch) =>
+	moveMany: (refs, to, index, parentId, patches) =>
 		update((d) => {
 			if (parentId) {
 				const path = pathTo(getBlocks(d, to), parentId)
@@ -1152,13 +1167,11 @@ const methods: StoreMethods = {
 			})
 			// Leaving a goal's list, or landing in one, keeps the item on the goal: the link goes with it.
 			const from = new Map(refs.map((r) => [r.id, linkUnder(d, r.loc, r.parentId)]))
-			const byId = new Map(refs.map((r) => [r.id, r]))
 			const into = linkUnder(d, to, parentId)
-			const carried = moved.map((b) => {
-				const placed = into((from.get(b.id) ?? ((x: Block) => x))(b))
-				const ref = byId.get(b.id)
-				return patch && ref ? { ...placed, ...patch(placed, ref) } : placed
-			})
+			const carried = moved.map((b) => ({
+				...into((from.get(b.id) ?? ((x: Block) => x))(b)),
+				...patches?.[b.id],
+			}))
 			const dest = containerBlocks(removed, to, parentId)
 			let at = dest.length
 			if (index !== undefined) {
@@ -1540,8 +1553,8 @@ const methods: StoreMethods = {
 	},
 
 	addTask: (listId) => {
-		const start = new Date()
-		const end = new Date()
+		const start = now()
+		const end = now()
 		end.setDate(end.getDate() + 7)
 		update((d) => ({
 			...d,
@@ -1651,7 +1664,7 @@ const methods: StoreMethods = {
 	addJournalEntry: (listId) => {
 		const cloneBlocks = (blocks: Block[]): Block[] =>
 			blocks.map((b) => ({ ...b, id: uid(), children: b.children && cloneBlocks(b.children) }))
-		const entry: JournalEntry = { id: uid(), date: toISODate(new Date()), blocks: [] }
+		const entry: JournalEntry = { id: uid(), date: toISODate(now()), blocks: [] }
 		update((d) => ({
 			...d,
 			lists: d.lists.map((l) =>

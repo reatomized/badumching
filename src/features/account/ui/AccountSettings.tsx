@@ -340,21 +340,6 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 				<p class="modal-sub">{m.account_intro()}</p>
 
 				{when(
-					() => status() === 'unconfigured',
-					() => (
-						<div class="field">
-							<label>{m.account_not_set_up_yet()}</label>
-							<p class="field-help">
-								{m.account_setup_run()} <code>{m.account_mise_run_dev()}</code>
-								{m.account_setup_starts()} <code>{m.account_env_local()}</code>
-								{m.account_setup_restart()}
-							</p>
-						</div>
-					),
-					'account.unconfigured',
-				)}
-
-				{when(
 					() => status() === 'signed-out',
 					() => (
 						<SignInForm onDone={onClose} onCancel={onClose} />
@@ -363,7 +348,7 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 				)}
 
 				{when(
-					() => status() !== 'unconfigured' && status() !== 'signed-out',
+					() => status() !== 'signed-out',
 					() => (
 						<div class="field">
 							<label>{m.account_signed_in()}</label>
@@ -465,19 +450,15 @@ export function AccountSettings({ onClose }: { onClose: () => void }) {
 					() => status() !== 'signed-out',
 					() => (
 						<div class="modal-actions">
-							{() =>
-								status() !== 'unconfigured' ? (
-									<button
-										class="ghost-btn danger"
-										on:click={() => {
-											void signOut()
-											onClose()
-										}}
-									>
-										{m.account_sign_out()}
-									</button>
-								) : null
-							}
+							<button
+								class="ghost-btn danger"
+								on:click={() => {
+									void signOut()
+									onClose()
+								}}
+							>
+								{m.account_sign_out()}
+							</button>
 							<button class="ghost-btn" on:click={onClose}>
 								{m.account_close()}
 							</button>

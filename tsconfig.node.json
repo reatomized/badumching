@@ -9,6 +9,7 @@
 	},
 	"include": [
 		"*.config.ts",
+		"server/dev.ts",
 		".storybook/main.ts",
 		".config/**/*.ts",
 		"project.inlang/paraglide.config.ts"

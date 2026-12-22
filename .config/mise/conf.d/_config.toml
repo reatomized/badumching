@@ -13,6 +13,7 @@ dir = "{{ config_root }}"
 [vars]
 build_dir = "{{ config_root }}/.var/dist"
 webapp_out_dir = "{{ vars.build_dir }}/webapp"
+server_out_dir = "{{ vars.build_dir }}/server"
 storybook_out_dir = "{{ vars.build_dir }}/storybook"
 vite_port = "5173"
 storybook_port = "6006"
@@ -20,8 +21,6 @@ test_timeout = "15000"
 
 [env]
 '_'.path = { path = "{{ config_root }}/node_modules/.bin" }
-# `convex dev` makes a deployment on this machine, with no account, until .env.local names another.
-CONVEX_AGENT_MODE = "anonymous"
 WEBAPP_OUT_DIR = "{{ vars.webapp_out_dir }}"
 WEBAPP_BASE_URL = "/"
 STORYBOOK_BASE_URL = "/"

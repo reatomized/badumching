@@ -1,14 +1,12 @@
 import type { AppData } from '#entities/planner'
 import type { RootFrame } from '@reatom/core'
-import type { ConvexStorybookParameters } from '@reatomized/convex-storybook'
 import type { PreviewAddon } from 'storybook/internal/csf'
 
 import { assert, context, noop, urlAtom, withChangeHook } from '@reatom/core'
-import { convexStory } from '@reatomized/convex-storybook'
 
+import { fakeBackend } from '#app/integration/server'
 import { dataAtom, defaultData } from '#entities/planner'
 import { backendAtom } from '#shared/api'
-import { fakeBackend } from '#shared/mocks'
 
 export interface StoryFrameParameters {
 	/** Path the router starts at, relative to the Storybook base URL. */
@@ -18,7 +16,7 @@ export interface StoryFrameParameters {
 }
 
 type StoryContext = {
-	parameters: StoryFrameParameters & ConvexStorybookParameters & Record<string, unknown>
+	parameters: StoryFrameParameters & Record<string, unknown>
 	abortSignal: AbortSignal
 }
 
@@ -41,8 +39,9 @@ const startStoryFrame = (story: StoryContext) => {
 	frame.run(() => {
 		urlAtom.sync.set(() => noop)
 		dataAtom.set((story.parameters.planner ?? ((d) => d))(defaultData()))
-		// The fakes go in before `urlAtom.go`, so routes match once, with the final state.
-		backendAtom.set(fakeBackend(convexStory(story)))
+		// Stories start signed out, with a server of their own to sign in to. It goes in before `urlAtom.go`,
+		// so routes match once, with the final state.
+		backendAtom.set(fakeBackend())
 		urlAtom.go((import.meta.env.BASE_URL ?? '/') + (story.parameters.initialPath ?? ''))
 	})
 	frames.add(frame)
@@ -78,7 +77,7 @@ export const storyFrame = ({ loaded }: { loaded: Record<string, unknown> }): Roo
 
 /**
  * Runs `fn` in the story's frame, for what no control in the UI can do or show, such as another
- * device saving or what the deployment holds. Journeys go through the UI.
+ * device saving or what the server holds. Journeys go through the UI.
  */
 export const inStoryFrame =
 	<T>(fn: () => T) =>

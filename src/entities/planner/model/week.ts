@@ -3,9 +3,8 @@ import type { AppData, Block, DayKey, Routine, RoutineDay, Week } from './types'
 import { m } from '#paraglide/messages.js'
 import { getLocale } from '#paraglide/runtime.js'
 
+import { uid } from './call'
 import { DAY_KEYS, WEEKDAYS } from './types'
-
-const uid = () => crypto.randomUUID()
 
 /**
  * An id derived from a seed, for blocks the app makes on its own (rollover copies, routine

@@ -20,14 +20,16 @@ export default mergeConfig(
 				reportsDirectory: process.env['COVERAGE_DIR'] ?? '.var/coverage',
 				// json feeds Fallow.
 				reporter: ['text-summary', 'json', 'html'],
-				include: ['src/**/*.{ts,tsx}'],
+				include: ['src/**/*.{ts,tsx}', 'server/**/*.ts'],
 				exclude: [
 					'src/**/*.stories.tsx',
 					'src/**/*.test.{ts,tsx}',
 					'src/shared/test/**',
-					'src/shared/mocks/**',
+					'src/app/integration/**',
 					'src/paraglide/**',
 					'src/main.tsx',
+					'server/**/*.test.ts',
+					'server/{main,dev}.ts',
 				],
 			},
 			projects: [
@@ -44,9 +46,9 @@ export default mergeConfig(
 				{
 					extends: true,
 					test: {
-						name: 'convex',
-						include: ['convex/**/*.test.ts'],
-						environment: 'edge-runtime',
+						name: 'server',
+						include: ['server/**/*.test.ts'],
+						environment: 'node',
 						testTimeout,
 						hookTimeout: testTimeout,
 					},

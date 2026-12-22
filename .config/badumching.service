@@ -1,0 +1,21 @@
+[Unit]
+Description=badumching: the planner and its API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/env node /opt/badumching/server/main.js
+EnvironmentFile=/etc/badumching.env
+Environment=NODE_ENV=production WEBAPP_OUT_DIR=/opt/badumching/webapp DATA_DIR=/var/lib/badumching
+DynamicUser=yes
+StateDirectory=badumching
+StateDirectoryMode=0700
+WorkingDirectory=/var/lib/badumching
+ProtectSystem=strict
+ProtectHome=yes
+NoNewPrivileges=yes
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

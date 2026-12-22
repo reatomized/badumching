@@ -40,6 +40,11 @@ export {
 export type { Goal } from './model/goals'
 export { STARTER_TASKS, parseKickoffTasks, planKickoff } from './model/kickoff'
 export type { KickoffTask } from './model/kickoff'
+export { hasUnrecorded, journalAtom, restartJournal, runCommands } from './model/commands'
+export type { Command, Journal } from './model/commands'
+export { replicaAtom } from './model/call'
+export { MAX_SAVE_BYTES, takeCommands, takeSave } from './model/inbox'
+export type { Stored } from './model/inbox'
 export { deepEqual, mergeDocs } from './model/merge'
 export { SOURCE_FIELD, mineIdeas, minedSources } from './model/mine'
 export type { Candidate } from './model/mine'
@@ -93,6 +98,7 @@ export {
 	historyAtom,
 	newBlock,
 	nextHue,
+	patchEach,
 	sameLoc,
 	selectedAtom,
 	siblingsOf,
