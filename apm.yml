@@ -5,7 +5,7 @@ dependencies:
     - git: https://github.com/reatom/reatom.git
       ref: v1001
       skills: [reatom, reatom-async, reatom-jsx, reatom-review]
-    - apphane-dev/kahraman#v0.4.0
+    - apphane-dev/kahraman#v0.5.3
     - fallow-rs/fallow/.agents/skills/fallow#main
     - convex/agent-skills#main
     - git: https://github.com/better-auth/skills.git
