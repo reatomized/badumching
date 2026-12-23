@@ -20,7 +20,6 @@ src/paraglide/
 *storybook.log
 storybook-static
 
-# APM dependencies and materialized agent skills (generated from apm.yml)
-apm_modules/
+# Agent skills linked by mise (.config/mise.toml)
 .agents/skills/
 .claude/skills/

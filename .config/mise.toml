@@ -1,0 +1,57 @@
+# Agent skills. They sit apart from conf.d so that mise.lock beside this file pins the skills
+# and not the tools. `mise run skills:update` moves the pins.
+
+[settings]
+experimental = true # [skills] and [deps]
+
+[settings.skills]
+dirs = [".agents/skills", ".claude/skills"]
+
+[skills.reatom]
+source = "github:reatom/reatom"
+ref = "v1001"
+
+[skills.reatom-async]
+source = "github:reatom/reatom"
+ref = "v1001"
+
+[skills.reatom-jsx]
+source = "github:reatom/reatom"
+ref = "v1001"
+
+# The patch names reatom's REFERENCE.md from the repository root: `../reatom` does not resolve
+# through the symlink mise makes for each skill.
+[skills.reatom-review]
+source = "github:reatom/reatom"
+ref = "v1001"
+patches = [".config/skill-patches/reatom-review.patch"]
+
+# sync-skills.sh keeps this tag equal to the installed npm version.
+[skills.kahraman-storybook-testing]
+source = "github:apphane-dev/kahraman"
+ref = "v0.5.3"
+
+[skills.fallow]
+source = "github:fallow-rs/fallow"
+path = ".agents/skills/fallow"
+ref = "main"
+
+[skills.convex-agent-skills]
+source = "github:convex/agent-skills"
+path = "skills/*"
+ref = "main"
+
+[skills.better-auth-best-practices]
+source = "github:better-auth/skills"
+path = "better-auth/best-practices"
+ref = "main"
+
+[skills.unslop]
+source = "github:cursor/plugins"
+path = "pstack/skills/unslop"
+ref = "main"
+
+[skills.typescript-best-practices]
+source = "github:cursor/plugins"
+path = "pstack/skills/typescript-best-practices"
+ref = "main"

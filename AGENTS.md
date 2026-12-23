@@ -56,6 +56,12 @@ keys the person pastes into Settings out of the synced document (`forRemote`).
 Browser journeys are kahraman stories in `src/app/integration/`; `.storybook/README.md` is the
 guide. Logic gets unit tests next to it, Convex functions get convex-test tests.
 
+## Agent skills
+
+`.config/mise.toml` declares the skills and `.config/mise.lock` pins their commits; mise links them
+into `.agents/skills` and `.claude/skills` on the next `mise run`. `mise run skills:update` moves
+the pins.
+
 ## Checks
 
 Run `mise run ci` before committing a change, or its parts: `format:check`, `lint`, `typecheck`,

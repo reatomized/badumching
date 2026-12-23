@@ -36,13 +36,7 @@ export default defineConfig({
 			],
 		},
 		sortPackageJson: { sortScripts: true },
-		ignorePatterns: [
-			'convex/_generated/**',
-			'src/paraglide/**',
-			'apm_modules/**',
-			'apm.lock.yaml',
-			'nub.lock',
-		],
+		ignorePatterns: ['convex/_generated/**', 'src/paraglide/**', 'nub.lock'],
 	},
 	lint: {
 		plugins: ['import', 'typescript', 'oxc'],
@@ -55,13 +49,7 @@ export default defineConfig({
 			restriction: 'off',
 			nursery: 'off',
 		},
-		ignorePatterns: [
-			'convex/_generated/**',
-			'src/paraglide/**',
-			'apm_modules/**',
-			'.agents/**',
-			'.claude/**',
-		],
+		ignorePatterns: ['convex/_generated/**', 'src/paraglide/**', '.agents/**', '.claude/**'],
 		rules: {
 			'import/no-cycle': 'error',
 			'eslint/no-restricted-imports': [
@@ -121,7 +109,7 @@ export default defineConfig({
 			},
 		},
 	},
-	// Only the app's entry: apm_modules holds example apps from the skill sources.
+	// Only the app's entry, not every HTML file in the checkout.
 	optimizeDeps: { entries: ['index.html'] },
 	// Tailscale serve proxies the dev server under the machine's tailnet name.
 	server: { allowedHosts: ['.ts.net'] },
