@@ -30,9 +30,9 @@
 		"@convex-dev/static-hosting": "0.2.2",
 		"@reatom/core": "^1001.3.0",
 		"@reatom/jsx": "^1001.3.0",
-		"@reatomized/convex": "^0.6.1",
+		"@reatomized/convex": "^0.6.2",
 		"better-auth": "~1.7.25",
-		"convex": "^1.51.0",
+		"convex": "^1.52.0",
 		"three": "^0.187.0"
 	},
 	"devDependencies": {
@@ -40,7 +40,7 @@
 		"@feature-sliced/steiger-plugin": "^0.8.2",
 		"@inlang/paraglide-js": "^3.2.1",
 		"@reatom/vite": "^1001.0.0",
-		"@reatomized/convex-storybook": "^0.1.4",
+		"@reatomized/convex-storybook": "^0.1.5",
 		"@storybook/addon-a11y": "~10.6.6",
 		"@storybook/addon-vitest": "~10.6.6",
 		"@storybook/html": "~10.6.6",

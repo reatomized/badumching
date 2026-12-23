@@ -19,10 +19,10 @@ importers:
         version: 5.31.0
       '@convex-dev/better-auth':
         specifier: ^0.13.0
-        version: 0.13.1(better-auth@1.7.29(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2))))(convex@1.51.0(react@19.3.1))(playwright@1.65.2)(react@19.3.1)
+        version: 0.13.1(better-auth@1.7.29(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2))))(convex@1.52.0(react@19.3.1))(playwright@1.65.2)(react@19.3.1)
       '@convex-dev/static-hosting':
         specifier: 0.2.2
-        version: 0.2.2(convex@1.51.0(react@19.3.1))(react@19.3.1)
+        version: 0.2.2(convex@1.52.0(react@19.3.1))(react@19.3.1)
       '@reatom/core':
         specifier: ^1001.3.0
         version: 1001.3.0
@@ -30,14 +30,14 @@ importers:
         specifier: ^1001.3.0
         version: 1001.3.0(@reatom/core@1001.3.0)
       '@reatomized/convex':
-        specifier: ^0.6.1
-        version: 0.6.1(@reatom/core@1001.3.0)(convex@1.51.0(react@19.3.1))
+        specifier: ^0.6.2
+        version: 0.6.2(@reatom/core@1001.3.0)(convex@1.52.0(react@19.3.1))
       better-auth:
         specifier: ~1.7.25
         version: 1.7.29(playwright@1.65.2)(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2)))
       convex:
-        specifier: ^1.51.0
-        version: 1.51.0(react@19.3.1)
+        specifier: ^1.52.0
+        version: 1.52.0(react@19.3.1)
       three:
         specifier: ^0.187.0
         version: 0.187.0
@@ -55,8 +55,8 @@ importers:
         specifier: ^1001.0.0
         version: 1001.0.0(@reatom/core@1001.3.0)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2))
       '@reatomized/convex-storybook':
-        specifier: ^0.1.4
-        version: 0.1.4(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@reatom/core@1001.3.0)(@reatomized/convex@0.6.1(@reatom/core@1001.3.0)(convex@1.51.0(react@19.3.1)))(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(convex@1.51.0(react@19.3.1))(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
+        specifier: ^0.1.5
+        version: 0.1.5(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@reatom/core@1001.3.0)(@reatomized/convex@0.6.2(@reatom/core@1001.3.0)(convex@1.52.0(react@19.3.1)))(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(convex@1.52.0(react@19.3.1))(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
       '@storybook/addon-a11y':
         specifier: ~10.6.6
         version: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)
@@ -92,7 +92,7 @@ importers:
         version: 10.1.0
       convex-test:
         specifier: ^0.0.75
-        version: 0.0.75(convex@1.51.0(react@19.3.1))
+        version: 0.0.75(convex@1.52.0(react@19.3.1))
       fallow:
         specifier: ^3.40.0
         version: 3.52.0
@@ -1308,19 +1308,19 @@ packages:
       '@reatom/core':
         optional: true
 
-  '@reatomized/convex-storybook@0.1.4':
-    resolution: {integrity: sha512-dEmlpi8w+WdP1IfmxKkKd45cDkt8Mi09qw/4Oh1RdFtbO4qLRZsBNLxbCkEa6v10w1kSIXdAPU9wSHMzK3kmnw==}
+  '@reatomized/convex-storybook@0.1.5':
+    resolution: {integrity: sha512-V6OFN52DDCPHpBdhV58dfsgwGXKilfkNW0xOpTrisLj/dR5Tsu47Hg+f1+SmmVx9bSZ0fLhnTMEmJXw4ACpT3g==}
     peerDependencies:
       '@reatom/core': ^1001.3.0
-      '@reatomized/convex': ^0.6.0
-      convex: ^1.51.0
+      '@reatomized/convex': ^0.6.2
+      convex: ^1.52.0
       storybook: ^9.0.0 || ^10.0.0 || ^11.0.0-0
 
-  '@reatomized/convex@0.6.1':
-    resolution: {integrity: sha512-2OhA/8IfUuEinGerLFVmd6SdxDWK9K91Nlnot6ZqltHcYMS32sbXHQ3D/KuB+dItUvKgpTuB885+lRlwg2scmA==}
+  '@reatomized/convex@0.6.2':
+    resolution: {integrity: sha512-+U2MZt5voE6oYyEhJtUwsQ6A7vxJ8XAOemuFMgbx8EN/I2g3btZycjBDo6JPQM6ye34XXullnwMFBPCAXDg6BA==}
     peerDependencies:
       '@reatom/core': ^1001.3.0
-      convex: ^1.51.0
+      convex: ^1.52.0
 
   '@sinclair/typebox@0.31.30':
     resolution: {integrity: sha512-MGsM7bVmHg3sUKCphlu3SGQ+T+5JTbygZWYArfKQCW5anJeACHeqLhcnf+R7XlCWZ+QR3C8JTBx3kCKJTN69ow==}
@@ -2048,8 +2048,8 @@ packages:
     peerDependencies:
       convex: ^1.46.0
 
-  convex@1.51.0:
-    resolution: {integrity: sha512-Y5gS+JmT2JBq76S3CrQDrdL/Ijs4ZRKsvz3cu5EmHf/QxW18QrHunb5j9WC6lAbWbWc/gvmqpa5lvXzLXFQVJA==}
+  convex@1.52.0:
+    resolution: {integrity: sha512-2EXZvzLKsXIXqe9nA+1P51aDBw4E1pKIaR6MxrkwVQyqcXpei/6xY804Js60smYjX+bregNbL3LN64OQWyHuHw==}
     engines: {node: '>=22.0.0', npm: '>=7.0.0'}
     hasBin: true
     peerDependencies:
@@ -3011,18 +3011,6 @@ packages:
     resolution: {integrity: sha512-42AtmgqjV+X1VpdOfyTGOYRi0/zsoLqtXQckTmqTeybT+BDIbM/Guxo7x3pE2vtpr1ok6xRqM9OpBe+Jyoqyww==}
     engines: {node: '>=18'}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
-    engines: {node: '>=10.0.0'}
-    peerDependencies:
-      bufferutil: ^4.0.1
-      utf-8-validate: '>=5.0.2'
-    peerDependenciesMeta:
-      bufferutil:
-        optional: true
-      utf-8-validate:
-        optional: true
-
   ws@8.23.1:
     resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
@@ -3229,13 +3217,13 @@ snapshots:
       picocolors: 1.1.1
       sisteransi: 1.0.5
 
-  '@convex-dev/better-auth@0.13.1(better-auth@1.7.29(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2))))(convex@1.51.0(react@19.3.1))(playwright@1.65.2)(react@19.3.1)':
+  '@convex-dev/better-auth@0.13.1(better-auth@1.7.29(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2))))(convex@1.52.0(react@19.3.1))(playwright@1.65.2)(react@19.3.1)':
     dependencies:
       '@better-fetch/fetch': 1.3.3
       better-auth: 1.7.29(playwright@1.65.2)(react@19.3.1)(vitest@5.1.1(@edge-runtime/vm@5.0.0)(@types/node@24.19.4)(@vitest/browser-playwright@5.1.1)(@vitest/coverage-v8@5.1.1)(vite@8.3.8001(@types/node@24.19.4)(typescript@6.0.2)))
       common-tags: 1.8.2
-      convex: 1.51.0(react@19.3.1)
-      convex-helpers: 0.1.137(convex@1.51.0(react@19.3.1))(react@19.3.1)(typescript@6.0.2)(zod@4.6.7)
+      convex: 1.52.0(react@19.3.1)
+      convex-helpers: 0.1.137(convex@1.52.0(react@19.3.1))(react@19.3.1)(typescript@6.0.2)(zod@4.6.7)
       jose: 6.2.19
       react: 19.3.1
       semver: 7.8.6
@@ -3246,9 +3234,9 @@ snapshots:
       - hono
       - prettier
 
-  '@convex-dev/static-hosting@0.2.2(convex@1.51.0(react@19.3.1))(react@19.3.1)':
+  '@convex-dev/static-hosting@0.2.2(convex@1.52.0(react@19.3.1))(react@19.3.1)':
     dependencies:
-      convex: 1.51.0(react@19.3.1)
+      convex: 1.52.0(react@19.3.1)
       react: 19.3.1
 
   '@dimforge/rapier3d-compat@0.12.0': {}
@@ -3851,17 +3839,17 @@ snapshots:
     optionalDependencies:
       '@reatom/core': 1001.3.0
 
-  '@reatomized/convex-storybook@0.1.4(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@reatom/core@1001.3.0)(@reatomized/convex@0.6.1(@reatom/core@1001.3.0)(convex@1.51.0(react@19.3.1)))(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(convex@1.51.0(react@19.3.1))(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)':
+  '@reatomized/convex-storybook@0.1.5(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@reatom/core@1001.3.0)(@reatomized/convex@0.6.2(@reatom/core@1001.3.0)(convex@1.52.0(react@19.3.1)))(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(convex@1.52.0(react@19.3.1))(storybook@10.6.10(react@19.3.1)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2)))(typescript@6.0.2)(zod@4.6.7)':
     dependencies:
       '@reatom/core': 1001.3.0
-      '@reatomized/convex': 0.6.1(@reatom/core@1001.3.0)(convex@1.51.0(react@19.3.1))
-      convex: 1.51.0(react@19.3.1)
+      '@reatomized/convex': 0.6.2(@reatom/core@1001.3.0)(convex@1.52.0(react@19.3.1))
+      convex: 1.52.0(react@19.3.1)
       storybook: 10.6.10(@edge-runtime/vm@5.0.0)(@oxc-parser/binding-wasm32-wasi@0.127.0)(@types/node@24.19.4)(@vitest/coverage-v8@5.1.1)(@vitest/ui@5.1.1)(react@19.3.1)(typescript@6.0.2)(vite-plus@1.8.0(@vitest/browser-playwright@5.1.1(playwright@1.65.2)(vitest@5.1.1))(playwright@1.65.2))(zod@4.6.7)
 
-  '@reatomized/convex@0.6.1(@reatom/core@1001.3.0)(convex@1.51.0(react@19.3.1))':
+  '@reatomized/convex@0.6.2(@reatom/core@1001.3.0)(convex@1.52.0(react@19.3.1))':
     dependencies:
       '@reatom/core': 1001.3.0
-      convex: 1.51.0(react@19.3.1)
+      convex: 1.52.0(react@19.3.1)
 
   '@sinclair/typebox@0.31.30': {}
 
@@ -4429,23 +4417,23 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  convex-helpers@0.1.137(convex@1.51.0(react@19.3.1))(react@19.3.1)(typescript@6.0.2)(zod@4.6.7):
+  convex-helpers@0.1.137(convex@1.52.0(react@19.3.1))(react@19.3.1)(typescript@6.0.2)(zod@4.6.7):
     dependencies:
-      convex: 1.51.0(react@19.3.1)
+      convex: 1.52.0(react@19.3.1)
     optionalDependencies:
       react: 19.3.1
       typescript: 6.0.2
       zod: 4.6.7
 
-  convex-test@0.0.75(convex@1.51.0(react@19.3.1)):
+  convex-test@0.0.75(convex@1.52.0(react@19.3.1)):
     dependencies:
-      convex: 1.51.0(react@19.3.1)
+      convex: 1.52.0(react@19.3.1)
 
-  convex@1.51.0(react@19.3.1):
+  convex@1.52.0(react@19.3.1):
     dependencies:
       esbuild: 0.27.0
       prettier: 3.10.1
-      ws: 8.21.0
+      ws: 8.23.1
     optionalDependencies:
       react: 19.3.1
     transitivePeerDependencies:
@@ -5411,8 +5399,6 @@ snapshots:
       ansi-styles: 6.2.3
       string-width: 7.2.0
       strip-ansi: 7.2.0
-
-  ws@8.21.0: {}
 
   ws@8.23.1: {}
 
