@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { gzipSync } from 'node:zlib'
 
-import { runs } from '../../shared/rules'
+import { ran, runs } from '../../shared/rules'
 import { items, stock } from '../model'
 
 const MAX_BODY = 16_000_000
@@ -71,6 +71,7 @@ createServer(async (request, response) => {
 			listeners.add(response)
 			request.on('close', () => listeners.delete(response))
 		} else if (url.pathname === '/sync') {
+			ran('request')
 			const { answer, moved } = exchange(await readBody(request))
 			// Browsers all take gzip; a proxy in front would do the same.
 			response.writeHead(200, { 'content-type': 'application/json', 'content-encoding': 'gzip' })

@@ -30,6 +30,8 @@ CONVEX_AGENT_MODE=anonymous npx convex dev --typecheck disable --tail-logs disab
 pnpm run build:convex && pnpm run build:reatom && V2=1 pnpm run build:reatom
 node harness/events.mjs                 # the events; one of them: events.mjs offline
 node harness/measure.mjs                # bytes, delay, repeated work
+node harness/more.mjs                   # small pages, varied edits, reconnects, two tabs
+node harness/tabs.mjs                   # two tabs of one person without a link
 node harness/size.mjs                   # bundles and lines of code
 node harness/reatom-on-convex.mjs       # Reatom's actions with Convex as the server
 node harness/evolve.mjs reatom          # an old tab meets a new server

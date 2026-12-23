@@ -1,0 +1,156 @@
+{
+	"bytes": [
+		{
+			"label": "Convex, 1 page of 50",
+			"size": 1000,
+			"shown": 50,
+			"editor": {
+				"up": 72,
+				"down": 586
+			},
+			"watcher": {
+				"up": 16,
+				"down": 555
+			}
+		},
+		{
+			"label": "Convex, 20 pages of 50",
+			"size": 1000,
+			"shown": 1000,
+			"editor": {
+				"up": 73,
+				"down": 1733
+			},
+			"watcher": {
+				"up": 17,
+				"down": 1713
+			}
+		},
+		{
+			"label": "Convex, 1 page of 1,000",
+			"size": 1000,
+			"shown": 1000,
+			"editor": {
+				"up": 72,
+				"down": 29703
+			},
+			"watcher": {
+				"up": 16,
+				"down": 29631
+			}
+		},
+		{
+			"label": "Reatom",
+			"size": 1000,
+			"shown": 1000,
+			"editor": {
+				"up": 1678,
+				"down": 541
+			},
+			"watcher": {
+				"up": 724,
+				"down": 26410
+			},
+			"requestsPerEdit": 3
+		},
+		{
+			"label": "Convex, 1 page of 50",
+			"size": 6,
+			"shown": 6,
+			"editor": {
+				"up": 44,
+				"down": 482
+			},
+			"watcher": {
+				"up": 16,
+				"down": 451
+			}
+		},
+		{
+			"label": "Reatom",
+			"size": 6,
+			"shown": 6,
+			"editor": {
+				"up": 1675,
+				"down": 541
+			},
+			"watcher": {
+				"up": 723,
+				"down": 1233
+			},
+			"requestsPerEdit": 3
+		}
+	],
+	"back": [
+		{
+			"system": "Convex",
+			"ms": [
+				6239,
+				5510,
+				3824,
+				2703,
+				1675
+			]
+		},
+		{
+			"system": "Reatom",
+			"ms": [
+				1016,
+				1019,
+				1016,
+				1012,
+				1010
+			]
+		}
+	],
+	"delay": [],
+	"tabs": {
+		"Convex": {
+			"expected": [
+				"110",
+				"105"
+			],
+			"first": [
+				"110",
+				"105"
+			],
+			"second": [
+				"110",
+				"105"
+			],
+			"onServer": [
+				"110",
+				"105"
+			],
+			"waiting": [
+				0,
+				0
+			],
+			"errors": []
+		},
+		"Reatom": {
+			"expected": [
+				"110",
+				"105"
+			],
+			"first": [
+				"110",
+				"105"
+			],
+			"second": [
+				"110",
+				"105"
+			],
+			"onServer": [
+				"110",
+				"105"
+			],
+			"waiting": [
+				0,
+				0
+			],
+			"errors": []
+		}
+	},
+	"requests": {}
+}

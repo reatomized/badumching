@@ -1,0 +1,17 @@
+Reatom
+  old rows without the new field: "accepted, nothing checks the stored state"
+  put, unchanged: {"count":"101","waiting":0,"told":""}
+  add without the new argument: {"last":"Item 1","waiting":0,"told":"Say where it stands"}
+  take, renamed on the server: {"count":"100","waiting":1,"told":"Say where it stands"}
+  put again: {"count":"110","waiting":2}
+  still waiting: ["take","put"]
+  after a reload with the new app: {"count":"111","waiting":2,"told":"","pending":["take","put"]}
+
+Convex
+  push with a required field over old rows: ["✖ Schema validation failed.","Document with ID \"j5723zypdtnyygvcq6hvk0dw418mn6dj\" in table \"items\" does not match the schema: Object is missing the required field `place`. Consider wrapping the field validator in `v.optional(...)` if this is expected."]
+  push with an optional field: true
+  put, unchanged: {"count":"101","waiting":0,"told":""}
+  add without the new argument: {"last":"Item 1","waiting":0,"told":"Error: [CONVEX M(stock:add)] [Request ID: 2bb49d689999b800] Server Error\nArgumentValidationError: Object is missing the required field `place`. Consider wrapping the field validator in `v.optional(...)` if this is expected.\n\nObject: {added: \"2026-12-23\", count: 1.0, name: \"From the old tab\", who: \"Ann\"}\nValidator: v.object({added: v.string(), count: v.float64(), name: v.string(), place: v.string(), who: v.string()})\n\n\n  Called by client"}
+  take, renamed on the server: {"count":"101","waiting":0,"told":"Error: [CONVEX M(stock:take)] [Request ID: 12e787bffb6e2e5d] Server Error\nCould not find public function for 'stock:take'.\n\n  Called by client"}
+  put again: {"count":"111","waiting":0}
+  uncaught errors in the page: []

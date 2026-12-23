@@ -1,8 +1,8 @@
 {
 	"sizes": {
 		"whole app, Convex with React": {
-			"bytes": 300068,
-			"gzip": 90576
+			"bytes": 300219,
+			"gzip": 90639
 		},
 		"whole app, Reatom with @reatom/jsx": {
 			"bytes": 45448,

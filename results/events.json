@@ -2,12 +2,12 @@
 	"instant response, 100 ms each way": {
 		"Convex": {
 			"localMs": 0.2,
-			"worstMs": 2.6,
+			"worstMs": 0.9,
 			"final": "130"
 		},
 		"Reatom": {
 			"localMs": 0.1,
-			"worstMs": 0.8,
+			"worstMs": 0.7,
 			"final": "130"
 		}
 	},
@@ -63,21 +63,21 @@
 	},
 	"refused by a rule only the server knows": {
 		"Convex": {
-			"shownMs": 12.1,
-			"goneMs": 219,
+			"shownMs": 5.8,
+			"goneMs": 208,
 			"told": "The shelf holds 6 items",
 			"laterEdit": "105"
 		},
 		"Reatom": {
 			"shownMs": 5.8,
-			"goneMs": 209,
+			"goneMs": 215,
 			"told": "The shelf holds 6 items",
 			"laterEdit": "105"
 		}
 	},
 	"take more than there is, known on the device": {
 		"Convex": {
-			"reasonMs": 413,
+			"reasonMs": 2,
 			"told": "Only 100 left"
 		},
 		"Reatom": {
@@ -90,7 +90,7 @@
 			"during": "3",
 			"after": "5",
 			"sameId": false,
-			"told": "Error: [CONVEX M(stock:take)] [Request ID: 380efe23cf82a285] Server Error\nArgumentValidationError: Value does not match validator.\nPath: .id\nValue: \"2f95296c-5f1e-4cb9-aaa7-01e3a26e84f0\"\nValidator: v.id(\"items\")\n\n\n  Called by client"
+			"told": "Error: [CONVEX M(stock:take)] [Request ID: 5fe850f1b8aa6e9e] Server Error\nArgumentValidationError: Value does not match validator.\nPath: .id\nValue: \"164768fa-d7c2-4a6c-bf7c-e77027e06b2e\"\nValidator: v.id(\"items\")\n\n\n  Called by client"
 		},
 		"Reatom": {
 			"during": "3",
@@ -128,7 +128,7 @@
 				"Written offline=3"
 			],
 			"waiting": 3,
-			"backMs": 32,
+			"backMs": 28,
 			"after": [
 				"Item 0=190",
 				"Renamed by Bob=100",
@@ -146,7 +146,7 @@
 				"Written offline=3"
 			],
 			"waiting": 3,
-			"backMs": 22,
+			"backMs": 23,
 			"after": [
 				"Item 0=190",
 				"Renamed by Bob=100",
@@ -193,10 +193,10 @@
 	},
 	"the link breaks for 8 s and the browser does not notice": {
 		"Convex": {
-			"backMs": 1881
+			"backMs": 4194
 		},
 		"Reatom": {
-			"backMs": 1011
+			"backMs": 1013
 		}
 	},
 	"the answer is lost": {
@@ -218,12 +218,12 @@
 	"slow link: 10 quick edits, 300 ms each way": {
 		"Convex": {
 			"during": "110",
-			"confirmedMs": 653,
+			"confirmedMs": 655,
 			"got": "110"
 		},
 		"Reatom": {
 			"during": "110",
-			"confirmedMs": 614,
+			"confirmedMs": 608,
 			"got": "110"
 		}
 	},

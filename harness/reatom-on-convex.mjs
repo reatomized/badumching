@@ -1,6 +1,7 @@
 // Two Reatom clients in one Node process share a stockroom that lives in Convex.
-import { context } from '@reatom/core'
+import { context, withCallHook } from '@reatom/core'
 import { ConvexClient } from 'convex/browser'
+import { appendFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createServer } from 'vite'
 
@@ -27,10 +28,12 @@ const vite = await createServer({
 const { add, items, take, stock } = await vite.ssrLoadModule('/reatom/model.ts')
 const { connect } = await vite.ssrLoadModule('@reatom/sync')
 
+const told = []
+stock.refused.extend(withCallHook(({ name, reason }) => void told.push(`${name}: ${reason}`)))
+
 const people = ['Ann', 'Bob'].map((name) => {
 	const convex = new ConvexClient('http://127.0.0.1:3210')
 	const frame = context.start()
-	const refused = []
 	const sync = frame.run(() =>
 		connect(stock, async (request) =>
 			JSON.parse(await convex.mutation(api.reatom.sync, { request: JSON.stringify(request) })),
@@ -42,7 +45,6 @@ const people = ['Ann', 'Bob'].map((name) => {
 	return {
 		name,
 		convex,
-		refused,
 		run: (fn) => frame.run(fn),
 		items: () => frame.run(() => items()),
 	}
@@ -59,11 +61,12 @@ await until('both agree', () => {
 	const [a, b] = people.map((p) => JSON.stringify(p.items()))
 	return a === b && people.every((p) => p.run(() => stock.journal().pending.length) === 0)
 })
-console.log(
-	'  both took from 5, one was refused:',
-	ann.items().find((i) => i.id === id).count,
-	'left',
-)
+const left = ann.items().find((i) => i.id === id).count
+if (told.length !== 1 || ![1, 2].includes(left))
+	throw new Error(`Expected one refusal: ${told}, ${left} left`)
+const line = `both took from 5: ${left} left, refused: ${told[0]}; the other device saw the item after ${Math.round(ms)} ms`
+console.log(' ', line)
+await appendFile('results/reatom-on-convex.txt', line + '\n')
 for (const p of people) await p.convex.close()
 await vite.close()
 process.exit(0)

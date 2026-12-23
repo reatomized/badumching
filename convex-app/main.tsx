@@ -9,7 +9,7 @@ import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { api } from '../convex/_generated/api'
-import { localDay, runs } from '../shared/rules'
+import { localDay, RuleError, runs, takeFrom } from '../shared/rules'
 import { useStock } from './api'
 import { useKeyed } from './keyed'
 
@@ -34,7 +34,11 @@ function Stockroom() {
 			return await call
 		} catch (e) {
 			setRefusal(
-				e instanceof ConvexError ? String(e.data) : `Error: ${e instanceof Error ? e.message : e}`,
+				e instanceof ConvexError
+					? String(e.data)
+					: e instanceof RuleError
+						? e.message
+						: `Error: ${e instanceof Error ? e.message : e}`,
 			)
 			throw e
 		}
@@ -43,7 +47,13 @@ function Stockroom() {
 		runs,
 		add: (name: string, count: number) => told(stock.add({ who, name, count, added: localDay() })),
 		put: (id: string, n: number) => told(stock.put({ who, id: id as never, n })),
-		take: (id: string, n: number) => told(stock.take({ who, id: id as never, n })),
+		take: async (id: string, n: number) => {
+			// The shared rule gives the reason at once; the server checks it again.
+			const known = items.results.find((item) => item._id === id)
+			if (known) await told(Promise.resolve(known.count).then((count) => takeFrom(count, n)))
+			return told(stock.take({ who, id: id as never, n }))
+		},
+		more: () => items.loadMore(50),
 		rename: (id: string, name: string) => told(stock.rename({ who, id: id as never, name })),
 		addKeyed: (key: string, name: string, count: number) =>
 			told(keyed.add({ key, name, count, added: localDay() })),

@@ -1,0 +1,1 @@
+both took from 5: 1 left, refused: take: Only 1 left; the other device saw the item after 12 ms
