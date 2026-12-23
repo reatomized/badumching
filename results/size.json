@@ -1,0 +1,47 @@
+{
+	"sizes": {
+		"whole app, Convex with React": {
+			"bytes": 300068,
+			"gzip": 90576
+		},
+		"whole app, Reatom with @reatom/jsx": {
+			"bytes": 45448,
+			"gzip": 16802
+		},
+		"Convex client for React, without React": {
+			"bytes": 95392,
+			"gzip": 24153
+		},
+		"@reatom/sync with @reatom/core": {
+			"bytes": 40765,
+			"gzip": 12812
+		},
+		"@reatom/sync alone": {
+			"bytes": 6022,
+			"gzip": 2547
+		},
+		"react and react-dom alone": {
+			"bytes": 295563,
+			"gzip": 75108
+		}
+	},
+	"code": {
+		"shared": {
+			"rules.ts": 15
+		},
+		"convex": {
+			"schema.ts": 9,
+			"stock.ts (server)": 76,
+			"api.ts (optimistic updates)": 115
+		},
+		"reatom": {
+			"model.ts (both sides)": 96,
+			"client.ts (transport, journal, live)": 32,
+			"http.ts (server, storage, live)": 67
+		}
+	},
+	"totals": {
+		"convex": 200,
+		"reatom": 195
+	}
+}

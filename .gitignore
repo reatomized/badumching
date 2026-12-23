@@ -1,0 +1,11 @@
+node_modules
+dist
+.convex
+.env.local
+.data*
+convex/_generated
+evolve/convex/_generated
+AGENTS.md
+CLAUDE.md
+convex.log
+harness/.entry.mjs

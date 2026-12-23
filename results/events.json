@@ -1,0 +1,271 @@
+{
+	"instant response, 100 ms each way": {
+		"Convex": {
+			"localMs": 0.2,
+			"worstMs": 2.6,
+			"final": "130"
+		},
+		"Reatom": {
+			"localMs": 0.1,
+			"worstMs": 0.8,
+			"final": "130"
+		}
+	},
+	"both take the last one": {
+		"Convex": {
+			"during": [
+				"0",
+				"0"
+			],
+			"after": "0",
+			"told": [
+				"Only 0 left",
+				""
+			]
+		},
+		"Reatom": {
+			"during": [
+				"0",
+				"0"
+			],
+			"after": "0",
+			"told": [
+				"",
+				"Only 0 left"
+			]
+		}
+	},
+	"both add to one count, 20 times each": {
+		"Convex": {
+			"expected": 140,
+			"got": "140"
+		},
+		"Reatom": {
+			"expected": 140,
+			"got": "140"
+		}
+	},
+	"both rename one item": {
+		"Convex": {
+			"name": "From Bob",
+			"told": [
+				"",
+				""
+			]
+		},
+		"Reatom": {
+			"name": "From Bob",
+			"told": [
+				"",
+				""
+			]
+		}
+	},
+	"refused by a rule only the server knows": {
+		"Convex": {
+			"shownMs": 12.1,
+			"goneMs": 219,
+			"told": "The shelf holds 6 items",
+			"laterEdit": "105"
+		},
+		"Reatom": {
+			"shownMs": 5.8,
+			"goneMs": 209,
+			"told": "The shelf holds 6 items",
+			"laterEdit": "105"
+		}
+	},
+	"take more than there is, known on the device": {
+		"Convex": {
+			"reasonMs": 413,
+			"told": "Only 100 left"
+		},
+		"Reatom": {
+			"reasonMs": 2,
+			"told": "Only 100 left"
+		}
+	},
+	"use an item before the server knows it": {
+		"Convex": {
+			"during": "3",
+			"after": "5",
+			"sameId": false,
+			"told": "Error: [CONVEX M(stock:take)] [Request ID: 380efe23cf82a285] Server Error\nArgumentValidationError: Value does not match validator.\nPath: .id\nValue: \"2f95296c-5f1e-4cb9-aaa7-01e3a26e84f0\"\nValidator: v.id(\"items\")\n\n\n  Called by client"
+		},
+		"Reatom": {
+			"during": "3",
+			"after": "3",
+			"sameId": true,
+			"told": ""
+		}
+	},
+	"the date of the device": {
+		"Convex": {
+			"ann": [
+				"2026-12-23",
+				"2026-12-23"
+			],
+			"bob": [
+				"2026-12-22",
+				"2026-12-22"
+			]
+		},
+		"Reatom": {
+			"ann": [
+				"2026-12-23",
+				"2026-12-23"
+			],
+			"bob": [
+				"2026-12-22",
+				"2026-12-22"
+			]
+		}
+	},
+	"offline, then back": {
+		"Convex": {
+			"seenOffline": [
+				"Item 0=90",
+				"Written offline=3"
+			],
+			"waiting": 3,
+			"backMs": 32,
+			"after": [
+				"Item 0=190",
+				"Renamed by Bob=100",
+				"Item 2=100",
+				"Item 3=100",
+				"Item 4=100",
+				"Item 5=100",
+				"Written offline=3"
+			],
+			"told": ""
+		},
+		"Reatom": {
+			"seenOffline": [
+				"Item 0=90",
+				"Written offline=3"
+			],
+			"waiting": 3,
+			"backMs": 22,
+			"after": [
+				"Item 0=190",
+				"Renamed by Bob=100",
+				"Item 2=100",
+				"Item 3=100",
+				"Item 4=100",
+				"Item 5=100",
+				"Written offline=3"
+			],
+			"told": ""
+		}
+	},
+	"reload with unsent edits": {
+		"Convex": {
+			"browserAsked": false,
+			"afterReload": [
+				null,
+				null
+			],
+			"onServer": [
+				"Item 0=100",
+				"Item 5=100"
+			]
+		},
+		"Reatom": {
+			"browserAsked": false,
+			"afterReload": [
+				"Item 0=107",
+				"Unsent=1"
+			],
+			"onServer": [
+				"Item 0=107",
+				"Unsent=1"
+			]
+		}
+	},
+	"leave the page while an answer is on its way": {
+		"Convex": {
+			"browserAsked": true
+		},
+		"Reatom": {
+			"browserAsked": false
+		}
+	},
+	"the link breaks for 8 s and the browser does not notice": {
+		"Convex": {
+			"backMs": 1881
+		},
+		"Reatom": {
+			"backMs": 1011
+		}
+	},
+	"the answer is lost": {
+		"Convex": {
+			"expected": 105,
+			"got": [
+				"105",
+				"105"
+			]
+		},
+		"Reatom": {
+			"expected": 105,
+			"got": [
+				"105",
+				"105"
+			]
+		}
+	},
+	"slow link: 10 quick edits, 300 ms each way": {
+		"Convex": {
+			"during": "110",
+			"confirmedMs": 653,
+			"got": "110"
+		},
+		"Reatom": {
+			"during": "110",
+			"confirmedMs": 614,
+			"got": "110"
+		}
+	},
+	"the last one goes while a take waits": {
+		"Convex": {
+			"got": "40",
+			"told": "Only 40 left",
+			"newsStillArrive": true,
+			"errors": []
+		},
+		"Reatom": {
+			"got": "40",
+			"told": "Only 40 left",
+			"newsStillArrive": true,
+			"errors": []
+		}
+	},
+	"use an item before the server knows it, with a key from the device": {
+		"Convex": {
+			"during": "3",
+			"after": "3",
+			"told": ""
+		}
+	},
+	"an optimistic update that throws": {
+		"Convex": {
+			"annAfter5s": [
+				"Item 0=20",
+				"Item 1=100"
+			],
+			"ann": [
+				"Item 0=40",
+				"Item 1=101"
+			],
+			"bob": [
+				"Item 0=40",
+				"Item 1=101"
+			],
+			"annWaiting": 0,
+			"errors": [
+				"Only 40 left"
+			]
+		}
+	}
+}
