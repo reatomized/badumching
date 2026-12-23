@@ -1,0 +1,17 @@
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -11,3 +11,3 @@
+ 
+-Before validating API usage, extension options, or documentation claims, also load the `reatom` skill and read the relevant sections of [REFERENCE.md](../reatom/REFERENCE.md). It is the canonical v1001 API reference. For implementation (not review), use the `reatom` skill directly.
++Before validating API usage, extension options, or documentation claims, also load the `reatom` skill and read the relevant sections of `.agents/skills/reatom/REFERENCE.md`. It is the canonical v1001 API reference. For implementation (not review), use the `reatom` skill directly.
+ 
+@@ -17,3 +17,3 @@
+ - Criticize the reviewed work, not the author.
+-- Treat [REFERENCE.md](../reatom/REFERENCE.md) as the local source of truth when it conflicts with generic frontend habits.
++- Treat `.agents/skills/reatom/REFERENCE.md` as the local source of truth when it conflicts with generic frontend habits.
+ - Quote concrete files/symbols and explain the failure mode.
+@@ -826,3 +826,3 @@
+ - Did you inspect both code and docs changed by the agent?
+-- Did you compare claims against [REFERENCE.md](../reatom/REFERENCE.md), not generic React/Solid/Vue habits?
++- Did you compare claims against `.agents/skills/reatom/REFERENCE.md`, not generic React/Solid/Vue habits?
+ - Did you check async context and `wrap` after every await/callback boundary?

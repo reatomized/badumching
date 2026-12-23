@@ -41,7 +41,13 @@ run = "nub install"
 [deps.skills]
 auto = true
 depends = ["nub"]
-sources = [".config/mise.toml", ".config/mise.lock", "nub.lock", ".config/scripts/sync-skills.sh"]
+sources = [
+	".config/mise.toml",
+	".config/mise.lock",
+	".config/skill-patches/*.patch",
+	"nub.lock",
+	".config/scripts/sync-skills.sh",
+]
 outputs = [".agents/skills", ".claude/skills"]
 run = ".config/scripts/sync-skills.sh"
 
