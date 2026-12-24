@@ -243,9 +243,9 @@ checksum = "blake3:0c00f909940a3bb273d28fafef4f6b27a49c40b4668953558ca214557d49f
 [[skills.kahraman-storybook-testing]]
 source = "github:apphane-dev/kahraman"
 path = "skills/kahraman-storybook-testing"
-ref = "v0.5.3"
-commit = "c1128d6ed0f6930709d352f2eabc60013fef9ca2"
-checksum = "blake3:ac0b863cfe7a244316c679e20974b8e2b583eaf418ed797058dc2dc3a84534bc"
+ref = "v0.6.0"
+commit = "4235801545afedf2a95c8214a070a4ed5826b5e9"
+checksum = "blake3:c7cdfc1c5a81237d05c805d9c3a6326cdffd451b5cdc15a2dbed4d538c3d6c65"
 
 [[skills.reatom]]
 source = "github:reatom/reatom"

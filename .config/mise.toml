@@ -29,7 +29,7 @@ patches = [".config/skill-patches/reatom-review.patch"]
 # sync-skills.sh keeps this tag equal to the installed npm version.
 [skills.kahraman-storybook-testing]
 source = "github:apphane-dev/kahraman"
-ref = "v0.5.3"
+ref = "v0.6.0"
 
 [skills.fallow]
 source = "github:fallow-rs/fallow"
